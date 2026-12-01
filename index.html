@@ -835,7 +835,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left }
 .bar.split i { flex: none }
 .bar i.savpart { border-radius: 0 99px 99px 0; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c-exp) 55%, var(--surface)) 0 4px, color-mix(in srgb, var(--c-exp) 28%, var(--surface)) 4px 7px) }
 .seg.seg4 { grid-template-columns: repeat(4, 1fr) }
-.seg.seg4 button { font-size: .8rem; padding: 6px 2px }
+#bn-type button, #ln-type button { font-size: .8rem; padding: 6px 2px }
 .bnnow { display: flex; align-items: baseline; gap: 8px; font-size: .9rem; color: var(--fg2) }
 .bnnow b { font-variant-numeric: tabular-nums; color: var(--fg); font-size: 1.05rem }
 .bnnow small { font-variant-numeric: tabular-nums; font-weight: 600 }
@@ -860,6 +860,29 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left }
 .lncalc b { color: var(--fg) }
 .statbtn { border: 0; background: none; text-align: left; padding: 0; font: inherit; color: inherit; display: flex; flex-direction: column }
 .statbtn .v { text-decoration: underline dotted var(--muted); text-underline-offset: 4px }
+
+/* 1.17 : provisions */
+.pvtpl { display: flex; flex-wrap: wrap; gap: 6px }
+.pvtpl .qacc .eic { width: 28px; height: 28px; border-radius: 99px }
+.pvtpl .qacc .eic .ico { width: 15px; height: 15px }
+.pvcot { font-size: .88rem; color: var(--fg2); margin-top: -4px }
+.pvcot:empty { display: none }
+.pvdues div, .pvduelist div { display: grid; grid-template-columns: auto 1fr auto 28px; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); font-size: .88rem }
+.pvduelist div { grid-template-columns: auto 1fr auto }
+.pvduelist div.short span:last-child { color: var(--warn); font-weight: 600 }
+.pvdues .del { border: 0; background: none; color: var(--muted); font-size: 1rem }
+.pvdueadd { display: grid; grid-template-columns: 1fr 9.5em 4.5em 44px; gap: 6px; margin-top: 6px }
+.pvdueadd input { min-width: 0; border: 0; background: var(--chip); border-radius: 12px; padding: 8px 10px; min-height: 44px; font: inherit; font-size: .9rem; color: var(--fg) }
+.pvdueadd .btn { padding: 0; min-height: 44px }
+.pvwarn { font-size: .82rem; color: var(--warn); padding: 0 0 8px 54px; margin-top: -4px }
+.pvpay { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 10px 54px; margin-top: -4px; font-size: .84rem; color: var(--fg2) }
+.pvpay .btn { min-height: 36px; padding: 0 14px; font-size: .86rem }
+.pvrow { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line) }
+.pvrow .etile { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 13%, #ffffff); color: color-mix(in srgb, var(--c) 68%, #000000) }
+.pvrow .en { display: flex; flex-direction: column; min-width: 0 }
+.pvrow .en small { color: var(--muted); font-size: .8rem }
+.pvrow .btn { min-height: 38px; padding: 0 12px; font-size: .86rem }
+.lnpct small { font-size: .75rem; font-weight: 500; color: var(--muted) }
 </style>
 </head>
 <body>
@@ -932,6 +955,11 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left }
     <div id="envlist"></div>
   </div>
 
+  <div class="panel" data-block="provs" id="b-provs" hidden>
+    <div class="clshead"><h2>Provisions</h2><span class="small muted num" id="pv-head"></span></div>
+    <div id="provlist"></div>
+  </div>
+
   <div class="panel" data-block="savs" id="b-savs">
     <div class="clshead"><h2>Épargne &amp; placements</h2><button class="linkbtn" type="button" data-goto="comptes">Mes comptes</button></div>
     <div id="savlist"></div>
@@ -951,6 +979,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left }
   <div class="sethead"><button type="button" class="linkbtn" data-back id="ev-back">‹ Accueil</button></div>
   <div class="panel total" id="ev-hero"></div>
   <div class="panel" id="ev-charges" hidden></div>
+  <div class="panel stack" id="ev-prov" hidden></div>
   <div class="panel" id="ev-detail"></div>
 </section>
 
@@ -1015,13 +1044,14 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left }
 <!-- ============ BUDGET PRÉVU ============ -->
 <section id="v-plan" class="wrap" hidden>
   <div id="p-gs" class="stack" hidden></div>
+  <div class="panel stack" id="p-provrev" hidden></div>
   <div class="panel total">
     <div class="eyebrow">Budget de chaque cycle</div>
     <div class="bigline"><div class="big" id="p-total">0,00 €</div><span class="small muted" id="p-of"></span></div>
     <div class="stats">
       <label class="stat"><span class="eyebrow"><span class="tdot t-rev"></span>Revenu habituel</span><input id="p-income" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
       <div class="stat"><span class="eyebrow">Non affecté</span><span class="v" id="p-free">0,00 €</span><span class="small muted" id="p-freenote"></span></div>
-      <div class="stat"><span class="eyebrow"><span class="tdot t-exp"></span>Dépenses prévues</span><span class="v" id="p-spend">0,00 €</span></div>
+      <div class="stat"><span class="eyebrow"><span class="tdot t-exp"></span>Dépenses prévues</span><span class="v" id="p-spend">0,00 €</span><span class="small muted" id="p-provnote"></span></div>
       <div class="stat"><span class="eyebrow"><span class="tdot t-sav"></span>Épargne prévue</span><span class="v" id="p-save">0,00 €</span><span class="small muted" id="p-savepct"></span></div>
     </div>
   </div>
@@ -1033,6 +1063,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left }
     <div id="s-envs"></div>
     <div class="actions" style="justify-content:flex-start">
       <button class="btn" type="button" id="s-envadd">+ Ajouter une enveloppe</button>
+      <button class="btn" type="button" id="s-provadd">+ Provision</button>
       <button class="btn" type="button" id="p-fill">Remplir avec les moyennes</button>
     </div>
     <div class="notice" id="p-fillmsg" aria-live="polite"></div>
@@ -1367,6 +1398,32 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left }
   </form>
 </div>
 
+<!-- Provision (1.17) : budget annuel, cotisation à chaque cycle, cagnotte, plafond, échéances connues -->
+<div id="pvsheet" class="sheet" hidden>
+  <div class="sheetbg" data-pvclose></div>
+  <form class="sheetcard" id="pvform" novalidate>
+    <h2 id="pvtitle">Provision</h2>
+    <div class="lnsum" id="pv-sum" hidden></div>
+    <div class="pvtpl" id="pv-tpl" role="group" aria-label="Modèles"></div>
+    <label class="field"><span class="small muted">Nom</span><input id="pv-name" type="text" autocomplete="off" placeholder="Ex. Entretien moto"></label>
+    <label class="field"><span class="small muted">Budget par an (€)</span><input id="pv-annual" class="n" type="text" inputmode="decimal" autocomplete="off" placeholder="0" style="text-align:left"></label>
+    <div class="pvcot num" id="pv-cot"></div>
+    <div class="field"><span class="small muted">Argent</span><div class="seg" id="pv-mode" role="group" aria-label="Où est l'argent"><button type="button" data-pvm="ccp" aria-pressed="true">Compte courant</button><button type="button" data-pvm="acct" aria-pressed="false">Livret</button></div><select id="pv-acct" hidden aria-label="Livret de la provision"></select></div>
+    <div class="stats">
+      <label class="stat"><span class="eyebrow">Plafond (€)</span><input id="pv-cap" type="text" inputmode="decimal" autocomplete="off" placeholder="Aucun"></label>
+      <label class="stat"><span class="eyebrow">Déjà de côté (€)</span><input id="pv-start" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+    </div>
+    <div class="field"><span class="small muted">Échéances</span><div id="pv-dues" class="pvdues"></div>
+      <div class="pvdueadd"><input id="pv-dlabel" type="text" autocomplete="off" placeholder="Ex. Assurance" aria-label="Échéance"><input id="pv-ddate" type="date" aria-label="Date"><input id="pv-damt" type="text" inputmode="decimal" autocomplete="off" placeholder="€" aria-label="Montant"><button type="button" class="btn" id="pv-dadd" aria-label="Ajouter l'échéance">+</button></div></div>
+    <div class="notice err" id="pv-err"></div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="pv-del" hidden>Plus une provision</button>
+      <button type="button" class="btn" data-pvclose>Annuler</button>
+      <button type="submit" class="btn primary">Enregistrer</button>
+    </div>
+  </form>
+</div>
+
 <!-- Bien (1.16) : immobilier, véhicule, objet ; valeur estimée avec décote ou revalorisation par an -->
 <div id="bnsheet" class="sheet" hidden>
   <div class="sheetbg" data-bnclose></div>
@@ -1571,7 +1628,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left }
 
 <script>
 "use strict";
-const APP_VERSION = "1.16.0";
+const APP_VERSION = "1.17.0";
 const FB_VERSION = "10.12.2"; // SDK Firebase chargé depuis gstatic uniquement si la synchronisation est configurée
 const LS = { state: "fin.state", fb: "fin.firebase", dev: "fin.device", link: "fin.linked", lastSync: "fin.lastsync" };
 const CLASSES = [{ id: "stocks", c: "#2346d8" }, { id: "bonds", c: "#7a4fd0" }, { id: "gold", c: "#c99a0a" }, { id: "cash", c: "#138a5b" }];
@@ -1912,13 +1969,15 @@ const ICON_KW = {
 const ENV_COLORS = ["#C8623C", "#7D77D6", "#3D9A7E", "#D1A23C", "#C2577F", "#5B8FD6", "#8A9A3D", "#9A6FBF", "#2F8FA3", "#B5744A"], OLD_ENV_COLORS = ["#2A78D6", "#FF8A3D", "#22C7C9", "#F2CF2E", "#E030BE", "#1BAF7A", "#6250D6", "#FF4D5A", "#5B7C99"], OTHER_COLOR = "#A0A7AF";
 const envColor = e => okColor(e?.color) ? e.color : ENV_COLORS[Math.max(0, S.budget.envelopes.indexOf(e)) % ENV_COLORS.length];
 // Personnalisation (Réglages › Personnalisation)
-const HOME_IDS = ["summary", "charges", "envs", "savs", "movs"], MENU_IDS = ["budget", "bilan", "comptes", "plan", "invest", "conj"];
+const HOME_IDS = ["summary", "charges", "envs", "provs", "savs", "movs"], MENU_IDS = ["budget", "bilan", "comptes", "plan", "invest", "conj"];
 function normUi(u) {
   u = u && typeof u === "object" ? u : {};
   const ord = (a, all) => { const x = (Array.isArray(a) ? a : []).filter((v, i, arr) => all.includes(v) && arr.indexOf(v) === i); return x.concat(all.filter(v => !x.includes(v))) };
   const hid = (a, all) => [...new Set((Array.isArray(a) ? a : []).filter(v => all.includes(v)))];
   // 1.10 : le bloc Charges arrive juste après le résumé dans un ordre déjà personnalisé
   if (Array.isArray(u.homeOrder) && u.homeOrder.length && !u.homeOrder.includes("charges")) { const o = u.homeOrder.slice(), k = o.indexOf("summary"); o.splice(k + 1, 0, "charges"); u = { ...u, homeOrder: o } }
+  // 1.17 : le bloc Provisions arrive juste après les enveloppes
+  if (Array.isArray(u.homeOrder) && u.homeOrder.length && !u.homeOrder.includes("provs")) { const o = u.homeOrder.slice(), k = o.indexOf("envs"); o.splice(k + 1, 0, "provs"); u = { ...u, homeOrder: o } }
   return { homeOrder: ord(u.homeOrder, HOME_IDS), homeHidden: hid(u.homeHidden, HOME_IDS), menuOrder: ord(u.menuOrder, MENU_IDS), menuHidden: hid(u.menuHidden, MENU_IDS).filter(v => v !== "budget") };
 }
 
@@ -1995,6 +2054,14 @@ function normalize(s) {
   if (!Array.isArray(b.envelopes)) b.envelopes = d.budget.envelopes;
   if ((b.envPal || 0) < 2) { b.envelopes.forEach(e => { if (OLD_ENV_COLORS.includes(String(e.color || "").toUpperCase())) delete e.color }); b.envPal = 2 }   // 1.15 : couleurs par défaut adoucies
   b.envelopes.forEach((e, k) => { if (!okColor(e.color)) e.color = ENV_COLORS[k % ENV_COLORS.length] });   // couleur dans les graphiques
+  // 1.17 : provision = budget annuel, cotisation (prévu) = budget ÷ 12, cagnotte sur le compte courant ou sur un livret, échéances connues
+  b.envelopes.forEach(e => { if (e.kind !== "prov") return;
+    e.annual = Math.max(0, +e.annual || 0); e.planned = round2(e.annual / 12); e.cap = Math.max(0, +e.cap || 0); e.start0 = round2(+e.start0 || 0);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.since || "")) e.since = ymd(new Date()); if (e.provMode !== "acct") { e.provMode = "ccp"; delete e.provAcct }
+    e.dues = (Array.isArray(e.dues) ? e.dues : []).filter(d => d && /^\d{2}-\d{2}$/.test(d.md || "") && +d.amount > 0).map(d => ({ id: d.id || rid(), label: String(d.label || ""), md: d.md, amount: round2(+d.amount) }));
+    // cotisations successives (un nouveau budget ne réécrit pas les cycles passés)
+    e.hist = (Array.isArray(e.hist) ? e.hist : []).filter(h => h && /^\d{4}-\d{2}-\d{2}$/.test(h.d || "") && isFinite(+h.cot)).map(h => ({ d: h.d, cot: round2(+h.cot) })).sort((a, b) => a.d.localeCompare(b.d));
+    if (!e.hist.length) e.hist = [{ d: e.since, cot: e.planned }] });
   if (!Array.isArray(b.expenses)) b.expenses = [];
   if (!Array.isArray(b.savings)) b.savings = [];
   if (!Array.isArray(b.incomes)) b.incomes = [];
@@ -2270,25 +2337,28 @@ const refundEnv = i => (i.env && envById(i.env)) ? i.env : "";
 // saved : épargne du cycle affichée (virée + capital remboursé − dépenses sur l'épargne comptées dans l'objectif) ; sal : paies saisies.
 function cycleStats(c) {
   const ex = cycleExpenses(c), inc = cycleIncomes(c), kind = id => envById(id)?.kind || "spend", LS = loanSplits();
-  const spentBy = {}, refundBy = {}, byCat = {}, acctBy = {};
-  let gross = 0, savedGross = 0, extra = 0, refunds = 0, savedRefunds = 0, sal = 0, loanCap = 0, acctOut = 0, objOut = 0;
+  const spentBy = {}, refundBy = {}, byCat = {}, acctBy = {}, provBy = {};
+  let gross = 0, savedGross = 0, extra = 0, refunds = 0, savedRefunds = 0, sal = 0, loanCap = 0, acctOut = 0, objOut = 0, provOut = 0, provIn = 0;
   ex.forEach(e => {
     const a = +e.amount || 0;
+    // 1.17 : dépense d'une provision : prise dans la cagnotte (hors budget du cycle, quel que soit le compte)
+    if (kind(e.env) === "prov") { provBy[e.env] = (provBy[e.env] || 0) + a; provOut += a; return }
     if (e.acct && fromSav(e)) { acctBy[e.env] = (acctBy[e.env] || 0) + a; acctOut += a; if (e.obj) objOut += a; return }
     spentBy[e.env] = (spentBy[e.env] || 0) + a; gross += a; if (kind(e.env) === "save") savedGross += a;
     const sp = LS[e.id]; if (sp) loanCap += sp.cap;
   });
   const tr = cycleTransfers(c);
-  tr.forEach(t => { const f = trFlow(t); if (!f) return; spentBy[f.env] = (spentBy[f.env] || 0) + f.amount; gross += f.amount; if (kind(f.env) === "save") savedGross += f.amount });
+  tr.forEach(t => { const f = trFlow(t); if (!f) return; if (kind(f.env) === "prov") { provIn += f.amount; return } spentBy[f.env] = (spentBy[f.env] || 0) + f.amount; gross += f.amount; if (kind(f.env) === "save") savedGross += f.amount });
   inc.forEach(i => {
     const a = +i.amount || 0;
     if (isSal(i)) { sal += a; return }
     const env = refundEnv(i);
     byCat[i.cat] = (byCat[i.cat] || 0) + a;
+    if (env && kind(env) === "prov") { provBy[env] = (provBy[env] || 0) - a; provOut -= a; return }
     if (env) { refundBy[env] = (refundBy[env] || 0) + a; refunds += a; if (kind(env) === "save") savedRefunds += a } else extra += a;
   });
   const savedCcp = round2(savedGross - savedRefunds);
-  return { ex, inc, tr, spentBy, refundBy, byCat, acctBy, extra, refunds, sal, out: gross - refunds, savedCcp, loanCap: round2(loanCap), acctOut: round2(acctOut), objOut: round2(objOut), saved: round2(savedCcp + loanCap - objOut) };
+  return { ex, inc, tr, spentBy, refundBy, byCat, acctBy, provBy, provOut: round2(provOut), provIn: round2(provIn), extra, refunds, sal, out: gross - refunds, savedCcp, loanCap: round2(loanCap), acctOut: round2(acctOut), objOut: round2(objOut), saved: round2(savedCcp + loanCap - objOut) };
 }
 
 /* ---------- Accueil : période affichée (jour, semaine, cycle, plusieurs cycles) ---------- */
@@ -2338,11 +2408,87 @@ function shiftPeriod(dir) {
   renderView();
 }
 const savePlanned = () => S.budget.envelopes.filter(e => e.kind === "save").reduce((s, e) => s + (+e.planned || 0), 0);
+// Dépenses prévues : enveloppes de dépense (les provisions ont leur cotisation à part)
+const spendPlanned = () => S.budget.envelopes.filter(e => e.kind !== "save" && e.kind !== "prov").reduce((s, e) => s + (+e.planned || 0), 0);
+
+/* ---------- 1.17 : provisions. Budget annuel (entretien, assurances, cadeaux…), cotisation à chaque cycle (budget ÷ 12) prise en compte
+   dans le montant par jour comme une charge, mais pas dans l'objectif d'épargne. La cagnotte grossit à chaque cycle ; les dépenses de
+   l'enveloppe y sont prises sans toucher au montant par jour ; elle peut passer en négatif et remonte avec les cotisations. Argent gardé
+   sur le compte courant (réservé), ou viré chaque cycle sur un livret. Au 1er janvier, ce qui dépasse le plafond part dans l'épargne. ---------- */
+const provList = () => S.budget.envelopes.filter(e => e.kind === "prov");
+const isProvEnv = id => envById(id)?.kind === "prov";
+const provCot = e => round2((+e.annual || 0) / 12);
+// Cotisation en vigueur un jour donné (historique des budgets) ; nouveau budget : nouvelle cotisation à partir d'aujourd'hui
+const cotAt = (e, d) => { let c = null; (e.hist || []).forEach(h => { if (h.d <= d) c = h.cot }); return c ?? provCot(e) };
+function setProvAnnual(e, annual) {
+  e.annual = round2(Math.max(0, +annual || 0)); e.planned = provCot(e);
+  const t = todayKey(), H = e.hist = (Array.isArray(e.hist) ? e.hist : []).filter(h => h.d < t);
+  if (!H.length || H.at(-1).cot !== e.planned) H.push({ d: H.length ? t : (e.since && e.since < t ? e.since : t), cot: e.planned });
+}
+const provPlanned = () => round2(provList().reduce((t, e) => t + provCot(e), 0));
+const provAcctOf = e => e.provMode === "acct" && S.budget.savings.some(a => a.id === e.provAcct) ? e.provAcct : "";
+const provSince = e => /^\d{4}-\d{2}-\d{2}$/.test(e.since || "") ? e.since : todayKey();
+// Mouvements de chaque cagnotte (dépenses, remboursements, virements de cotisation), refaits à chaque modification
+let pvIdx = { s: null, rev: -1, m: null, run: {} };
+function provIndex() {
+  if (pvIdx.s === S && pvIdx.rev === dataRev && pvIdx.m) return pvIdx;
+  const m = {}; provList().forEach(e => { m[e.id] = [] });
+  S.budget.expenses.forEach(x => { if (m[x.env] && x.date) m[x.env].push({ d: x.date, v: -(+x.amount || 0), k: "exp" }) });
+  S.budget.incomes.forEach(i => { const env = refundEnv(i); if (env && m[env] && i.date) m[env].push({ d: i.date, v: +i.amount || 0, k: "ref" }) });
+  S.budget.transfers.forEach(t => { if (t.env && m[t.env] && t.date && (t.from === "ccp" || t.to === "ccp")) m[t.env].push({ d: t.date, v: t.from === "ccp" ? +t.amount || 0 : -(+t.amount || 0), k: "tr" }) });
+  Object.values(m).forEach(L => L.sort((a, b) => a.d.localeCompare(b.d)));
+  pvIdx = { s: S, rev: dataRev, m, run: {} }; return pvIdx;
+}
+// Cagnotte au matin du jour z (incl : le soir). Compte courant : cotisation créditée au premier jour de chaque cycle (dès la création) ;
+// livret : chaque virement de cotisation. Au 1er janvier, ce qui dépasse le plafond part dans l'épargne (surplus).
+function provRun(e, z, incl = false) {
+  const I = provIndex(), key = `${e.id}|${z}|${incl ? 1 : 0}`; if (I.run[key]) return I.run[key];
+  const since = provSince(e), acct = !!provAcctOf(e), cap = Math.max(0, +e.cap || 0), ev = [];
+  if (since <= z && +e.start0) ev.push({ d: since, v: +e.start0, k: "start" });
+  if (!acct) for (let c = cycleOf(parseYmd(since)); ymd(c.start) <= z; c = shiftCycle(c, 1)) { const d = ymd(c.start) < since ? since : ymd(c.start); if (d <= z) ev.push({ d, v: cotAt(e, d), k: "cot" }) }
+  (I.m[e.id] || []).forEach(x => { if (x.d < since || (incl ? x.d > z : x.d >= z) || (x.k === "tr" && !acct)) return; ev.push(x) });
+  ev.sort((a, b) => a.d.localeCompare(b.d) || (a.k === "start" ? -1 : b.k === "start" ? 1 : 0));
+  let bal = 0, y = +since.slice(0, 4); const surplus = [];
+  const toYear = ny => { while (y < ny) { y++; if (cap > 0 && bal > cap + 0.005) { surplus.push({ date: `${y}-01-01`, amount: round2(bal - cap) }); bal = cap } } };
+  ev.forEach(x => { toYear(+x.d.slice(0, 4)); bal += x.v });
+  toYear(+z.slice(0, 4));
+  return I.run[key] = { bal: round2(bal), surplus };
+}
+const provBal = e => provRun(e, todayKey(), true).bal;
+// Dépensé dans l'année (remboursements déduits), avant comme après la création de la provision
+function provYearSpent(e, y = new Date().getFullYear()) { let t = 0; (provIndex().m[e.id] || []).forEach(x => { if ((x.k === "exp" || x.k === "ref") && x.d.startsWith(y + "-")) t -= x.v }); return round2(t) }
+// Cotisation encore à virer sur le livret pour le cycle C (aujourd'hui compris)
+const provDueNow = (e, C) => round2(Math.max(0, cotAt(e, ymd(C.start) < provSince(e) ? provSince(e) : ymd(C.start)) - provDone(e, C, todayKey(), true)));
+// Cotisation du cycle C déjà virée (livret)
+const provDone = (e, C, z, incl) => round2((provIndex().m[e.id] || []).filter(x => x.k === "tr" && x.d >= ymd(C.start) && (incl ? x.d <= z : x.d < z)).reduce((t, x) => t + x.v, 0));
+// Provisions au matin du jour D du cycle C (incl : le soir) : cagnottes gardées sur le compte courant, cotisations encore à virer sur un livret,
+// et surplus de fin d'année à virer en épargne
+function provResAt(C, D, incl = false) {
+  const z = ymd(D); let res = 0, due = 0, surplus = 0;
+  provList().forEach(e => {
+    const since = provSince(e);
+    if (provAcctOf(e)) { if (since <= z && since <= ymd(C.end)) due += Math.max(0, cotAt(e, ymd(C.start) < since ? since : ymd(C.start)) - provDone(e, C, z, incl)); return }
+    const r = provRun(e, z, incl); res += r.bal;
+    r.surplus.forEach(x => { if (x.date >= ymd(C.start) && x.date <= z) surplus += x.amount });
+  });
+  return { res: round2(res), due: round2(due), surplus: round2(surplus), all: round2(res + due) };
+}
+// Prochaine échéance connue de chaque provision, et ce qu'il manquera dans la cagnotte à cette date
+function provNextDues(e, from = todayKey()) {
+  const y = +from.slice(0, 4), list = (e.dues || []).map(d => { let dt = `${y}-${d.md}`; if (dt < from) dt = `${y + 1}-${d.md}`; return { ...d, date: dt } }).sort((a, b) => a.date.localeCompare(b.date));
+  let bal = provBal(e), last = from;
+  return list.map(d => {
+    // cotisations d'ici là : au début de chaque cycle (compte courant) ou à virer (livret, une par cycle)
+    let n = 0; for (let c = shiftCycle(cycleOf(parseYmd(last)), 1); ymd(c.start) <= d.date; c = shiftCycle(c, 1)) n++;
+    bal = round2(bal + n * provCot(e) - d.amount); last = d.date;
+    return { ...d, short: bal < -0.005 ? round2(-bal) : 0, after: bal };
+  });
+}
 // Budget d'un jour : ce qui reste à dépenser sur le cycle au matin de ce jour, réparti sur les jours restants jusqu'à la veille de la paie
 function dayRate(C, from) {
   const st = from > C.start ? cycleStats({ start: C.start, end: addDays(from, -1) }) : null;
   const spend = st ? st.out - st.savedCcp : 0, saved = st ? st.savedCcp : 0, extra = st ? st.extra : 0;
-  const dispo = round2(cycleIncome(C) + extra - spend - Math.max(savePlanned(), saved)), days = dayDiff(from, C.end) + 1;
+  const dispo = round2(cycleIncome(C) + extra - spend - Math.max(savePlanned(), saved) - provPlanned()), days = dayDiff(from, C.end) + 1;
   return { dispo, days, rate: Math.max(0, dispo) / days };
 }
 // Budget d'une période de quelques jours (une semaine peut chevaucher deux cycles) et part des enveloppes à lui attribuer
@@ -2387,15 +2533,15 @@ function flexSpend(a, b) {
   const st = cycleStats({ start: a, end: b }), kind = id => envById(id)?.kind || "spend", paid = new Set();
   for (let c = cycleOf(a); c.start <= b; c = shiftCycle(c, 1)) Object.values(chargeStatus(c).paid).forEach(e => paid.add(e));
   let v = 0;
-  st.ex.forEach(e => { if (kind(e.env) !== "save" && !paid.has(e) && !(e.acct && fromSav(e)) && !isEarly(e)) v += +e.amount || 0 });
-  st.inc.forEach(i => { const env = refundEnv(i); if (env && kind(env) !== "save" && !isSal(i) && !isEarly(i)) v -= +i.amount || 0 });
+  st.ex.forEach(e => { if (kind(e.env) !== "save" && kind(e.env) !== "prov" && !paid.has(e) && !(e.acct && fromSav(e)) && !isEarly(e)) v += +e.amount || 0 });
+  st.inc.forEach(i => { const env = refundEnv(i); if (env && kind(env) !== "save" && kind(env) !== "prov" && !isSal(i) && !isEarly(i)) v -= +i.amount || 0 });
   return round2(v);
 }
 // Dépenses libres d'une période sans déduire les remboursements (un remboursement compte comme une entrée d'argent)
 function flexSpent(a, b) {
   const st = cycleStats({ start: a, end: b }), kind = id => envById(id)?.kind || "spend", paid = new Set();
   for (let c = cycleOf(a); c.start <= b; c = shiftCycle(c, 1)) Object.values(chargeStatus(c).paid).forEach(e => paid.add(e));
-  return round2(st.ex.reduce((v, e) => v + (kind(e.env) !== "save" && !paid.has(e) && !(e.acct && fromSav(e)) && !isEarly(e) ? +e.amount || 0 : 0), 0));
+  return round2(st.ex.reduce((v, e) => v + (kind(e.env) !== "save" && kind(e.env) !== "prov" && !paid.has(e) && !(e.acct && fromSav(e)) && !isEarly(e) ? +e.amount || 0 : 0), 0));
 }
 // Charges du cycle pas encore payées avant le jour D (une charge payée le jour D était encore à passer ce matin-là)
 function chargesLeftAt(C, D) {
@@ -2407,8 +2553,9 @@ function planCcpRaw(D) {
   const v = ccpAt(D); if (v === null) return null;
   // Épargne déjà virée ce cycle avant ce jour ; au premier jour, celle virée en avance (saisie sur ce cycle avant la paie)
   const C = cycleOf(D), before = D > C.start ? cycleStats({ start: C.start, end: addDays(D, -1) }) : cycleStats({ start: C.start, end: C.start, pick: isEarly });
-  const toSave = round2(Math.max(0, savePlanned() - before.savedCcp)), chLeft = chargesLeftAt(C, D), res = reserveAt(C, ymd(addDays(D, -1)));
-  return { dispo: round2(v - res - toSave - chLeft), days: dayDiff(D, C.end) + 1, toSave, chLeft, ccp: v, res };
+  // Provisions : cagnottes gardées sur le compte courant et cotisations encore à virer ; surplus de fin d'année à virer en épargne
+  const pv = provResAt(C, D), toSave = round2(Math.max(0, savePlanned() + pv.surplus - before.savedCcp)), chLeft = chargesLeftAt(C, D), res = reserveAt(C, ymd(addDays(D, -1)));
+  return { dispo: round2(v - res - toSave - chLeft - pv.all), days: dayDiff(D, C.end) + 1, toSave, chLeft, ccp: v, res, prov: pv.all };
 }
 // Budget du jour D, calculé jour par jour depuis la paie : ce qu'on n'a pas dépensé un jour est mis de côté (« d'avance »)
 // et ne fait pas monter le montant des jours suivants. Une dépense en trop est prise sur l'avance, puis fait baisser le montant.
@@ -2437,7 +2584,7 @@ function planCcp(D) {
   ccpMemo.m[key] = res; return res;
 }
 // Cycle à venir : revenu − épargne prévue − charges, réparti sur le cycle
-function plannedRate(C) { return Math.max(0, cycleIncome(C) - savePlanned() - chargeStatus(C).planned) / (dayDiff(C.start, C.end) + 1) }
+function plannedRate(C) { return Math.max(0, cycleIncome(C) - savePlanned() - provPlanned() - chargeStatus(C).planned) / (dayDiff(C.start, C.end) + 1) }
 // Budget d'un jour : passé ou aujourd'hui → compte courant au matin ; plus tard dans le cycle en cours → celui d'aujourd'hui ; autre cycle à venir → prévu
 function rateFor(D) {
   const today = midnight(new Date());
@@ -2455,7 +2602,7 @@ function weekBudgetCcp(a, b) {
 // Part de cycle(s) couverte par une période (pour ramener les budgets des enveloppes)
 function periodFactor(a, b) { let f = 0; for (let d = a; d <= b;) { const C = cycleOf(d), to = C.end < b ? C.end : b; f += (dayDiff(d, to) + 1) / (dayDiff(C.start, C.end) + 1); d = addDays(to, 1) } return f }
 function periodSummary(pi) {
-  const envs = S.budget.envelopes, savePlan = savePlanned(), plannedSpend = envs.filter(e => e.kind !== "save").reduce((s, e) => s + (+e.planned || 0), 0);
+  const envs = S.budget.envelopes, savePlan = savePlanned(), plannedSpend = spendPlanned(), provPlan = provPlanned();
   // spendCash : sorti du compte courant hors épargne (sert au disponible) ; spend : dépenses affichées (capital des crédits retiré, compté en épargne)
   const st = cycleStats({ start: pi.a, end: pi.b }), spendCash = round2(st.out - st.savedCcp), spend = round2(spendCash - st.loanCap), today = midnight(new Date());
   const pct = (sp, room) => room > 0 ? Math.min(100, Math.max(0, sp / room * 100)) : (sp > 0 ? 100 : 0);
@@ -2484,7 +2631,7 @@ function periodSummary(pi) {
   if (pi.m === "range") {
     // Dates choisies : salaires des paies tombées dans la période, budget prévu au prorata des jours
     let sal = 0; for (let c = cycleOf(pi.a); c.start <= pi.b; c = shiftCycle(c, 1)) if (c.start >= pi.a) sal += cycleIncome(c);
-    const factor = pi.days / CYCLE_DAYS, income = sal + st.extra, left = round2(income - spendCash - st.savedCcp);
+    const factor = pi.days / CYCLE_DAYS, income = sal + st.extra, left = round2(income - spendCash - st.savedCcp - provPlan * factor);
     return { st, spend, factor, left, pct: pct(spend, income - st.savedCcp),
       title: pi.b < today ? "Restant" : "Disponible",
       pace: `${pi.days} j / ${fmtEUR(spend / pi.days)} de dépenses par jour`,
@@ -2495,7 +2642,7 @@ function periodSummary(pi) {
   if (pi.m === "multi") {
     let sal = 0, goal = 0;
     pi.cs.forEach(c => { const s = cycleStats(c), past = c.end < today && !isCurrent(c); sal += cycleIncome(c); goal += past ? s.savedCcp : Math.max(savePlan, s.savedCcp) });
-    const n = pi.cs.length, income = sal + st.extra, left = round2(income - spendCash - goal), past = pi.b < today;
+    const n = pi.cs.length, income = sal + st.extra, left = round2(income - spendCash - goal - provPlan * pi.cs.length), past = pi.b < today;
     return { st, spend, factor: n, left, pct: pct(spend, income - goal),
       title: past ? "Restant" : "Disponible",
       pace: `Moyenne : ${fmtEUR(spend / n)} de dépenses / cycle`,
@@ -2505,9 +2652,9 @@ function periodSummary(pi) {
   }
   // Cycle en cours : disponible d'après le compte courant ; montant par jour fixé ce matin, reste du jour qui baisse avec les dépenses libres
   if (pi.now && S.budget.ccp) {
-    const c = viewCycle, T = midnight(new Date()), cc = ccpEstimate(), toSave = round2(Math.max(0, savePlan - st.savedCcp)), chLeft = chargesLeftAt(c, addDays(T, 1)), res = reserveAt(c, ymd(T));
-    const left = round2(cc.value - res - toSave - chLeft), m = planCcp(T), restToday = round2(m.rate - flexSpend(T, T));
-    return { st, spend, factor: 1, left, pct: pct(spend, plannedSpend || spend), cur: true, toSave, chLeft, res, ccpMode: true, rate: m.rate, restToday,
+    const c = viewCycle, T = midnight(new Date()), cc = ccpEstimate(), pv = provResAt(c, T, true), toSave = round2(Math.max(0, savePlan + pv.surplus - st.savedCcp)), chLeft = chargesLeftAt(c, addDays(T, 1)), res = reserveAt(c, ymd(T));
+    const left = round2(cc.value - res - toSave - chLeft - pv.all), m = planCcp(T), restToday = round2(m.rate - flexSpend(T, T));
+    return { st, spend, factor: 1, left, pct: pct(spend, plannedSpend || spend), cur: true, toSave, chLeft, res, prov: pv.res, provDue: pv.due, ccpMode: true, rate: m.rate, restToday,
       title: "Disponible",
       pace: `${m.days} j avant la paie / ${fmtEUR(m.rate)} par jour / reste aujourd'hui ${fmtEUR(restToday)}` + (m.ahead >= 1 ? ` / ${fmtEUR(m.ahead)} d'avance` : ""),
       pstat: null, revLbl: "Revenus", rev: cycleIncome(c) + st.extra, revNote: extraNote,
@@ -2515,7 +2662,7 @@ function periodSummary(pi) {
   }
   // Un cycle : revenus du cycle − dépenses − objectif d'épargne (ou ce qui a déjà été viré, si c'est plus)
   const c = viewCycle, salary = cycleIncome(c), cur = pi.now, past = c.end < new Date() && !cur;
-  const income = salary + st.extra, saveGoal = past ? st.savedCcp : Math.max(savePlan, st.savedCcp), toSave = Math.max(0, savePlan - st.savedCcp), left = round2(income - spendCash - saveGoal);
+  const income = salary + st.extra, saveGoal = past ? st.savedCcp : Math.max(savePlan, st.savedCcp), toSave = Math.max(0, savePlan - st.savedCcp), left = round2(income - spendCash - saveGoal - provPlan);
   let pace = "";
   if (!salary && !S.budget.income) pace = noIncome;
   else if (cur) { const days = dayDiff(new Date(), c.end) + 1; pace = `${days} j avant la paie` + (left > 0 ? ` / ${fmtEUR(left / days)} par jour` : left < 0 ? " / épargne compromise" : "") }
@@ -2570,7 +2717,7 @@ function renderBudget() {
   };
   const row = e => envRow(e.id, e.name, st.spentBy[e.id] || 0, st.refundBy[e.id] || 0, round2((+e.planned || 0) * f), e.kind, envIcon(e), envColor(e));
   const visible = e => +e.planned || st.spentBy[e.id] || st.refundBy[e.id] || envFilter === e.id;
-  const spendE = envs.filter(e => e.kind !== "save"), saveE = envs.filter(e => e.kind === "save"), shown = spendE.filter(visible), hidden = spendE.length - shown.length;
+  const spendE = envs.filter(e => e.kind !== "save" && e.kind !== "prov"), saveE = envs.filter(e => e.kind === "save"), shown = spendE.filter(visible), hidden = spendE.length - shown.length;
   $("env-pnote").hidden = f === 1;
   $("env-pnote").textContent = PF.period === "multi" && PF.multi !== "range" ? `Prévu × ${PF.multi} cycles` : "Prévu au prorata de la période";
   $("envlist").innerHTML = (spendE.length ? shown.map(row).join("") : `<div class="notice">Aucune enveloppe / <button class="linkbtn small" type="button" data-goto="plan">Budget</button></div>`)
@@ -2582,6 +2729,7 @@ function renderBudget() {
   const objRow = st.objOut > 0.005 ? `<div class="env erow2 lsrow" style="--c:var(--over)"><span class="etile">${ico("undo")}</span><span class="en">Pris sur l'épargne<small>Dépenses comptées dans l'objectif</small></span><span class="er over">−${fmtEUR(st.objOut)}</span><span class="bar"><i class="over" style="width:100%"></i></span></div>` : "";
   $("savlist").innerHTML = savShown.length || capRow || objRow ? savShown.map(row).join("") + capRow + objRow
     : `<div class="notice">${saveE.length ? "Rien sur la période" : `Aucune enveloppe d'épargne / <button class="linkbtn small" type="button" data-goto="plan">Budget</button>`}</div>`;
+  renderProvs(f);
 
   // Mouvements de la période : dépenses, entrées et virements mélangés
   const exps = st.ex.filter(e => !envFilter || (envFilter === "__none" ? !envById(e.env) : e.env === envFilter)).map(e => ({ k: "exp", o: e }));
@@ -2690,10 +2838,10 @@ function updateSummary(pi = periodInfo()) {
   $("b-outbar").style.width = fill(s.spend, s.outTarget) + "%"; $("b-outbar").className = full ? "over" : "t-exp";
   $("b-savbar").style.width = fill(st.saved, s.savTarget) + "%";
   // Compte courant (solde réel le plus récent + mouvements depuis) et ce qui y est déjà réservé ce cycle
-  const cc = ccpEstimate(), toSave = cyc && s.cur ? s.toSave || 0 : 0, chLeft = cyc && s.cur ? s.chLeft || 0 : 0, res = cyc && s.cur ? s.res || 0 : 0;
+  const cc = ccpEstimate(), toSave = cyc && s.cur ? s.toSave || 0 : 0, chLeft = cyc && s.cur ? s.chLeft || 0 : 0, res = cyc && s.cur ? s.res || 0 : 0, pvR = cyc && s.cur ? (s.prov || 0) + (s.provDue || 0) : 0;
   $("b-ccp").classList.remove("warn");
   $("b-ccp").innerHTML = cc
-    ? `<span><span class="small muted">Compte courant</span><small>${[toSave > 0.005 ? `${fmtEUR(toSave)} à virer` : "", chLeft > 0.005 ? `${fmtEUR(chLeft)} de charges à passer` : "", res > 0.005 ? `${fmtEUR(res)} pour le cycle suivant` : ""].filter(Boolean).join(" / ")}</small></span><b${cc.value < 0 ? ' style="color:var(--down)"' : ""}>${fmtEUR(cc.value)}</b>`
+    ? `<span><span class="small muted">Compte courant</span><small>${[toSave > 0.005 ? `${fmtEUR(toSave)} à virer` : "", chLeft > 0.005 ? `${fmtEUR(chLeft)} de charges à passer` : "", res > 0.005 ? `${fmtEUR(res)} pour le cycle suivant` : "", pvR > 0.005 ? `${fmtEUR(pvR)} de provisions` : ""].filter(Boolean).join(" / ")}</small></span><b${cc.value < 0 ? ' style="color:var(--down)"' : ""}>${fmtEUR(cc.value)}</b>`
     : `<span><span class="small muted">Compte courant</span><small>Solde à indiquer</small></span><b style="font-family:var(--body);font-size:.85rem;color:var(--accent)">Ajouter ›</b>`;
   $("b-out").textContent = fmtEUR(s.spend); $("b-outnote").textContent = s.outNote; $("b-revnote").hidden = !s.revNote; $("b-outnote").hidden = !s.outNote; $("b-savenote").hidden = !s.savedNote;
   $("b-saved").textContent = fmtEUR(st.saved); $("b-savenote").innerHTML = s.savedNote;
@@ -2837,7 +2985,7 @@ sheetGestures("chsheet", closeCharge);
 // Mouvements d'une enveloppe sur une période, avec leur effet sur l'enveloppe (v) : dépense +, remboursement −, virement d'épargne ±
 function envMovs(id, a, b) {
   const st = cycleStats({ start: a, end: b }), none = id === "__none";
-  const ex = st.ex.filter(e => none ? !envById(e.env) : e.env === id).map(o => ({ k: "exp", o, v: o.acct && fromSav(o) ? 0 : +o.amount || 0 }));   // payée depuis l'épargne : listée, hors budget
+  const ex = st.ex.filter(e => none ? !envById(e.env) : e.env === id).map(o => ({ k: "exp", o, v: o.acct && fromSav(o) && !isProvEnv(o.env) ? 0 : +o.amount || 0 }));   // payée depuis l'épargne : listée, hors budget (sauf provision : prise dans la cagnotte)
   const inc = none ? [] : st.inc.filter(i => refundEnv(i) === id).map(o => ({ k: "inc", o, v: -(+o.amount || 0) }));
   const tr = none ? [] : st.tr.filter(t => trEnv(t) === id).map(o => ({ k: "tr", o, v: trFlow(o)?.amount || 0 }));
   return [...ex, ...inc, ...tr].sort((x, y) => y.o.date.localeCompare(x.o.date) || (y.o.at || 0) - (x.o.at || 0));
@@ -2879,25 +3027,28 @@ function renderEnv() {
   if (String(id).startsWith("cat:")) { renderCatPage(id.slice(4)); return }
   const e = id === "__none" ? null : envById(id);
   const B = S.budget, EP = envPeriod(), pi = EP.pi, [lbl, sub] = EP.label, today = midnight(new Date());
-  const isCh = !!e && e.id === B.chargesEnv, save = e?.kind === "save", name = e ? e.name : "Sans enveloppe";
+  const isCh = !!e && e.id === B.chargesEnv, save = e?.kind === "save", prov = e?.kind === "prov", name = e ? e.name : "Sans enveloppe";
   const color = e ? envColor(e) : OTHER_COLOR;
   $("vtitle").textContent = name; document.title = name + " · Mes Finances";
   const list = envMovs(id, pi.a, pi.b), net = round2(list.reduce((t, x) => t + x.v, 0)), refunds = round2(list.filter(x => x.k === "inc").reduce((t, x) => t - x.v, 0));
   const f = EP.factor ?? periodSummary(pi).factor;
   const pl = !e ? 0 : round2(isCh && pi.m === "cycle" && B.charges.length ? chargeStatus(chargeCycle()).planned : (+e.planned || 0) * f);
-  const rest = round2(pl - net), over = !save && (pl > 0 ? net > pl + 0.005 : net > 0.005);
+  const rest = round2(pl - net), over = !save && !prov && (pl > 0 ? net > pl + 0.005 : net > 0.005);
   const pct = pl > 0 ? Math.min(100, Math.max(0, net / pl * 100)) : (net > 0 ? 100 : 0), ok = '<span style="color:var(--c-sav)">✓</span> ';
-  const right = save
+  const right = prov ? "" : save
     ? (pl > 0 ? (rest > 0.005 ? "reste " + fmtEUR(rest) : rest < -0.005 ? ok + "+" + fmtEUR(-rest) : ok + "atteint") : (net > 0 ? ok + fmtEUR(net) : ""))
     : (pl > 0 || net ? (rest >= 0 ? "reste " + fmtEUR(rest) : "⚠ +" + fmtEUR(-rest)) : "");
-  const daysLeft = pi.now ? dayDiff(today, pi.b) + 1 : 0, perDay = !save && !isCh && daysLeft > 1 && pl > 0 && rest > 0.005 ? ` / ${fmtEUR(rest / daysLeft)} par jour` : "";
+  const daysLeft = pi.now ? dayDiff(today, pi.b) + 1 : 0, perDay = !save && !prov && !isCh && daysLeft > 1 && pl > 0 && rest > 0.005 ? ` / ${fmtEUR(rest / daysLeft)} par jour` : "";
   $("ev-hero").innerHTML = `<div class="cyclenav evnav"><button class="arrow" type="button" data-evshift="-1" aria-label="Période précédente">‹</button><div><b>${esc(lbl)}</b><div class="small muted">${esc(sub)}</div></div><button class="arrow" type="button" data-evshift="1" aria-label="Période suivante">›</button></div>
     <div><div class="eyebrow">${save ? "Versé" : "Dépensé"}</div><div class="big"${over ? ' style="color:var(--down)"' : ""}>${fmtEUR(net)}</div>
-    <div class="small muted num">${[pl > 0 ? "Prévu " + fmtEUR(pl) : "Rien de prévu", refunds ? "remboursé " + fmtEUR(refunds) : ""].filter(Boolean).join(" / ")}</div></div>
-    <span class="bar" aria-hidden="true"><i class="${over ? "over" : save ? "t-sav" : "t-exp"}" style="width:${pct}%"></i></span>
+    <div class="small muted num">${[prov ? "Pris dans la cagnotte" : pl > 0 ? "Prévu " + fmtEUR(pl) : "Rien de prévu", refunds ? "remboursé " + fmtEUR(refunds) : ""].filter(Boolean).join(" / ")}</div></div>
+    ${prov ? "" : `<span class="bar" aria-hidden="true"><i class="${over ? "over" : save ? "t-sav" : "t-exp"}" style="width:${pct}%"></i></span>`}
     ${right ? `<div class="small num" style="font-weight:600${over ? ";color:var(--down)" : ""}">${right}${perDay}</div>` : ""}
     ${e ? `<button type="button" class="btn primary evbtn" data-evadd>＋ ${save ? "Versement" : "Dépense"}</button>` : ""}`;
 
+  // Provision : cagnotte, dépensé dans l'année, échéances, réglages
+  const pvBox = $("ev-prov"); pvBox.hidden = !prov;
+  if (prov) pvBox.innerHTML = `<div class="clshead"><h2>Provision</h2><button type="button" class="linkbtn" data-pvset="${esc(e.id)}">Réglages</button></div>` + provSumHtml(e);
   // Charges : ce qui reste à cocher d'ici la paie
   const chBox = $("ev-charges"); chBox.hidden = !isCh;
   if (isCh) {
@@ -3099,7 +3250,7 @@ function expAcctMove(e, sign) {
 }
 // Enveloppe d'épargne dans laquelle compte un virement depuis / vers le compte courant
 function trEnv(t) {
-  if (t.env && envById(t.env)?.kind === "save" && (t.from === "ccp" || t.to === "ccp")) return t.env;   // enveloppe choisie à la saisie
+  if (t.env && ["save", "prov"].includes(envById(t.env)?.kind) && (t.from === "ccp" || t.to === "ccp")) return t.env;   // enveloppe choisie à la saisie (épargne, cotisation d'une provision)
   const other = t.from === "ccp" ? t.to : t.to === "ccp" ? t.from : null; if (!other || other === "ccp") return null;
   const k = acctById(other)?.kind, saves = S.budget.envelopes.filter(e => e.kind === "save");
   const inv = saves.find(e => /invest|bourse|placement|pea/.test(foldTxt(e.name))), ep = saves.find(e => /epargn|livret/.test(foldTxt(e.name)));
@@ -3155,7 +3306,7 @@ const accChip = (a, sel, attr) => `<button type="button" class="qacc" ${attr}="$
 function renderAccChips() {
   if (!payAccts().some(a => a.id === fAcct)) fAcct = "ccp";
   $("g-acc").innerHTML = payAccts().map(a => accChip(a, fAcct, "data-facc")).join("");
-  const sav = fAcct !== "ccp" && S.budget.savings.find(a => a.id === fAcct)?.kind !== "especes";
+  const sav = fAcct !== "ccp" && S.budget.savings.find(a => a.id === fAcct)?.kind !== "especes" && !isProvEnv($("f-env").value);
   $("f-objrow").hidden = !sav; $("f-obj").setAttribute("aria-checked", String(fObj));
 }
 // Cycle dans lequel le mouvement compte : celui de sa date, sinon celui choisi (saisi depuis un autre cycle, paie reçue en avance)
@@ -3379,7 +3530,9 @@ lsBind($("s-envs"), { sel: ".erow[data-eid]", kind: "env", id: el => el.dataset.
 document.addEventListener("click", e => { if (e.target.closest("[data-rodone]")) roEnd() });
 // Bouton + : voir la saisie express (1.14)
 $("f-kind").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) setSheetKind(b.dataset.k) });
-$("g-env").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; $("f-env").value = b.dataset.v; $("g-env").querySelectorAll(".gi").forEach(x => x.setAttribute("aria-pressed", String(x === b))); syncSaveTo() });
+$("g-env").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; $("f-env").value = b.dataset.v; $("g-env").querySelectorAll(".gi").forEach(x => x.setAttribute("aria-pressed", String(x === b))); syncSaveTo();
+  // Provision sur livret : payée depuis ce livret
+  const pe = envById(b.dataset.v); if (pe?.kind === "prov" && provAcctOf(pe) && fAcct === "ccp") fAcct = provAcctOf(pe); renderAccChips() });
 $("f-to").addEventListener("change", () => { $("f-to").dataset.touched = "1" });
 $("f-label").addEventListener("change", () => { if (!$("f-to").dataset.touched) syncSaveTo() });
 $("g-cat").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; $("f-cat").value = b.dataset.v; $("g-cat").querySelectorAll(".gi").forEach(x => x.setAttribute("aria-pressed", String(x === b))); fillRefundEnv(b.dataset.v); renderFormCyc() });
@@ -3428,7 +3581,7 @@ $("expform").addEventListener("submit", e => {
       Object.assign(o, { amount, date, env, label });
       // Compte d'où part la dépense : hors compte courant, son solde baisse ; depuis l'épargne, l'interrupteur dit si elle compte dans l'objectif
       if (acct === "ccp") { delete o.acct; delete o.balA; delete o.obj }
-      else { o.acct = acct; o.balA = true; if (S.budget.savings.find(a => a.id === acct)?.kind !== "especes") o.obj = fObj; else delete o.obj; expAcctMove(o, 1) }
+      else { o.acct = acct; o.balA = true; if (S.budget.savings.find(a => a.id === acct)?.kind !== "especes" && !isProvEnv(env)) o.obj = fObj; else delete o.obj; expAcctMove(o, 1) }
       setCyc(o); if (!ex) S.budget.expenses.push(o);
       lastEnv = env;
       msg = wasEdit ? "Dépense modifiée." : `${fmtEUR(amount)} ajoutés à ${envById(env)?.name || "la dépense"}${acct !== "ccp" ? ` (${acctById(acct)?.name})` : ""}.`;
@@ -3581,10 +3734,12 @@ function qSave(envId) {
   const v = qNeedAmount(), e = envById(envId); if (!v || !e) return;
   const snap = budgetSnap(), { date, cyc, label } = qCommon();
   const x = { id: rid(), amount: v, date, env: e.id, label, at: Date.now() };
-  if (qAcc !== "ccp") { x.acct = qAcc; x.balA = true; if (S.budget.savings.find(a => a.id === qAcc)?.kind !== "especes") x.obj = qObj; expAcctMove(x, 1) }
+  // Provision dont l'argent est sur un livret : payée depuis ce livret (sauf autre compte choisi) ; une provision ne compte pas dans l'objectif d'épargne
+  const acc = e.kind === "prov" && qAcc === "ccp" && provAcctOf(e) ? provAcctOf(e) : qAcc;
+  if (acc !== "ccp") { x.acct = acc; x.balA = true; if (S.budget.savings.find(a => a.id === acc)?.kind !== "especes" && e.kind !== "prov") x.obj = qObj; expAcctMove(x, 1) }
   if (cyc) x.cyc = cyc;
   S.budget.expenses.push(x); lastEnv = e.id;
-  qDone(`${fmtEUR(v)} · ${e.name}${qAcc !== "ccp" ? " · " + (acctById(qAcc)?.name || "") : ""}${cycTxt(cyc)}`, snap, cyc, date);
+  qDone(`${fmtEUR(v)} · ${e.name}${acc !== "ccp" ? " · " + (acctById(acc)?.name || "") : ""}${cycTxt(cyc)}`, snap, cyc, date);
 }
 function qSaveInc(catId, cycKey) {
   const v = qNeedAmount(), c = incCat(catId); if (!v || !c) return;
@@ -3867,7 +4022,7 @@ function blBuckets(P) {
 }
 // Dépenses : budget du compte courant, capital des crédits retiré (compté en épargne) ; épargne d'un cycle : ce qui reste, moins les dépenses
 // payées depuis l'épargne comptées dans l'objectif. Les dépenses payées depuis l'épargne sont à part (acctOut).
-function blStats(a, b, cyc) { const st = cycleStats({ start: a, end: b }), sal = salariesIn(a, b), rev = sal + st.extra, spend = st.out - st.savedCcp - st.loanCap; return { st, sal, rev, spend, placed: st.saved, save: cyc ? rev - spend - st.objOut : st.saved, fromSav: st.acctOut } }
+function blStats(a, b, cyc) { const st = cycleStats({ start: a, end: b }), sal = salariesIn(a, b), rev = sal + st.extra, spend = st.out - st.savedCcp - st.loanCap + st.provOut; return { st, sal, rev, spend, placed: st.saved, save: cyc ? rev - spend - st.objOut : st.saved, fromSav: st.acctOut } }
 const bucketKey = p => ymd(p.a);
 function bucketLabel(p) {
   if (p.k === "cycle") return fmtCycle(p.c);
@@ -3921,6 +4076,7 @@ function renderBilan() {
   const tot = {}; let orphan = 0;
   Object.entries(T.st.spentBy).forEach(([id, v]) => { if (envById(id)) tot[id] = (tot[id] || 0) + v; else orphan += v });
   Object.entries(T.st.refundBy).forEach(([id, v]) => { tot[id] = (tot[id] || 0) - v });
+  Object.entries(T.st.provBy || {}).forEach(([id, v]) => { tot[id] = (tot[id] || 0) + v });   // provisions : dépenses réelles prises dans la cagnotte
   const nC = B.unit === "cycle" && !B.win ? per.length : 1, factor = P.m === "cycle" || (B.unit === "cycle" && !B.win) ? 1 : periodFactor(P.a, P.b);
   // va : payé depuis l'épargne (hors budget), affiché dans l'enveloppe avec une teinte à part
   const AB = T.st.acctBy || {};
@@ -3928,7 +4084,7 @@ function renderBilan() {
     .filter(r => Math.abs(r.v) > 0.004 || r.va > 0.004).sort((a, b) => (a.kind === "save") - (b.kind === "save") || (b.v + b.va) - (a.v + a.va));
   const maxv = Math.max(1, ...rows.map(r => r.v + r.va));
   $("bl-env").innerHTML = rows.length ? rows.map(r => {
-    const save = r.kind === "save", avgv = r.v / nC, ref = r.pl * factor, over = !save && r.pl > 0 && avgv > ref + 0.005, good = save && r.pl > 0 && avgv >= ref - 0.005;
+    const save = r.kind === "save", avgv = r.v / nC, ref = r.pl * factor, over = !save && r.kind !== "prov" && r.pl > 0 && avgv > ref + 0.005, good = save && r.pl > 0 && avgv >= ref - 0.005;
     const sub = [nC > 1 ? `Moyenne : ${fmtEUR(avgv)}` : "", r.pl ? `Prévu : ${fmtEUR(ref)}` : "", r.va ? `+ ${fmtEUR(r.va)} sur l'épargne` : ""].filter(Boolean).join(" / ");
     return `<button type="button" class="env" data-envd="${esc(r.id)}"><span><b>${esc(r.name)}<span class="chev" aria-hidden="true">›</span></b>${save ? '<span class="tag">épargne</span>' : ""}${sub ? `<br><span class="small muted num">${sub}</span>` : ""}</span>
       <span class="num small" style="font-weight:600;color:${over ? "var(--down)" : "var(--fg)"};text-align:right">${over ? "⚠ " : good ? '<span style="color:var(--c-sav)">✓</span> ' : ""}${fmtEUR(r.v)}<br><span class="muted" style="font-weight:500">${T.spend && !save ? (r.v / T.spend * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " %" : ""}</span></span>
@@ -4668,6 +4824,143 @@ $("a-del").addEventListener("click", e => {
   const b = e.currentTarget; if (!b.dataset.confirm) { b.dataset.confirm = "1"; b.textContent = "Confirmer la suppression"; return }
   S.budget.savings = S.budget.savings.filter(x => x.id !== acEdit); closeAcct(); commit(); toast("Compte supprimé.");
 });
+/* ---------- 1.17 : provisions (fiche, Accueil, page de l'enveloppe, bilan de janvier) ---------- */
+const PROV_TPL = [{ name: "Entretien véhicule", icon: "car", annual: 600 }, { name: "Assurances annuelles", icon: "shield", annual: 0 }, { name: "Cadeaux", icon: "gift", annual: 400 },
+  { name: "Vacances", icon: "plane", annual: 1200 }, { name: "Santé", icon: "glasses", annual: 200 }, { name: "Maison", icon: "wrench", annual: 400 }];
+const up10 = v => v > 0 ? Math.ceil(v / 10) * 10 : 0;
+// Budget proposé : ce qui a été dépensé dans l'enveloppe sur les 12 derniers mois (remboursements déduits), arrondi à 10 €
+function provSuggest(id) {
+  if (!id) return 0; const since = ymd(addDays(new Date(), -365)); let t = 0;
+  S.budget.expenses.forEach(x => { if (x.env === id && x.date >= since) t += +x.amount || 0 });
+  S.budget.incomes.forEach(i => { if (refundEnv(i) === id && i.date >= since) t -= +i.amount || 0 });
+  return up10(t);
+}
+const pvLivrets = () => S.budget.savings.filter(a => acctLevel(a) === "liq" && a.kind !== "especes");
+let pvEdit = null, pvConv = false, pvMode = "ccp", pvDues = [], pvIcon = "";
+const dmMd = md => { const [m, d] = md.split("-"); return `${d}/${m}` };
+function renderPvMode() {
+  document.querySelectorAll("#pv-mode [data-pvm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pvm === pvMode)));
+  const L = pvLivrets(); $("pv-acct").hidden = pvMode !== "acct";
+  if (pvMode === "acct" && !L.length) { $("pv-acct").innerHTML = `<option value="">Aucun livret</option>` }
+}
+function renderPvCot() { const a = parseNum($("pv-annual").value) || 0; $("pv-cot").innerHTML = a > 0 ? `${fmtEUR(round2(a / 12))} par cycle` : "" }
+function renderPvDues() {
+  $("pv-dues").innerHTML = pvDues.slice().sort((a, b) => a.md.localeCompare(b.md)).map(d => `<div><span class="num">${dmMd(d.md)}</span><span>${esc(d.label || "Échéance")}</span><span class="num">${fmtEUR(d.amount)}</span><button type="button" class="del" data-pvdd="${esc(d.id)}" aria-label="Supprimer l'échéance">✕</button></div>`).join("");
+}
+// Résumé d'une provision : cagnotte, cotisation, dépensé dans l'année, prochaines échéances (alerte si la cagnotte ne suffira pas)
+function provSumHtml(e) {
+  const bal = provBal(e), y = new Date().getFullYear(), ys = provYearSpent(e, y), an = +e.annual || 0, pct = an ? Math.min(100, ys / an * 100) : 0, over = an > 0 && ys > an + 0.005;
+  const dues = provNextDues(e).slice(0, 3);
+  return `<div class="lnhead"><div><span class="eyebrow">Cagnotte</span><div class="big"${bal < -0.005 ? ' style="color:var(--down)"' : ""}>${fmtEUR(bal)}</div></div><span class="lnpct">+${fmtEUR(provCot(e))}<small> / cycle</small></span></div>
+    <span class="bar"><i class="${over ? "over" : ""}" style="width:${pct}%${over ? "" : ";background:" + envColor(e)}"></i></span>
+    <div class="small muted num">${fmtEUR(ys)} dépensés en ${y} sur ${fmtEUR(an)}${provAcctOf(e) ? ` / sur ${esc(acctById(provAcctOf(e))?.name || "Livret")}` : ""}</div>
+    ${dues.length ? `<div class="pvduelist">${dues.map(d => `<div${d.short ? ' class="short"' : ""}><span class="num">${dmIso(d.date)}</span><span>${esc(d.label || "Échéance")}</span><span class="num">${d.short ? `il manquera ${fmtEUR(d.short)}` : fmtEUR(d.amount)}</span></div>`).join("")}</div>` : ""}`;
+}
+function openProv(id, convert = false) {
+  const e = id ? envById(id) : null; pvEdit = e ? e.id : null; pvConv = !!e && convert && e.kind !== "prov";
+  const isP = e?.kind === "prov";
+  $("pvtitle").textContent = isP ? e.name : pvConv ? `${e.name} en provision` : "Nouvelle provision";
+  $("pv-tpl").hidden = !!e; $("pv-tpl").innerHTML = PROV_TPL.filter(t => !S.budget.envelopes.some(x => fold(x.name) === fold(t.name))).map((t, k) => `<button type="button" class="qacc" data-pvt="${PROV_TPL.indexOf(t)}"><span class="eic" style="--c:${ENV_COLORS[(k + 3) % ENV_COLORS.length]}">${ico(t.icon)}</span><span>${esc(t.name)}</span></button>`).join("");
+  pvIcon = e ? envIcon(e) : "calendar";
+  $("pv-name").value = e?.name || "";
+  const sug = e ? provSuggest(e.id) : 0;
+  $("pv-annual").value = isP ? fmtIn(e.annual) : sug ? fmtIn(sug) : "";
+  $("pv-annual").placeholder = sug ? fmtIn(sug) : "0";
+  pvMode = isP && provAcctOf(e) ? "acct" : "ccp";
+  const L = pvLivrets(); $("pv-acct").innerHTML = L.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("") || `<option value="">Aucun livret</option>`;
+  if (isP && provAcctOf(e)) $("pv-acct").value = e.provAcct;
+  $("pv-cap").value = isP && +e.cap ? fmtIn(e.cap) : ""; $("pv-start").value = isP && +e.start0 ? fmtIn(e.start0) : "";
+  pvDues = isP ? (e.dues || []).map(d => ({ ...d })) : [];
+  $("pv-sum").hidden = !isP; if (isP) $("pv-sum").innerHTML = provSumHtml(e);
+  $("pv-err").textContent = ""; $("pv-del").hidden = !isP; delete $("pv-del").dataset.confirm; $("pv-del").textContent = "Plus une provision";
+  $("pv-dlabel").value = ""; $("pv-ddate").value = ""; $("pv-damt").value = "";
+  renderPvMode(); renderPvCot(); renderPvDues();
+  if (pvConv && sug) $("pv-cot").innerHTML += ` <span class="muted">/ dépensé sur 12 mois : ${fmtEUR(sug)}</span>`;
+  $("pvsheet").hidden = false; if (!e) setTimeout(() => $("pv-name").focus(), 60);
+}
+const closeProv = () => { $("pvsheet").hidden = true; pvEdit = null; pvConv = false };
+$("pvsheet").addEventListener("click", e => {
+  if (e.target.closest("[data-pvclose]")) { closeProv(); return }
+  const t = e.target.closest("[data-pvt]"); if (t) { const m = PROV_TPL[+t.dataset.pvt]; $("pv-name").value = m.name; pvIcon = m.icon; if (m.annual && !$("pv-annual").value.trim()) $("pv-annual").value = fmtIn(m.annual); renderPvCot(); $("pv-tpl").querySelectorAll("[data-pvt]").forEach(b => b.setAttribute("aria-pressed", String(b === t))); return }
+  const m = e.target.closest("[data-pvm]"); if (m) { pvMode = m.dataset.pvm; renderPvMode(); return }
+  const dd = e.target.closest("[data-pvdd]"); if (dd) { pvDues = pvDues.filter(x => x.id !== dd.dataset.pvdd); renderPvDues(); return }
+});
+$("pv-annual").addEventListener("input", renderPvCot);
+// Échéance connue : chaque année à la même date (assurance, contrôle technique…)
+$("pv-dadd").addEventListener("click", () => {
+  const d = $("pv-ddate").value, a = round2(parseNum($("pv-damt").value) || 0);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(a > 0)) { $("pv-err").textContent = "Date et montant de l'échéance ?"; return }
+  pvDues.push({ id: rid(), label: $("pv-dlabel").value.trim(), md: d.slice(5), amount: a });
+  $("pv-dlabel").value = ""; $("pv-ddate").value = ""; $("pv-damt").value = ""; $("pv-err").textContent = ""; renderPvDues();
+});
+$("pvform").addEventListener("submit", ev => {
+  ev.preventDefault(); const name = $("pv-name").value.trim(), annual = round2(Math.max(0, parseNum($("pv-annual").value) || 0));
+  if (!name) { $("pv-err").textContent = "Nom ?"; $("pv-name").focus(); return }
+  if (!annual && !pvDues.length) { $("pv-err").textContent = "Budget par an ?"; $("pv-annual").focus(); return }
+  const acct = pvMode === "acct" ? $("pv-acct").value : "";
+  if (pvMode === "acct" && !acct) { $("pv-err").textContent = "Livret ?"; return }
+  const B = S.budget; let e = pvEdit && envById(pvEdit), fresh = false;
+  if (!e) { e = { id: rid(), name, planned: 0, kind: "prov", icon: pvIcon, color: ENV_COLORS[B.envelopes.length % ENV_COLORS.length] }; B.envelopes.push(e); fresh = true }
+  if (e.kind !== "prov") { e.kind = "prov"; e.since = todayKey() }   // conversion : l'historique reste dans l'enveloppe
+  if (fresh) e.since = todayKey();
+  if (fresh || pvConv) e.hist = [];
+  setProvAnnual(e, annual);
+  Object.assign(e, { name, provMode: acct ? "acct" : "ccp", cap: Math.max(0, parseNum($("pv-cap").value) || 0), start0: round2(Math.max(0, parseNum($("pv-start").value) || 0)), dues: pvDues.map(d => ({ ...d })) });
+  if (acct) e.provAcct = acct; else delete e.provAcct;
+  if (!e.icon && pvIcon) e.icon = pvIcon;
+  closeProv(); commit(); toast(fresh ? "Provision créée." : "Provision enregistrée.");
+});
+$("pv-del").addEventListener("click", ev => {
+  const b = ev.currentTarget; if (!b.dataset.confirm) { b.dataset.confirm = "1"; b.textContent = "Confirmer : enveloppe normale"; return }
+  const e = envById(pvEdit); if (e) { e.kind = "spend"; e.planned = provCot(e) } closeProv(); commit(); toast("Redevenue une enveloppe normale.");
+});
+sheetGestures("pvsheet", closeProv);
+// Accueil : une ligne par provision (cagnotte, dépensé dans l'année, cotisation du cycle) ; livret : cotisation à virer
+function renderProvs(f) {
+  const box = $("b-provs"), L = provList(); if (!L.length) { box.hidden = true; return }
+  const c = viewCycle, cur = PF.period === "cycle" && isCurrent(c), T = todayKey(), y = new Date().getFullYear(), tot = round2(L.reduce((t, e) => t + provBal(e), 0));
+  const rev = provReviewOn();
+  $("pv-head").innerHTML = rev ? `<button type="button" class="linkbtn small" data-goto="plan">Bilan ${y - 1} ›</button>` : `cagnottes ${fmtEUR(tot)}`;
+  $("provlist").innerHTML = L.map(e => {
+    const bal = provBal(e), ys = provYearSpent(e, y), an = +e.annual || 0, pct = an ? Math.min(100, ys / an * 100) : (ys > 0 ? 100 : 0), over = an > 0 ? ys > an + 0.005 : ys > 0.005, col = envColor(e);
+    const acct = provAcctOf(e), due = acct && cur && provSince(e) <= ymd(c.end) ? provDueNow(e, c) : 0, short = provNextDues(e).find(d => d.short && d.date <= ymd(addDays(new Date(), 120)));
+    return `<button type="button" class="env erow2 lsrow" data-prov="${esc(e.id)}" style="--c:${col}"><span class="etile">${ico(envIcon(e))}</span>
+      <span class="en">${esc(e.name)}<small>${fmtEUR(ys)} / ${fmtEUR(an)} en ${y}</small></span>
+      <span class="er${bal < -0.005 ? " over" : ""}">${fmtEUR(bal)}</span>
+      <span class="bar"><i class="${over ? "over" : ""}" style="width:${pct}%${over ? "" : ";background:" + col}"></i></span></button>`
+      + (short ? `<div class="pvwarn">${esc(short.label || "Échéance")} le ${dmIso(short.date)} : il manquera ${fmtEUR(short.short)}</div>` : "")
+      + (due > 0.005 ? `<div class="pvpay"><span>Cotisation à virer vers ${esc(acctById(acct)?.name || "le livret")}</span><button type="button" class="btn" data-pvpay="${esc(e.id)}">Virer ${fmtEUR(due)}</button></div>` : "");
+  }).join("");
+  box.hidden = S.ui.homeHidden.includes("provs");
+}
+$("ev-prov").addEventListener("click", e => { const b = e.target.closest("[data-pvset]"); if (b) openProv(b.dataset.pvset) });
+$("provlist").addEventListener("click", e => {
+  const pay = e.target.closest("[data-pvpay]"); if (pay) {
+    const p = envById(pay.dataset.pvpay), acct = p && provAcctOf(p); if (!acct) return;
+    const due = provDueNow(p, cycleOf(new Date())); if (!due) return;
+    const snap = budgetSnap(), t = { id: rid(), amount: due, date: todayKey(), from: "ccp", to: acct, env: p.id, label: p.name, at: Date.now() };
+    S.budget.transfers.push(t); applyTransfer(t, 1); haptic(); commit(); toastUndo(`${fmtEUR(due)} · ${p.name} → ${acctById(acct)?.name || ""}`, snap); return;
+  }
+  const r = e.target.closest("[data-prov]"); if (r) openEnv(r.dataset.prov);
+});
+// Bilan de janvier (jusqu'à fin février) : dépensé l'an dernier dans chaque provision, nouveau budget proposé
+const provReviewOn = () => provList().length > 0 && new Date().getMonth() <= 1 && S.budget.provRev !== new Date().getFullYear();
+function provProposal(e, y) { const spent = provYearSpent(e, y), dues = (e.dues || []).reduce((t, d) => t + d.amount, 0), p = up10(Math.max(spent, dues)); return { spent, p: p || (+e.annual || 0) } }
+function renderProvReview() {
+  const box = $("p-provrev"), on = provReviewOn(); box.hidden = !on; if (!on) return;
+  const y = new Date().getFullYear() - 1, L = provList().map(e => ({ e, ...provProposal(e, y) }));
+  box.innerHTML = `<div class="clshead"><h2>Bilan des provisions ${y}</h2><button type="button" class="linkbtn small" data-pvrclose>Fermer</button></div>
+    ${L.map(({ e, spent, p }) => `<div class="pvrow"><span class="etile" style="--c:${envColor(e)}">${ico(envIcon(e))}</span><span class="en"><b>${esc(e.name)}</b><small class="num">${fmtEUR(spent)} / ${fmtEUR(+e.annual || 0)}</small></span>
+      ${Math.abs(p - (+e.annual || 0)) > 0.5 ? `<button type="button" class="btn" data-pvrset="${esc(e.id)}" data-v="${p}">Mettre ${fmtE0(p)}</button>` : `<span class="small muted">✓</span>`}</div>`).join("")}
+    ${L.some(x => Math.abs(x.p - (+x.e.annual || 0)) > 0.5) ? `<div><button type="button" class="btn primary" data-pvrall>Tout appliquer</button></div>` : ""}`;
+}
+$("p-provrev").addEventListener("click", e => {
+  if (e.target.closest("[data-pvrclose]")) { S.budget.provRev = new Date().getFullYear(); commit(); return }
+  const set = e.target.closest("[data-pvrset]"); if (set) { const p = envById(set.dataset.pvrset); if (p) setProvAnnual(p, +set.dataset.v); commit(); return }
+  if (e.target.closest("[data-pvrall]")) { const y = new Date().getFullYear() - 1; provList().forEach(p => setProvAnnual(p, provProposal(p, y).p)); S.budget.provRev = new Date().getFullYear(); commit(); toast("Budgets des provisions mis à jour.") }
+});
+$("s-provadd").addEventListener("click", () => openProv(null));
+
 /* ---------- 1.16 : fiche d'un bien ---------- */
 let bnEdit = null, bnType = "immo", bnValTouched = false;
 function renderBnType() { $("bn-type").innerHTML = BIEN_TYPES.map(t => `<button type="button" data-bt="${t.id}" aria-pressed="${t.id === bnType}">${esc(t.name)}</button>`).join("") }
@@ -4869,18 +5162,26 @@ function renderPlan() {
   const b = S.budget, A = envAverages();
   if (document.activeElement !== $("p-income")) $("p-income").value = fmtIn(b.income);
   $("p-excl").checked = planExcl;
-  const envRowHtml = e => { const avg = A.avg(e.id), r = roundBudget(avg), save = e.kind === "save", isCh = e.id === b.chargesEnv && b.charges.length > 0;
+  const envRowHtml = e => { const avg = A.avg(e.id), r = roundBudget(avg), save = e.kind === "save", prov = e.kind === "prov", isCh = e.id === b.chargesEnv && b.charges.length > 0;
+    // 1.17 : provision : budget par an, cotisation par cycle et cagnotte
+    if (prov) return `<div class="erow" data-eid="${esc(e.id)}" data-kind="prov">
+      <div class="full" style="display:flex;gap:8px;align-items:center"><button type="button" class="grip" aria-label="Déplacer ${esc(e.name)} (rester appuyé)">⠿</button><button type="button" class="icopick" data-eico aria-label="Changer le logo et la couleur de ${esc(e.name)}" style="--ec:${envColor(e)}"><span class="gic" style="--c:${envColor(e)}">${ico(envIcon(e))}</span></button><input data-ek="name" type="text" value="${esc(e.name)}" aria-label="Nom de la provision" placeholder="Nom" style="flex:1;min-width:0"></div>
+      <label><span class="cap">Budget par an (€)</span><input class="n" data-ek="annual" type="text" inputmode="decimal" value="${fmtIn(e.annual)}" placeholder="0" aria-label="Budget annuel de ${esc(e.name)}"></label>
+      <label><span class="cap">Type</span><select data-ek="kind" aria-label="Type de ${esc(e.name)}"><option value="spend">Dépense</option><option value="save">Épargne</option><option value="prov" selected>Provision</option></select></label>
+      <button class="del" type="button" data-edel aria-label="Supprimer la provision ${esc(e.name)}" style="align-self:end">✕</button>
+      <button class="linkbtn small full" type="button" data-pvset="${esc(e.id)}" style="justify-self:start;padding:2px 0">Réglages ›</button>
+      <div class="full prow2"><span><span class="tdot" style="background:${envColor(e)}"></span><span data-pvcot>${fmtEUR(provCot(e))} par cycle</span> / cagnotte ${fmtEUR(provBal(e))}</span></div></div>`;
     return `<div class="erow" data-eid="${esc(e.id)}" data-kind="${save ? "save" : "spend"}">
       <div class="full" style="display:flex;gap:8px;align-items:center"><button type="button" class="grip" aria-label="Déplacer ${esc(e.name)} (rester appuyé)">⠿</button><button type="button" class="icopick" data-eico aria-label="Changer le logo et la couleur de ${esc(e.name)}" style="--ec:${envColor(e)}"><span class="gic" style="--c:${save ? "var(--c-sav)" : "var(--c-exp)"}">${ico(envIcon(e))}</span></button><input data-ek="name" type="text" value="${esc(e.name)}" aria-label="Nom de l'enveloppe" placeholder="Nom" style="flex:1;min-width:0"></div>
       <label><span class="cap">${isCh ? "Somme des charges" : "Prévu par cycle (€)"}</span><input class="n" data-ek="planned" type="text" inputmode="decimal" value="${fmtIn(e.planned)}" placeholder="0" aria-label="Montant prévu pour ${esc(e.name)}"${isCh ? " readonly" : ""}></label>
-      <label><span class="cap">Type</span><select data-ek="kind" aria-label="Type de ${esc(e.name)}"><option value="spend"${!save ? " selected" : ""}>Dépense</option><option value="save"${save ? " selected" : ""}>Épargne</option></select></label>
+      <label><span class="cap">Type</span><select data-ek="kind" aria-label="Type de ${esc(e.name)}"><option value="spend"${!save ? " selected" : ""}>Dépense</option><option value="save"${save ? " selected" : ""}>Épargne</option>${isCh ? "" : `<option value="prov">Provision</option>`}</select></label>
       <button class="del" type="button" data-edel aria-label="Supprimer l'enveloppe ${esc(e.name)}" style="align-self:end">✕</button>
       <button class="linkbtn small full" type="button" data-envd="${esc(e.id)}" style="justify-self:start;padding:2px 0">Détail ›</button>
       <div class="full prow2"><span><span class="tdot ${save ? "t-sav" : "t-exp"}"></span>${A.n ? `Moyenne : ${fmtEUR(avg)} / cycle` : "Pas de moyenne"}</span>${A.n && avg > 0 && !isCh && r !== (+e.planned || 0) ? `<button class="linkbtn" type="button" data-euse="${r}">Mettre ${fmtEUR(r).replace(",00", "")}</button>` : ""}</div></div>`; };
-  const spendE = b.envelopes.filter(e => e.kind !== "save"), saveE = b.envelopes.filter(e => e.kind === "save");
-  $("s-envs").innerHTML = (spendE.map(envRowHtml).join("") + (saveE.length ? `<div class="subhead">Épargne &amp; placements</div>` + saveE.map(envRowHtml).join("") : "")) || `<div class="notice">Aucune enveloppe.</div>`;
+  const spendE = b.envelopes.filter(e => e.kind !== "save" && e.kind !== "prov"), saveE = b.envelopes.filter(e => e.kind === "save"), provE = b.envelopes.filter(e => e.kind === "prov");
+  $("s-envs").innerHTML = (spendE.map(envRowHtml).join("") + (provE.length ? `<div class="subhead">Provisions</div>` + provE.map(envRowHtml).join("") : "") + (saveE.length ? `<div class="subhead">Épargne &amp; placements</div>` + saveE.map(envRowHtml).join("") : "")) || `<div class="notice">Aucune enveloppe.</div>`;
   $("p-fill").hidden = !A.n;
-  updatePlanTotals(); renderGsPending();
+  updatePlanTotals(); renderGsPending(); renderProvReview();
 }
 function updatePlanTotals() {
   const envs = S.budget.envelopes, inc = +S.budget.income || 0;
@@ -4888,6 +5189,7 @@ function updatePlanTotals() {
   const total = spend + save, free = inc - total;
   $("p-total").textContent = fmtEUR(total); $("p-of").textContent = inc ? `/ ${fmtEUR(inc)}` : "";
   $("p-spend").textContent = fmtEUR(spend); $("p-save").textContent = fmtEUR(save);
+  const pp = provPlanned(); $("p-provnote").textContent = pp > 0.005 ? `dont ${fmtEUR(pp)} de provisions` : "";
   $("p-savepct").textContent = inc ? `${(save / inc * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %` : "";
   $("p-free").textContent = fmtEUR(free); $("p-free").style.color = free < -0.005 ? "var(--down)" : "";
   $("p-freenote").textContent = !inc ? "revenu à indiquer" : free < -0.005 ? "⚠ au-dessus du revenu" : free > 0.005 ? "à répartir" : "✓ tout réparti";
@@ -4897,7 +5199,7 @@ const updateEnvTotal = updatePlanTotals;
 const undoBtn = '<button class="linkbtn small" type="button" data-planundo>Annuler</button>';
 $("p-income").addEventListener("input", e => { S.budget.income = parseNum(e.target.value); commit(false); updatePlanTotals() });
 $("p-excl").addEventListener("change", e => { planExcl = e.target.checked; renderPlan() });
-$("s-envs").addEventListener("click", e => { const d = e.target.closest("[data-envd]"); if (d) { e.stopImmediatePropagation(); openEnv(d.dataset.envd) } });
+$("s-envs").addEventListener("click", e => { const d = e.target.closest("[data-envd]"); if (d) { e.stopImmediatePropagation(); openEnv(d.dataset.envd); return } const pv = e.target.closest("[data-pvset]"); if (pv) { e.stopImmediatePropagation(); openProv(pv.dataset.pvset) } });
 $("s-envs").addEventListener("click", e => {
   const ic = e.target.closest("[data-eico]"); if (ic) { openIconPicker("env", ic.closest("[data-eid]").dataset.eid); return }
   const u = e.target.closest("[data-euse]"); if (!u) return;
@@ -6234,13 +6536,16 @@ function gsMovements(rows, res) {
 function gsBudgetRows(rows) {
   if (!rows.length) return [];
   const { idx, body } = gsCols(rows, { name: [/enveloppe|^nom|poste/, 0], amount: [/prevu|montant|budget/, 1], type: [/^type/, 2] });
-  return body.map(r => ({ name: cell(r, idx.name), amount: round2(toNum(r[idx.amount])), kind: /epargn/.test(fold(r[idx.type])) ? "save" : /depens/.test(fold(r[idx.type])) ? "spend" : null }))
+  return body.map(r => ({ name: cell(r, idx.name), amount: round2(toNum(r[idx.amount])), kind: /epargn/.test(fold(r[idx.type])) ? "save" : /provision/.test(fold(r[idx.type])) ? "prov" : /depens/.test(fold(r[idx.type])) ? "spend" : null }))
     .filter(r => r.name && isFinite(r.amount) && !/^(total|salaire|revenu|reste|non affect)/.test(fold(r.name)))
     .filter(r => !(S.budget.charges.length && matchEnv(r.name)?.id === S.budget.chargesEnv));
 }
-const budgetDiffers = rows => rows.some(r => { const e = matchEnv(r.name); return !e || Math.abs((+e.planned || 0) - r.amount) > 0.004 || (r.kind && e.kind !== r.kind) });
+const budgetDiffers = rows => rows.some(r => { const e = matchEnv(r.name); return !e || Math.abs((+e.planned || 0) - r.amount) > 0.004 || (r.kind && e.kind !== r.kind && !(e.kind === "prov" && r.kind === "spend")) });
 function applyBudgetRows(rows, res) {
-  rows.forEach(r => { let e = matchEnv(r.name); if (!e) { e = { id: rid(), name: r.name, planned: 0, kind: r.kind || (looksSave(r.name) ? "save" : "spend") }; S.budget.envelopes.push(e); res?.envNew.push(r.name) } e.planned = Math.max(0, r.amount); if (r.kind) e.kind = r.kind });
+  rows.forEach(r => { let e = matchEnv(r.name); if (!e) { e = { id: rid(), name: r.name, planned: 0, kind: r.kind || (looksSave(r.name) ? "save" : "spend") }; S.budget.envelopes.push(e); res?.envNew.push(r.name) } 
+    // Provision : « Prévu » = cotisation par cycle (budget annuel ÷ 12) ; une provision reste une provision si le tableau dit « Dépense »
+    if (r.kind === "prov" || (e.kind === "prov" && r.kind !== "save")) { if (e.kind !== "prov") { e.kind = "prov"; e.since = ymd(new Date()); e.provMode = "ccp"; e.dues = []; e.cap = 0; e.start0 = 0; e.hist = [] } setProvAnnual(e, Math.max(0, r.amount) * 12); return }
+    e.planned = Math.max(0, r.amount); if (r.kind) e.kind = r.kind });
 }
 function gsPortRows(rows) {
   if (!rows.length) return [];
@@ -6453,12 +6758,19 @@ function gswRows() {
   const st = cycleStats(cur), bu = [["Enveloppe", "Type", "Prévu", "Dépensé", "Remboursé", "Net", "Reste"]];
   const ids = B.envelopes.map(e => e.id), others = [...new Set([...Object.keys(st.spentBy), ...Object.keys(st.refundBy)])].filter(id => !ids.includes(id));
   const line = (name, kind, planned, id) => { const sp = round2(st.spentBy[id] || 0), rf = round2(st.refundBy[id] || 0), net = round2(sp - rf); bu.push([name, kind, planned, sp, rf, net, planned === "" ? "" : round2(planned - net)]) };
-  B.envelopes.forEach(e => line(e.name, e.kind === "save" ? "Épargne" : "Dépense", round2(+e.planned || 0), e.id));
+  B.envelopes.forEach(e => { if (e.kind === "prov") return; line(e.name, e.kind === "save" ? "Épargne" : "Dépense", round2(+e.planned || 0), e.id) });
   others.forEach(id => line(id ? "Enveloppe supprimée" : "Sans enveloppe", "Dépense", "", id));
-  const plannedSpend = B.envelopes.filter(e => e.kind !== "save").reduce((t, e) => t + (+e.planned || 0), 0), plannedSave = B.envelopes.filter(e => e.kind === "save").reduce((t, e) => t + (+e.planned || 0), 0);
+  const plannedSpend = spendPlanned(), plannedSave = savePlanned();
   bu.push([], ["Cycle", `${ymd(cur.start)} → ${ymd(cur.end)}`], ["Revenu du cycle", "", round2(cycleIncome(cur))], ["Entrées en plus (ventes, primes…)", "", round2(st.extra)],
     ["Prévu en dépenses", "", round2(plannedSpend)], ["Prévu en épargne", "", round2(plannedSave)], ["Sorti au total (net des remboursements)", "", round2(st.out)], ["Dont épargne", "", round2(st.savedCcp)],
     ["Épargne du cycle (avec capital des crédits, moins les dépenses sur l'épargne)", "", round2(st.saved)], ["Payé depuis l'épargne (hors budget)", "", round2(st.acctOut)]);
+  // 1.17 : provisions (budget annuel, cotisation par cycle, cagnotte, dépensé dans l'année)
+  if (provList().length) {
+    const y = new Date().getFullYear();
+    bu.push([], ["Provision", "Budget annuel", "Cotisation par cycle", "Cagnotte", `Dépensé en ${y}`, "Argent", "Plafond"]);
+    provList().forEach(e => bu.push([e.name, round2(+e.annual || 0), provCot(e), provBal(e), provYearSpent(e, y), provAcctOf(e) ? (acctById(provAcctOf(e))?.name || "Livret") : "Compte courant", +e.cap ? round2(+e.cap) : ""]));
+    bu.push(["Cotisations par cycle", round2(provPlanned())]);
+  }
   if (B.charges.length) {
     const cs = chargeStatus(cur);
     bu.push([], ["Charge", "Jour prévu", "Prévu", "Payée le", "Payé"]);
@@ -6795,8 +7107,8 @@ const pzFrom = () => ({ ...JSON.parse(JSON.stringify(S.ui)), envOrder: S.budget.
 const pzDirty = () => !!pz && JSON.stringify(pz) !== JSON.stringify(pzFrom());
 const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.6c.5-.1.9-.1 1.4-.1 6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.6 6.6C4 8.3 2.5 12 2.5 12S6 18.5 12 18.5c1.7 0 3.2-.5 4.5-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-const HOME_NAMES = { summary: "Résumé du budget", charges: "Charges", envs: "Enveloppes", savs: "Épargne & placements", movs: "Mouvements" };
-const HOME_ICONS = { summary: "wallet", charges: "repeat", envs: "cart", savs: "piggy", movs: "swap" };
+const HOME_NAMES = { summary: "Résumé du budget", charges: "Charges", envs: "Enveloppes", provs: "Provisions", savs: "Épargne & placements", movs: "Mouvements" };
+const HOME_ICONS = { summary: "wallet", charges: "repeat", envs: "cart", provs: "calendar", savs: "piggy", movs: "swap" };
 function renderPerso() {
   if (!pz) pz = pzFrom();
   const ids = S.budget.envelopes.map(e => e.id); pz.envOrder = pz.envOrder.filter(id => ids.includes(id)).concat(ids.filter(id => !pz.envOrder.includes(id)));
@@ -6880,12 +7192,17 @@ $("s-loanadd").addEventListener("click", () => openLoan(null));
 $("s-envs").addEventListener("input", e => {
   const inp = e.target.closest("[data-ek]"); if (!inp || inp.tagName === "SELECT") return;
   const env = envById(inp.closest("[data-eid]").dataset.eid); if (!env) return;
+  if (inp.dataset.ek === "annual") { setProvAnnual(env, parseNum(inp.value) || 0); const c = inp.closest("[data-eid]").querySelector("[data-pvcot]"); if (c) c.textContent = `${fmtEUR(provCot(env))} par cycle`; commit(false); updateEnvTotal(); return }
   env[inp.dataset.ek] = inp.dataset.ek === "planned" ? parseNum(inp.value) : inp.value;
   commit(false); updateEnvTotal();
 });
 $("s-envs").addEventListener("change", e => {
   const sel = e.target.closest("select[data-ek]"); if (!sel) return;
-  const env = envById(sel.closest("[data-eid]").dataset.eid); if (env) { env.kind = sel.value; commit() }
+  const env = envById(sel.closest("[data-eid]").dataset.eid); if (!env) return;
+  // Provision : on règle le budget par an (proposé d'après les 12 derniers mois) ; l'historique reste dans l'enveloppe
+  if (sel.value === "prov" && env.kind !== "prov") { renderPlan(); openProv(env.id, true); return }
+  if (env.kind === "prov") env.planned = provCot(env);
+  env.kind = sel.value; commit();
 });
 $("s-envs").addEventListener("click", e => {
   const del = e.target.closest("[data-edel]"); if (!del) return;
