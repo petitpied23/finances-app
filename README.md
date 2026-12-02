@@ -2,16 +2,18 @@
 
 Appli web installable pour gérer un budget par cycle de paie et suivre ses investissements, avec les mêmes données sur le téléphone et le PC.
 
-- **Budget** : cycle de paie (jour de paie réglable, avancé au vendredi si le jour tombe un week-end), enveloppes, dépenses et entrées d'argent, reste par jour, comptes d'épargne et patrimoine.
+- **Budget** : cycle de paie ou mois calendaire (jour de paie réglable, avancé ou reculé si le jour tombe un week-end ou un jour férié, exceptions, primes et 13e mois), enveloppes, dépenses et entrées d'argent, reste par jour, comptes d'épargne et patrimoine.
+- **Calendrier** du cycle : paies, charges, échéances et rappels, avec le solde prévu du compte courant et son point le plus bas.
 - **Provisions** : budgets annuels (entretien, assurances, cadeaux…) avec une cotisation à chaque cycle et une cagnotte qui paie les grosses dépenses sans toucher au montant par jour.
 - **Patrimoine** : liquidités, placements et biens (immobilier, véhicule…) nets des crédits, avec tableau d'amortissement, jauge des mensualités et simulateur de remboursement anticipé.
-- **Bilan** : revenus, dépenses et épargne sur 12 cycles, une année ou tout l'historique, avec le détail par enveloppe ; courbe du patrimoine depuis la première donnée et projection à 1–40 ans (3 scénarios, inflation, impôts).
+- **Bilan** : revenus, dépenses et épargne sur 12 cycles, une année ou tout l'historique, avec le détail par enveloppe et par projet ; courbe du patrimoine depuis la première donnée et projection à 1–40 ans (placements réels ou simulés, plafonds, fiscalité, frais, événements, objectif, deux scénarios comparés).
+- **Avec une IA** : copiez un résumé de votre budget pour n'importe quelle IA (Claude, ChatGPT, Gemini…), collez sa réponse et l'appli applique les changements après un aperçu.
 - **Import d'historique** : vos anciennes dépenses depuis Excel ou CSV (export d'une autre appli de budget, tableau personnel, relevé bancaire).
 - **Investissements** : journal des opérations (achats, ventes, dividendes, frais) par compte, import des exports DEGIRO et des relevés de courtier, plus-values réalisées et latentes, rééquilibrage à 25 % par classe, apport, historique.
 - **Cours en direct** : la valeur de chaque ligne suit le marché (Google Finance via un Google Sheets à vous, différé d'environ 20 minutes), convertie en euros au taux de la BCE.
 - **Conjoncture** : régime économique (boom ou récession, inflationniste ou déflationniste) par pays, à partir des derniers chiffres de l'OCDE (PIB et inflation), relié au rééquilibrage.
 - **Synchronisation** avec votre propre projet Firebase (gratuit). Sans Firebase, l'appli marche en local sur un seul appareil.
-- Fonctionne **hors ligne** une fois installée.
+- Fonctionne **hors ligne** une fois installée, avec mode discret, verrouillage Face ID / empreinte, corbeille et sauvegardes automatiques.
 
 Installation : environ 15 minutes, à faire de préférence depuis un ordinateur.
 
@@ -141,7 +143,11 @@ La configuration Firebase (`apiKey`, etc.) n'est pas un secret : la protection v
 - Fixez le **revenu habituel** et le montant prévu de chaque enveloppe ; en haut : total prévu, part de dépenses et d'épargne, et ce qui reste **non affecté**.
 - Sous chaque enveloppe, la **moyenne** de ce que vous y avez mis sur les 12 derniers cycles terminés (remboursements déduits). **Mettre X €** reprend cette moyenne arrondie à 5 €, **Remplir avec les moyennes** le fait pour toutes les enveloppes.
 - Par défaut, les dépenses exceptionnelles (900 € et plus) sont ignorées dans les moyennes, sauf pour l'épargne.
-- **Coller un budget** : collez le budget mis au point avec Claude, une enveloppe par ligne (`Courses : 230 €`, liste ou tableau). Les enveloppes reconnues sont mises à jour, les autres sont créées (en type Épargne si le nom l'évoque : livret, PEA, placement…). Les lignes « Total » ou « Salaire » sont ignorées. **Annuler** rétablit le budget d'avant.
+- **Budget proposé** : une enveloppe dépassée au moins 3 cycles sur 4 reçoit une proposition (la moyenne arrondie), une enveloppe vide depuis 3 cycles une proposition à 0 € ; **Appliquer** ou ✕ pour ne plus la proposer.
+- **Avec une IA** (ouvert à toutes les IA) :
+  - **Copier pour une IA** : un résumé en texte simple (cycle, revenu, disponible, enveloppes avec la moyenne des 3 derniers cycles, provisions, charges, comptes, objectifs, crédits), suivi d'une consigne de format de réponse.
+  - **Modèle pour une IA** : la consigne seule, à coller avec sa demande (« fais-moi un budget pour 2 000 € de salaire »). Au premier lancement, l'Accueil propose **Créer mon budget avec une IA**.
+  - **Coller depuis une IA**, puis **Lire** : l'appli reconnaît les lignes `SALAIRE: 2400`, `JOUR DE PAIE: 25`, `ENVELOPPE: Courses = 250`, `ÉPARGNE: Livret A = 300`, `PROVISION: Entretien voiture = 600 par an`, `CHARGE: Netflix = 13,49 le 5`, `SOLDE: Livret A = 6652`, `OBJECTIF: Apport = 20000 pour 2028-06`, `DÉPENSE: 2026-11-18 | 12,50 | Courses | Boulangerie` (et, à défaut, `Courses : 230 €` comme une enveloppe). Un aperçu montre chaque changement (« Courses 230 → 250 € »), à décocher si besoin, puis **Appliquer** ; une dépense déjà présente n'est pas ajoutée deux fois ; **Annuler** rétablit tout.
 
 **Comptes**
 - En haut : le **patrimoine suivi** (net des crédits) et trois niveaux : **Liquidités** (compte courant, espèces, livrets disponibles), **Placements** (PEL, PEA, comptes titres, crypto, DEGIRO) et **Biens** nets des crédits. Les liquidités passent en rouge sous le **seuil de sécurité** (Réglages › Patrimoine & épargne ; 3 mois de dépenses proposés).
@@ -281,6 +287,48 @@ L'appli recopie aussi ses propres données dans six onglets qu'elle crée et ré
 
 **Sauvegarde**
 Réglages → **Exporter** crée un fichier `.json`. Gardez-en une copie de temps en temps, même avec la synchronisation.
+- **Sauvegardes automatiques** : une copie par semaine sur l'appareil (les 4 dernières) ; **Revenir** rétablit l'état de ce jour-là.
+- **Corbeille** : un mouvement supprimé (fiche, balayage ou sélection) y reste 30 jours ; ↺ le remet, avec ses effets sur les soldes des comptes.
+
+**Cycle de paie (Réglages › Cycle de paie)**
+- **D'une paie à l'autre** ou **Mois (1er → fin)**. En mois calendaire, indiquez le jour de paie et si la paie du mois est versée **le mois d'avant** (ex. le 25 pour le mois suivant : elle est réservée au mois suivant dès son arrivée) ou **dans le mois** (avant son arrivée, elle compte déjà dans le disponible).
+- **Week-end ou jour férié** : **Avancer** au jour ouvré d'avant, **Reculer** au jour ouvré d'après, ou **Rien**. Les jours fériés français sont pris en compte, y compris lundi de Pâques, Ascension et lundi de Pentecôte. Les trois prochaines paies sont affichées.
+- **Exceptions** : **Une fois** (ex. paie de décembre 2026 le 15 : le cycle d'avant finit le 14) ou **Chaque année** (ex. chaque décembre le 18, avancé ou reculé si besoin). Depuis l'Accueil, **Modifier** à côté des dates du cycle ouvre l'exception de ce cycle.
+- **Primes** (13e mois…) : nom, mois et montant, chaque année. La prime s'ajoute au revenu du cycle ; à son arrivée, l'Accueil demande **reçue ?** (**Oui**, ou un autre montant, 0 si elle n'est pas venue). **Budget du cycle** : elle augmente le disponible ; **Épargne** : elle s'ajoute à l'épargne à virer, le disponible ne change pas.
+
+**Calendrier (Accueil)**
+- Les jours du cycle avec des pastilles : paie (vert), charges (orange), échéances des provisions (violet), mensualités (bleu), rappels (jaune) ; jours fériés et week-ends en gris.
+- Sur le cycle en cours, une barre de couleur sous chaque jour donne le **solde du compte courant** : réel les jours passés, puis prévu (montant par jour, charges et échéances déduits, épargne encore à virer comptée aujourd'hui). Vert, orange si bas, rouge sous zéro. En haut : **point bas** et sa date. Touchez un jour pour le solde prévu et ce qui passe.
+- **+ Rappel** : fin d'essai gratuit, fin de garantie ou autre, avec une alerte 7 jours avant.
+- **Charges** : coût de toutes les charges sur l'année, et **↑** quand une charge a coûté plus cher que la fois d'avant (aussi sur l'Accueil). Un solde du compte courant vieux de plus de 14 jours est signalé ; le toucher ouvre sa fiche.
+
+**Saisie plus rapide**
+- L'appli **devine l'enveloppe** d'après le libellé (vos dépenses passées au libellé proche) : en saisie rapide, elle passe en premier, entourée ; dans le formulaire complet, elle est choisie tant que vous n'en touchez pas une autre.
+- **Une phrase** dans le libellé, puis Entrée : `12,50 boulangerie hier`, `50 $ resto samedi`, `pain 3,20 12/11`, `45 resto #Vacances` (montant, date, devise et projet sont lus). Si l'enveloppe est devinée, la dépense est enregistrée tout de suite.
+- **Dépense en devise** : dans le formulaire complet, choisissez la devise à côté du montant ; elle est convertie au taux de la BCE du jour, le montant d'origine reste affiché.
+- **Projets** : champ **Projet** (ex. Vacances) ou `#Vacances` dans la phrase ; le Bilan donne le total de chaque projet sur toutes les enveloppes, et la recherche `#vacances` les retrouve.
+- **Sélection** (case cochée en haut des mouvements) : cochez plusieurs mouvements pour changer l'enveloppe des dépenses ou les supprimer, avec Annuler.
+- **Recherche** : filtres par enveloppe, période et montant minimum, avec le total des résultats.
+- **Raccourcis** : appui long sur l'icône (Android) pour Nouvelle dépense / entrée / virement. Sur iPhone, un raccourci Siri « Ouvrir l'URL » vers `…/finances-app/?add=exp` ouvre la saisie, et `?q=12,50 boulangerie hier` lit directement une phrase.
+
+**Comprendre**
+- **Récap** à chaque paie (pendant 10 jours) : épargné par rapport à l'objectif, dépensé par rapport au cycle d'avant, enveloppes tenues et dépassées. En janvier et février, **Ton année** : revenus, dépenses, épargne et part des revenus, plus grosses enveloppes.
+- **Envies** (bloc Épargne & placements, **+ Envie**) : prix et délai de réflexion (aucun, 7 ou 30 jours) ; l'appli dit quand l'achat est possible sans toucher à l'objectif d'épargne (épargne au-delà du seuil de sécurité, plus l'épargne faite au-delà de l'objectif sur les 3 derniers cycles), ou ce qu'il manque. **Acheté** ouvre la dépense, payée depuis l'épargne hors objectif.
+- **On me doit** (Comptes) : les avances faites aux amis ; **Remboursé** enregistre l'entrée d'argent, déduite de l'enveloppe choisie.
+
+**Comptes et placements**
+- Dans la fiche d'un compte : **Verser** et **Retirer** ouvrent le virement déjà rempli ; sur un compte de placement (trading, crypto, PEA, compte-titres), **Gain / Perte** note un résultat : la valeur du compte et le patrimoine bougent, ni dépense ni revenu, visible dans l'historique et le Bilan.
+- Un retrait vers le compte courant est une **reprise d'épargne** (à remettre de côté, le disponible ne bouge pas) ou, avec **Compter en revenu**, une entrée du cycle (le disponible augmente).
+- **Rendement annualisé** (fiche du compte et Portefeuille › Performance) : TRI depuis le plus ancien solde connu, versements, retraits et gains compris (90 jours de recul au moins). L'ancien solde est gardé à chaque mise à jour.
+- **Comparer avec un indice** : choisissez un symbole du tableau des cours (ex. un ETF MSCI World) ; son cours est noté chaque jour avec la valeur de vos placements, et la comparaison s'affiche après 30 jours.
+- **Dividendes et intérêts** par mois sur 12 mois (Portefeuille › Opérations), avec ce qui est attendu d'ici 3 mois d'après l'an dernier.
+- **Capacité d'emprunt** (Comptes et Réglages › Crédits) : revenus nets (moyenne de 6 mois), apport (épargne au-delà du seuil de sécurité), durée, taux (moyennes de novembre 2026 : 3,7 % sur 20 ans, 3,8 % sur 25 ans), assurance, 35 % d'endettement et frais de notaire, tous modifiables : budget d'achat, prêt possible, mensualité, crédits en cours, reste à vivre. **Fiche pour la banque** : revenus, charges, crédits, reste à vivre, épargne, patrimoine et projet sur une page, **Exporter en PDF**.
+
+**Confort**
+- **Mode discret** : toucher deux fois le titre en haut (ou Réglages › Apparence) floute tous les montants ; l'œil barré en haut les réaffiche.
+- **Verrouillage** (Réglages › Apparence) : Face ID, empreinte ou code de l'appareil à l'ouverture et après une minute en arrière-plan. Propre à chaque appareil ; les données restent sur l'appareil comme avant, le verrou évite seulement qu'on ouvre l'appli à votre place.
+- **Sur PC** (écran large), l'Accueil passe en deux colonnes.
+- Un chiffre n'est jamais séparé de son unité (€, k€, %, j, ans) en fin de ligne, et les bulles des graphiques prennent la largeur de leur texte.
 
 **Bilan : répartition des dépenses**
 - Sur la période choisie, la part de chaque enveloppe de dépenses en **camembert** ou en **barres** : les 7 plus grosses, le reste regroupé dans « Autres ». Touchez une enveloppe pour voir son montant et sa moyenne par cycle. Les dépenses payées depuis l'épargne y sont à part, dans une teinte plus claire de l'enveloppe (« + … sur l'épargne » sous les dépenses).
@@ -297,13 +345,15 @@ Réglages → **Exporter** crée un fichier `.json`. Gardez-en une copie de temp
 
 ## Mettre à jour l'appli
 
-1. Dans GitHub : **Add file** → **Upload files** → déposez les fichiers modifiés (versions 1.2 à 1.17 : `index.html`, et `README.md` si vous voulez le guide à jour ; version 1.1 : `index.html`, `sw.js` et `README.md`) → **Commit changes**. GitHub remplace les anciens fichiers du même nom.
+1. Dans GitHub : **Add file** → **Upload files** → déposez les fichiers modifiés (versions 1.2 à 1.17 : `index.html`, et `README.md` si vous voulez le guide à jour ; version 1.18 : `index.html`, `manifest.webmanifest`, `sw.js` et `README.md` ; version 1.1 : `index.html`, `sw.js` et `README.md`) → **Commit changes**. GitHub remplace les anciens fichiers du même nom.
 2. Attendez une minute, puis dans l'appli : **Réglages** → **Recharger l'appli**. La version affichée en bas des Réglages doit changer.
 3. Si vous changez aussi les icônes ou le manifeste, augmentez le numéro `CACHE` en haut de `sw.js` (`finances-v3`, etc.).
 
 Vos données ne sont pas touchées par une mise à jour.
 
 ## Historique des versions
+
+- **1.18** : **cycle de paie** au choix (d'une paie à l'autre ou mois calendaire), paie avancée, reculée ou inchangée un week-end ou un jour férié (fériés français, Pâques compris), exceptions pour un cycle ou chaque année, **primes** avec « reçue ? » et choix budget / épargne ; **calendrier** avec solde prévu et point bas, rappels de fin d'essai et de garantie, hausses des charges et coût par an ; **trajectoire** refaite (cartes par placement, placements simulés : assurance vie, PER, LEP, épargne salariale, SCPI, or…, périmètre liquidités / placements / biens, profils, répartition en € ou %, plafonds, vraie fiscalité, frais, événements datés, objectif, scénario B, bandeau en direct avec Annuler) ; **saisie** : enveloppe devinée, phrase, devise, projets, sélection multiple, recherche filtrée avec total, raccourcis ; **récap** de paie et de l'année, budget proposé, **envies**, **on me doit** ; **comptes** : verser / retirer, gain / perte, retrait compté en revenu, TRI, comparaison avec un indice, dividendes par mois, **capacité d'emprunt** et **fiche pour la banque** ; **avec une IA** (copier, modèle, coller avec aperçu) ; mode discret, verrouillage, corbeille, sauvegardes automatiques, Accueil en deux colonnes sur PC ; unités jamais coupées de leur chiffre.
 
 - **1.17** : **provisions** : budget annuel, cotisation à chaque cycle réservée dans le montant par jour, cagnotte (sur le compte courant ou sur un livret) qui paie les dépenses de la provision sans toucher au budget, cagnotte négative rattrapée par les cotisations, report au 1er janvier jusqu'à un plafond, déjà de côté, échéances avec alerte, modèles, conversion d'une enveloppe existante avec budget proposé, bilan de janvier ; type « Provision » dans l'onglet Budget du tableau.
 - **1.16** : **nouvel écran de saisie** (dépense, entrée, virement dans le style de la saisie express, glissé qui suit le doigt, onglets en bas, date et libellé en haut, formulaire complet remis au propre) ; **compte de la dépense** (épargne hors budget avec choix « compte dans l'objectif d'épargne », espèces dans le budget, historique du compte) ; **saisie sur le cycle affiché** et **paie reçue en avance** ; **biens** (valeur estimée, décote ou revalorisation) ; **crédits** (tableau d'amortissement, jauge liée aux mensualités cochées, capital en épargne, taux d'endettement, simulateur et remboursements anticipés) ; **patrimoine en trois niveaux** (liquidités, placements, biens) avec seuil de sécurité et menu allégé ; **objectif d'épargne fixe** pour la trajectoire ; colonnes Compte et Cycle, biens et onglet Crédits dans le tableau Google.
