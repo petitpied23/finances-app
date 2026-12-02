@@ -305,7 +305,7 @@ td.live { color: var(--fg) }
 .regime .sub { opacity: .92; font-weight: 500 }
 .regime .meta { opacity: .85; font-size: .8rem; margin-top: 6px }
 .regime.empty { background: var(--surface); color: var(--fg); border: 1px dashed var(--line) }
-.quad { display: grid; grid-template-columns: 22px 1fr 1fr; gap: 8px; align-items: stretch }
+.quad { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: stretch }
 .quad .axis { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600 }
 .quad .ylab { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; align-self: center }
 .quad .xlab { text-align: center }
@@ -1028,6 +1028,101 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
 .primechip b { font-weight: 650 }
 .primechip .btn { min-height: 34px; padding: 0 12px; font-size: .84rem }
 .primechip input { width: 100%; min-width: 0; min-height: 34px; padding: 4px 8px; border-radius: 10px; border: 0; background: var(--surface); font: inherit; color: var(--fg) }
+/* 1.19 : comptes clôturés */
+.cldet > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer }
+.cldet > summary::-webkit-details-marker { display: none }
+.cldet > summary h2::after { content: "›"; display: inline-block; margin-left: 8px; color: var(--muted); transition: transform .2s }
+.cldet[open] > summary h2::after { transform: rotate(90deg) }
+.clrow { display: flex; align-items: center; gap: 10px; min-height: 48px }
+.clrow .l { flex: 1; min-width: 0; display: flex; flex-direction: column }
+.clrow .l small { color: var(--muted) }
+.clrow input { flex: 1; min-width: 0 }
+.clrow .btn { flex: none }
+/* 1.19 : soldes pendant la saisie ; champs rares derrière « Plus » */
+.qan { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; min-width: 0 }
+.qan small { font-size: .7rem; font-weight: 500; opacity: .72 }
+.qbal { font-size: .82rem; color: var(--muted); margin: 2px 0 6px }
+.qbal b { color: var(--fg); font-weight: 650 }
+.qbal .neg, .qtl small.neg { color: var(--down) !important }
+.qtl { display: flex; flex-direction: column; min-width: 0; line-height: 1.2 }
+.qtl small { font-size: .72rem; font-weight: 500; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.qtl small:empty { display: none }
+#expform:not(.more) [data-more]:not(.keep) { display: none !important }
+.fmore { align-self: flex-start }
+.adjrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.adjrow > .num { font-weight: 650 }
+/* 1.19 : sous-onglets, page Budget en lignes courtes, disponible partagé */
+.subtabs { position: sticky; top: calc(56px + env(safe-area-inset-top, 0px)); z-index: 6; background: var(--bg); padding: 2px 0 10px; margin-top: -2px }
+.subtabs .seg button { font-size: .86rem; padding-left: 4px; padding-right: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.subhide { display: none !important }
+.unbar { position: sticky; top: calc(56px + 52px + env(safe-area-inset-top, 0px)); z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: color-mix(in srgb, var(--up) 12%, var(--surface)); color: var(--fg); border-radius: 14px; padding: 10px 14px; font-weight: 600; font-size: .92rem }
+.unbar.neg { background: color-mix(in srgb, var(--down) 14%, var(--surface)) }
+.unbar.neg b { color: var(--down) }
+.elist { display: flex; flex-direction: column }
+.erow.ecomp { display: block; padding: 0; border-bottom: 1px solid var(--line) }
+.erow.ecomp:last-child { border-bottom: 0 }
+.ehead { display: flex; align-items: center; gap: 10px; min-height: 56px; cursor: pointer; -webkit-user-select: none; user-select: none }
+.ehead .gic { flex: none }
+.ehead .en { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25 }
+.ehead .en small { color: var(--muted); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ehead .eamt { width: 92px; flex: none; text-align: right; font-weight: 650 }
+.ehead span.eamt { padding-right: 2px }
+.ehead .chev { color: var(--muted); font-size: 1.1rem; transition: transform .18s; flex: none; width: 12px }
+.ecomp.open .ehead .chev { transform: rotate(90deg) }
+.ecomp.done { opacity: .6 }
+.epanel { display: flex; flex-direction: column; gap: 10px; padding: 2px 0 14px }
+.epanel .row2 > * { min-width: 0 }
+.eacts { display: flex; flex-wrap: wrap; gap: 8px }
+details.aifold > summary { list-style: none; cursor: pointer }
+details.aifold > summary::-webkit-details-marker { display: none }
+details.aifold > summary h2::after { content: "›"; display: inline-block; margin-left: 8px; color: var(--muted); transition: transform .2s }
+details.aifold[open] > summary h2::after { transform: rotate(90deg) }
+.bsplit { font-size: .84rem; color: var(--muted); margin-top: 2px }
+.bsplit b { color: var(--fg); font-weight: 650 }
+.bsplit > span { white-space: nowrap }
+.bsplit b.neg { color: var(--down) }
+/* 1.19 : fiche d'un bien */
+.bnfin { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--chip) }
+.bnr { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem }
+.bnr.muted { color: var(--muted) }
+.bnchk { margin-top: 4px; font-weight: 600; color: var(--warn) }
+.bnchk.ok { color: var(--up) }
+.bnpays { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 4px }
+/* 1.19 : barre d'onglets du bas (téléphone), roue des réglages */
+.tabbar { display: none }
+@media (max-width: 1023px) {
+  :root { --tabh: calc(58px + env(safe-area-inset-bottom, 0px)) }
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; display: grid; grid-template-columns: repeat(var(--tabn, 5), 1fr); background: color-mix(in srgb, var(--surface) 94%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding: 2px 4px env(safe-area-inset-bottom, 0px) }
+  .tabbar button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px 4px; min-height: 56px; font: inherit; font-size: .68rem; font-weight: 600; color: var(--muted) }
+  .tabbar button svg { width: 23px; height: 23px }
+  .tabbar button[aria-current="page"] { color: var(--accent) }
+  #menubtn { display: none !important }
+  .appbar .in { padding-left: 16px }
+  .fab { bottom: calc(var(--tabh) + 14px) }
+  .wrap { padding-bottom: calc(104px + var(--tabh)) }
+  .toast { bottom: calc(var(--tabh) + 84px) }
+  .selbar { bottom: calc(var(--tabh) + 10px) }
+  body:has(.sheet:not([hidden])) .tabbar { display: none }
+}
+@media (min-width: 1024px) { #gearbtn { display: none } }
+@media (max-width: 380px) { .subtabs .seg button, .qtabs .seg button { font-size: .78rem; padding-left: 2px; padding-right: 2px } }
+@media (max-width: 340px) { .subtabs .seg.seg4 button { font-size: .7rem; padding-left: 0; padding-right: 0; letter-spacing: -.01em } }
+/* 1.19 : Accueil en résumé */
+#v-budget h2[data-fold] { cursor: pointer; -webkit-user-select: none; user-select: none }
+#v-budget h2[data-fold]::after { content: "›"; display: inline-block; margin-left: 6px; font-size: .9em; color: var(--muted); transform: rotate(90deg); transition: transform .18s }
+#v-budget .folded h2[data-fold]::after { transform: none }
+#v-budget .panel.folded > :not(.clshead) { display: none !important }
+.hfig { display: flex; align-items: center; gap: 4px }
+.golink { border: 0; background: none; color: var(--muted); font-size: 1.5rem; line-height: 1; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none }
+.golink:hover { background: color-mix(in srgb, var(--fg) 6%, transparent) }
+.envmore { width: 100%; border: 0; background: var(--chip); color: var(--fg2); border-radius: 12px; min-height: 44px; margin-top: 8px; font: inherit; font-weight: 600; font-size: .88rem }
+.okdot { color: var(--up) }
+.hcgrid .wkhide { display: none }
+.hcmore { display: block; margin: 6px auto 0 }
+.sethd { font-size: .76rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 18px 4px 6px }
+.sethd:first-child { margin-top: 4px }
 </style>
 </head>
 <body>
@@ -1039,8 +1134,10 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
     <button class="iconbtn sm" type="button" id="discretbtn" hidden aria-label="Afficher les montants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.6 9.6 0 0 1 12 5c5 0 9 5 9 7a9.7 9.7 0 0 1-2.3 3.3M6.5 6.6C4.3 8 3 10.4 3 12c0 2 4 7 9 7 1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>
     <button class="pchip" type="button" id="pchip" hidden aria-label="Période affichée : revenir au choix de période"></button>
     <button class="pill" type="button" data-syncpill data-goto="reglages" data-anchor="set-sync">Local</button>
+    <button class="iconbtn sm" type="button" id="gearbtn" data-goto="reglages" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
 </header>
+<nav class="tabbar" id="tabbar" aria-label="Rubriques"></nav>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" aria-label="Menu">
   <div class="dhead"><span class="brand">Mes Finances</span><span class="eyebrow" style="margin-top:8px">Patrimoine suivi</span><span class="big" id="d-total">0,00 €</span><span class="dliq" id="d-liq"></span><span class="small muted" id="d-detail"></span></div>
@@ -1050,7 +1147,7 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
     <button type="button" data-view="comptes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5 12 4.5l8.5 5"/><path d="M5.5 10v7.5M9.5 10v7.5M14.5 10v7.5M18.5 10v7.5"/><path d="M3.5 19.5h17"/></svg>Comptes</button>
     <button type="button" data-view="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>Budget</button>
     <hr>
-    <button type="button" data-view="invest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="m5 15 4.5-5 3.5 3 6-7"/><path d="M15 6h4v4"/></svg>Portefeuille</button>
+    <button type="button" data-view="invest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="m5 15 4.5-5 3.5 3 6-7"/><path d="M15 6h4v4"/></svg>Bourse</button>
     <button type="button" data-view="conj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z"/></svg>Conjoncture</button>
     <hr>
     <button type="button" data-view="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
@@ -1081,6 +1178,7 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
       <div style="min-width:0">
         <div class="eyebrow" id="b-lefttitle">Disponible</div>
         <div class="big" id="b-left">0,00 €</div>
+        <div class="bsplit" id="b-split" hidden></div>
         <div class="hpills" id="b-pills" hidden></div>
         <div class="small" id="b-pace" style="font-weight:600"></div>
       </div>
@@ -1100,10 +1198,11 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
   </div>
 
   <div class="panel" data-block="cal" id="b-cal" hidden>
-    <div class="clshead"><h2>Calendrier</h2><span class="small muted num" id="hc-head"></span></div>
+    <div class="clshead"><h2 data-fold="cal">Calendrier</h2><span class="small muted num" id="hc-head"></span></div>
     <div id="hc-warn"></div>
     <div class="hcwk" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
     <div class="hcgrid" id="hc-grid" role="grid" aria-label="Jours du cycle"></div>
+    <button type="button" class="linkbtn small hcmore" id="hc-more"></button>
     <div id="hc-day"></div>
     <div class="exform" id="rm-form" hidden>
       <input id="rm-label" type="text" autocomplete="off" placeholder="Ex. Essai Netflix" aria-label="Rappel">
@@ -1114,24 +1213,24 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
   </div>
 
   <div class="panel" data-block="envs">
-    <div class="clshead"><h2>Enveloppes</h2><button class="linkbtn" type="button" data-goto="plan">Modifier le budget</button></div>
+    <div class="clshead"><h2 data-fold="envs">Enveloppes</h2><span class="hfig"><span class="small muted num" id="env-head"></span><button class="golink" type="button" data-goto="plan" data-gosub="plan:env" aria-label="Budget">›</button></span></div>
     <div class="small muted" id="env-pnote" hidden></div>
     <div id="envlist"></div>
   </div>
 
   <div class="panel" data-block="provs" id="b-provs" hidden>
-    <div class="clshead"><h2>Provisions</h2><span class="small muted num" id="pv-head"></span></div>
+    <div class="clshead"><h2 data-fold="provs">Provisions</h2><span class="hfig"><span class="small muted num" id="pv-head"></span><button class="golink" type="button" data-goto="plan" data-gosub="plan:prov" aria-label="Provisions">›</button></span></div>
     <div id="provlist"></div>
   </div>
 
   <div class="panel" data-block="savs" id="b-savs">
-    <div class="clshead"><h2>Épargne &amp; placements</h2><button class="linkbtn" type="button" data-goto="comptes">Mes comptes</button></div>
+    <div class="clshead"><h2 data-fold="savs">Épargne &amp; placements</h2><button class="golink" type="button" data-goto="comptes" data-gosub="comptes:acc" aria-label="Comptes">›</button></div>
     <div id="savlist"></div>
     <div id="goallist"></div>
   </div>
 
   <div class="panel" data-block="movs">
-    <div class="clshead"><h2>Mouvements <span class="small muted" id="expcount"></span></h2><span style="display:flex;gap:14px;align-items:center"><button class="linkbtn" type="button" id="expclear" hidden>Tout afficher</button><button class="linkbtn" type="button" id="gs-quick" data-gsfetch hidden>↻ Google Sheets</button><button class="iconbtn sm" type="button" id="m-selbtn" aria-label="Sélectionner des mouvements" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></button><button class="iconbtn sm" type="button" id="m-sbtn" aria-label="Rechercher dans les mouvements" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></span></div>
+    <div class="clshead"><h2 data-fold="movs">Mouvements <span class="small muted" id="expcount"></span></h2><span style="display:flex;gap:14px;align-items:center"><button class="linkbtn" type="button" id="expclear" hidden>Tout afficher</button><button class="linkbtn" type="button" id="gs-quick" data-gsfetch hidden>↻ Google Sheets</button><button class="iconbtn sm" type="button" id="m-selbtn" aria-label="Sélectionner des mouvements" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></button><button class="iconbtn sm" type="button" id="m-sbtn" aria-label="Rechercher dans les mouvements" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></span></div>
     <div class="msearch" id="m-sbox" hidden><input id="m-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Libellé, montant, date…" aria-label="Rechercher un mouvement"><button class="linkbtn" type="button" id="m-sclose">Fermer</button></div>
     <div class="mfilt" id="m-filt" hidden><select id="m-fenv" aria-label="Enveloppe"></select><select id="m-fper" aria-label="Période"><option value="">Toujours</option><option value="c1">Ce cycle</option><option value="c3">3 cycles</option><option value="c12">12 cycles</option><option value="y">Cette année</option></select><input id="m-fmin" type="text" inputmode="decimal" autocomplete="off" placeholder="Montant ≥" aria-label="Montant minimum"></div>
     <div class="small muted num" id="m-stot" hidden></div>
@@ -1152,7 +1251,7 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
 
 <!-- ============ BILAN ============ -->
 <section id="v-bilan" class="wrap" hidden>
-  <div class="panel periodbox">
+  <div class="panel periodbox" data-sub="cyc dep">
     <div class="seg seg4" id="bl-mode" role="group" aria-label="Période du bilan"><button type="button" data-bm="day" aria-pressed="false">Jour</button><button type="button" data-bm="week" aria-pressed="false">Semaine</button><button type="button" data-bm="cycle" aria-pressed="false">Cycle</button><button type="button" data-bm="multi" aria-pressed="true">Plusieurs</button></div>
     <div class="seg seg5 sm" id="bl-multi" role="group" aria-label="Nombre de cycles"><button type="button" data-bn="3" aria-pressed="false">3</button><button type="button" data-bn="6" aria-pressed="false">6</button><button type="button" data-bn="12" aria-pressed="true">12</button><button type="button" data-bn="all" aria-pressed="false">Tout</button><button type="button" data-bn="range" aria-pressed="false">Dates…</button></div>
     <div class="cyclenav">
@@ -1161,24 +1260,24 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
       <button class="arrow" type="button" id="bl-next" aria-label="Période suivante">›</button>
     </div>
   </div>
-  <div class="panel"><div class="stats" id="bl-stats"></div></div>
-  <div class="panel total" id="bl-chartbox">
+  <div class="panel" data-sub="cyc"><div class="stats" id="bl-stats"></div></div>
+  <div class="panel total" id="bl-chartbox" data-sub="cyc">
     <div class="clshead"><h2 id="bl-ctitle">Par cycle</h2></div>
     <div class="vlegend" id="bl-legend"><span><span class="tdot t-rev"></span>Revenus</span><span><span class="tdot t-exp"></span>Dépenses</span><span><span class="tdot t-sav"></span>Épargne</span></div>
     <div class="bchart" id="bl-chart"></div>
     <div class="notice" id="bl-chartnote"></div>
     <details class="tbl" id="bl-tblbox" hidden><summary>Chiffres</summary><div class="tablewrap"><table id="bl-tbl"></table></div></details>
   </div>
-  <div class="panel stack" id="bl-mix">
+  <div class="panel stack" id="bl-mix" data-sub="dep">
     <div class="clshead"><h2>Répartition des dépenses</h2></div>
     <div class="seg" id="bl-mixmode" role="group" aria-label="Type de graphique"><button type="button" data-mx="pie" aria-pressed="true">Camembert</button><button type="button" data-mx="bars" aria-pressed="false">Barres</button></div>
     <div id="bl-mixchart"></div>
     <div class="small muted" id="bl-mixnote"></div>
   </div>
-  <div class="panel"><div class="clshead"><h2>Par enveloppe</h2></div><div id="bl-env"></div></div>
-  <div class="panel"><div class="clshead"><h2>Entrées</h2></div><div id="bl-inc"></div></div>
-  <div class="panel" id="bl-tagbox" hidden><div class="clshead"><h2>Projets</h2></div><div id="bl-tags"></div></div>
-  <div class="panel total stack" id="pj-box" hidden>
+  <div class="panel" data-sub="dep"><div class="clshead"><h2>Par enveloppe</h2></div><div id="bl-env"></div></div>
+  <div class="panel" data-sub="dep"><div class="clshead"><h2>Entrées</h2></div><div id="bl-inc"></div></div>
+  <div class="panel" id="bl-tagbox" data-sub="dep" hidden><div class="clshead"><h2>Projets</h2></div><div id="bl-tags"></div></div>
+  <div class="panel total stack" id="pj-box" data-sub="traj" hidden>
     <div class="clshead"><div><div class="eyebrow">Patrimoine</div><h2>Trajectoire</h2></div></div>
     <div class="seg sm" id="pj-unit" role="group" aria-label="Euros"><button type="button" data-pjreal="0" aria-pressed="true">€ courants</button><button type="button" data-pjreal="1" aria-pressed="false">€ d'aujourd'hui</button></div>
     <div class="seg seg3 sm" id="pj-scope" role="group" aria-label="Ce que compte la courbe"><button type="button" data-pjs="liq" aria-pressed="false">Liquidités</button><button type="button" data-pjs="plac" aria-pressed="false">+ Placements</button><button type="button" data-pjs="all" aria-pressed="true">+ Biens</button></div>
@@ -1192,7 +1291,7 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
 
 <!-- ============ COMPTES ============ -->
 <section id="v-comptes" class="wrap" hidden>
-  <div class="panel total stack">
+  <div class="panel total stack" data-sub="acc">
     <div><div class="eyebrow">Patrimoine suivi</div><div class="big" id="c-all">0,00 €</div></div>
     <div class="lvls" id="c-lvls"></div>
     <div class="seg" id="c-mode" role="group" aria-label="Répartition du patrimoine"><button type="button" data-cm="nature" aria-pressed="true">Par nature</button><button type="button" data-cm="acct" aria-pressed="false">Par compte</button></div>
@@ -1200,10 +1299,12 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
     <div class="small muted" id="c-donutnote"></div>
 
   </div>
-  <div id="c-groups" class="stack" style="gap:16px"></div>
-  <div class="panel stack" id="c-loans" hidden></div>
-  <div class="cadd"><button class="btn" type="button" id="c-add">+ Compte</button><button class="btn" type="button" id="c-addb">+ Bien</button><button class="btn" type="button" id="c-addl">+ Crédit</button><button class="btn" type="button" data-bwopen>Capacité d'emprunt</button></div>
-  <div class="panel stack" id="c-owe">
+  <div id="c-groups" class="stack" style="gap:16px" data-sub="acc"></div>
+  <div class="panel stack" id="c-closed" data-sub="acc" hidden></div>
+  <div class="panel stack" id="c-loans" data-sub="debt" hidden></div>
+  <div class="cadd" data-sub="acc"><button class="btn" type="button" id="c-add">+ Compte</button><button class="btn" type="button" id="c-addb">+ Bien</button></div>
+  <div class="cadd" data-sub="debt"><button class="btn" type="button" id="c-addl">+ Crédit</button><button class="btn" type="button" data-bwopen>Capacité d'emprunt</button></div>
+  <div class="panel stack" id="c-owe" data-sub="debt">
     <div class="clshead"><h2>On me doit</h2><span class="num small" style="font-weight:600" id="ow-tot"></span></div>
     <div id="ow-list"></div>
     <div class="exform" id="ow-form" hidden>
@@ -1213,7 +1314,7 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
     </div>
     <div class="chgfoot"><button type="button" class="linkbtn" id="ow-add">+ Avance</button></div>
   </div>
-  <div class="panel stack" id="c-trbox" hidden>
+  <div class="panel stack" id="c-trbox" data-sub="mov" hidden>
     <div class="clshead"><h2>Mouvements des comptes</h2><span class="small muted num" id="c-trsum"></span></div>
     <div class="chips" id="c-trf" role="group" aria-label="Filtrer par compte"></div>
     <div id="c-trlist"></div>
@@ -1224,58 +1325,59 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
 <section id="v-plan" class="wrap" hidden>
   <div id="p-gs" class="stack" hidden></div>
   <div class="panel stack" id="p-provrev" hidden></div>
-  <div class="panel total">
+  <div class="panel total" data-sub="env">
     <div class="eyebrow">Budget de chaque cycle</div>
     <div class="bigline"><div class="big" id="p-total">0,00 €</div><span class="small muted" id="p-of"></span></div>
     <div class="stats">
       <label class="stat"><span class="eyebrow"><span class="tdot t-rev"></span>Revenu habituel</span><input id="p-income" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
-      <div class="stat"><span class="eyebrow">Non affecté</span><span class="v" id="p-free">0,00 €</span><span class="small muted" id="p-freenote"></span></div>
+      <div class="stat" hidden><span class="eyebrow">Non affecté</span><span class="v" id="p-free">0,00 €</span><span class="small muted" id="p-freenote"></span></div>
       <div class="stat"><span class="eyebrow"><span class="tdot t-exp"></span>Dépenses prévues</span><span class="v" id="p-spend">0,00 €</span><span class="small muted" id="p-provnote"></span></div>
       <div class="stat"><span class="eyebrow"><span class="tdot t-sav"></span>Épargne prévue</span><span class="v" id="p-save">0,00 €</span><span class="small muted" id="p-savepct"></span></div>
     </div>
   </div>
 
+  <div class="unbar" id="p-unbar"><span>Non affecté</span><b class="num" id="p-unv"></b></div>
   <div class="panel stack" id="set-env">
-    <div class="clshead"><h2>Enveloppes</h2><span class="small muted num" id="s-envtotal"></span></div>
-    <div class="notice info">Montant prévu par cycle, et moyenne des derniers cycles. Type « Épargne » : virements vers l'épargne ou les placements (comptés dans les sorties, pas dans le budget par jour). Poignée ⠿ : changer l'ordre.</div>
-    <label class="chk"><input type="checkbox" id="p-excl" checked> Moyennes sans les dépenses de 900&nbsp;€ et plus</label>
-    <div id="s-envs"></div>
+    <div class="clshead"><h2 id="s-envtitle">Enveloppes</h2><span class="small muted num" id="s-envtotal"></span></div>
+    <div id="s-envs" class="elist"></div>
     <div class="actions" style="justify-content:flex-start">
-      <button class="btn" type="button" id="s-envadd">+ Ajouter une enveloppe</button>
+      <button class="btn" type="button" id="s-envadd">+ Enveloppe</button>
       <button class="btn" type="button" id="s-provadd">+ Provision</button>
+      <button class="btn" type="button" id="s-saveadd">+ Épargne</button>
       <button class="btn" type="button" id="p-fill">Remplir avec les moyennes</button>
     </div>
+    <label class="chk info" id="p-exclrow"><input type="checkbox" id="p-excl" checked> Moyennes sans les dépenses de 900&nbsp;€ et plus</label>
     <div class="notice" id="p-fillmsg" aria-live="polite"></div>
-    <div id="p-sugg"></div>
+    <div id="p-sugg" data-sub="env"></div>
   </div>
 
-  <div class="panel stack" id="ai-panel">
-    <h2>Avec une IA</h2>
+  <details class="panel stack aifold" id="ai-panel" data-sub="env">
+    <summary><h2>Avec une IA</h2></summary>
     <div class="actions" style="justify-content:flex-start"><button class="btn" type="button" id="ai-copy">Copier pour une IA</button><button class="btn" type="button" id="ai-model">Modèle pour une IA</button></div>
     <label class="field"><span class="small muted">Coller depuis une IA</span><textarea id="ai-text" spellcheck="false" placeholder="ENVELOPPE: Courses = 250&#10;SALAIRE: 2400&#10;CHARGE: Netflix = 13,49 le 5"></textarea></label>
     <div class="actions" style="justify-content:flex-start"><button class="btn primary" type="button" id="ai-read">Lire</button></div>
     <div id="ai-prev" class="stack" style="gap:2px"></div>
     <!-- 1.17 et avant : « Coller un budget » (gardé pour les anciens liens, masqué) -->
     <div hidden><textarea id="p-text"></textarea><input type="checkbox" id="p-zero"><button type="button" id="p-apply"></button><div id="p-msg"></div></div>
-  </div>
+  </details>
 </section>
 
 <!-- ============ INVESTISSEMENTS ============ -->
 <section id="v-invest" class="wrap" hidden>
-  <div class="panel total">
+  <div class="panel total" data-sub="pos">
     <div class="eyebrow">Valeur totale</div>
     <div class="big" id="grand">0,00 €</div>
     <div class="perf" id="perf"></div>
     <div class="alloc" id="alloc"></div>
     <div class="legend" id="legend"></div>
   </div>
-  <div class="panel stack" id="fc-panel">
+  <div class="panel stack" id="fc-panel" data-sub="pos">
     <div class="bigline"><div><div class="eyebrow">Marge libre DEGIRO</div><div class="small muted">Non investie</div></div>
       <input id="fc-amount" class="n" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Marge libre DEGIRO en euros" style="max-width:9em"></div>
     <div class="totrow" style="font-weight:500"><span>Total avec la marge libre</span><span class="num" id="fc-total">0,00 €</span></div>
     <div class="small muted" id="fc-note">Dans le patrimoine / hors performance</div>
   </div>
-  <div class="panel total">
+  <div class="panel total" data-sub="perf">
     <div class="clshead">
       <div><div class="eyebrow">Historique</div><h2>Valeur totale</h2></div>
       <span class="small muted num" id="histdelta"></span>
@@ -1283,13 +1385,13 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
     <div class="chart" id="chart" hidden></div>
     <div class="notice" id="histnote"></div>
   </div>
-  <div class="panel stack" id="pf-perf" hidden>
+  <div class="panel stack" id="pf-perf" data-sub="perf" hidden>
     <div class="clshead"><div><div class="eyebrow">Performance</div><h2>Rendement annualisé</h2></div></div>
     <div id="pf-tri"></div>
     <label class="field"><span class="small muted">Comparer avec un indice</span><select id="pf-bench"></select></label>
     <div class="small" id="pf-benchres"></div>
   </div>
-  <div class="panel stack" id="tx-panel">
+  <div class="panel stack" id="tx-panel" data-sub="ops">
     <div class="clshead"><div><div class="eyebrow">Journal</div><h2>Opérations</h2></div><button class="btn" type="button" id="tx-add">+ Opération</button></div>
     <div class="chips" id="tx-f" role="group" aria-label="Filtrer par compte" hidden></div>
     <div class="stats" id="tx-stats" hidden></div>
@@ -1303,7 +1405,7 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
     </div>
     <div class="xprev" id="tx-prev" hidden></div>
   </div>
-  <div class="panel rb">
+  <div class="panel rb" data-sub="perf">
     <div class="clshead">
       <div><div class="eyebrow">Rééquilibrage</div><h2>Cible 25&nbsp;% par classe</h2></div>
       <span class="pill" id="rbstatus">—</span>
@@ -1326,14 +1428,14 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
       <div id="aprows" class="stack" style="gap:8px"></div>
     </div>
   </div>
-  <div class="panel switchrow" style="flex-wrap:wrap">
+  <div class="panel switchrow" style="flex-wrap:wrap" data-sub="pos">
     <div style="min-width:0;flex:1"><div style="font-weight:600">Cours en direct</div><div class="notice" id="qnote"></div></div>
     <button class="btn" id="qrefresh" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
       <span>Actualiser</span>
     </button>
   </div>
-  <div class="panel stack">
+  <div class="panel stack" data-sub="ops">
     <div class="switchrow" style="flex-wrap:wrap">
       <div style="min-width:0;flex:1">
         <div style="font-weight:600;display:flex;align-items:center;gap:8px">Import DEGIRO <button type="button" class="infobtn" aria-label="Explications" aria-expanded="false">i</button></div>
@@ -1347,11 +1449,8 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
     </div>
     <div class="xprev" id="impprev" hidden></div>
   </div>
-  <div id="classes" class="stack" style="gap:22px"></div>
-</section>
-
-<!-- ============ CONJONCTURE ============ -->
-<section id="v-conj" class="wrap" hidden>
+  <div id="classes" class="stack" style="gap:22px" data-sub="pos"></div>
+  <div class="stack" id="conj-in" data-sub="mkt">
   <div class="top">
     <div class="eyebrow">Situation économique</div>
     <button id="mrefresh" class="btn primary" type="button">
@@ -1377,7 +1476,11 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
     <div class="notice" id="mstatus" aria-live="polite"></div>
   </div>
   <div class="notice sources" id="msources"></div>
+  </div>
 </section>
+
+<!-- ============ CONJONCTURE ============ -->
+<section id="v-conj" class="wrap" hidden></section>
 
 <!-- ============ RÉGLAGES ============ -->
 <section id="v-reglages" class="wrap" hidden>
@@ -1559,19 +1662,25 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
       <div class="qtrack" id="q-track">
         <div class="qpane" data-qp="exp">
           <div class="qfrom" id="q-acc" role="group" aria-label="Payé depuis"></div>
+          <div class="qbal" id="q-balexp" hidden></div>
           <div class="qobj" id="q-objrow" hidden><span>Compte dans l'objectif d'épargne</span><button type="button" class="switch" id="q-obj" role="switch" aria-checked="true" aria-label="Compte dans l'objectif d'épargne"></button></div>
           <div class="qenvs" id="q-envs"></div>
         </div>
-        <div class="qpane" data-qp="inc"><div class="qenvs" id="q-cats"></div></div>
+        <div class="qpane" data-qp="inc"><div class="qbal" id="q-balinc" hidden></div><div class="qenvs" id="q-cats"></div></div>
         <div class="qpane" data-qp="tr">
           <div class="qfrom" id="q-from" role="group" aria-label="Depuis"></div>
           <div class="qobj" id="q-trincrow" hidden><span>Vers le compte courant : compter en revenu</span><button type="button" class="switch" id="q-trinc" role="switch" aria-checked="false" aria-label="Compter en revenu"></button></div>
+          <div class="qbal" id="q-baltr" hidden></div>
           <div class="qenvs" id="q-tos"></div>
+        </div>
+        <div class="qpane" data-qp="pl">
+          <div class="qfrom" id="q-pacc" role="group" aria-label="Compte"></div>
+          <div class="qenvs" id="q-pops"></div>
         </div>
       </div>
     </div>
     <div class="qpad" id="q-pad"><button type="button" data-qk="1">1</button><button type="button" data-qk="2">2</button><button type="button" data-qk="3">3</button><button type="button" data-qk="4">4</button><button type="button" data-qk="5">5</button><button type="button" data-qk="6">6</button><button type="button" data-qk="7">7</button><button type="button" data-qk="8">8</button><button type="button" data-qk="9">9</button><button type="button" data-qk=",">,</button><button type="button" data-qk="0">0</button><button type="button" data-qk="del" aria-label="Effacer">⌫</button></div>
-    <div class="qtabs"><div class="seg seg3" id="q-tabs" role="group" aria-label="Type de mouvement"><button type="button" data-qt="0" aria-pressed="true">Dépense</button><button type="button" data-qt="1" aria-pressed="false">Entrée</button><button type="button" data-qt="2" aria-pressed="false">Virement</button></div></div>
+    <div class="qtabs"><div class="seg seg4" id="q-tabs" role="group" aria-label="Type de mouvement"><button type="button" data-qt="0" aria-pressed="true">Dépense</button><button type="button" data-qt="1" aria-pressed="false">Entrée</button><button type="button" data-qt="2" aria-pressed="false">Virement</button><button type="button" data-qt="3" aria-pressed="false">Placement</button></div></div>
   </div>
 </div>
 <button class="fab" id="fab" type="button" aria-label="Ajouter une dépense (rester appuyé : formulaire complet)" hidden>
@@ -1589,6 +1698,7 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
       <label class="stat"><span class="eyebrow" id="a-ballabel">Solde (€)</span><input id="a-bal" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
       <label class="stat"><span class="eyebrow">À la date du</span><input id="a-date" type="date"></label>
     </div>
+    <div class="adjrow" id="a-adj" hidden><span class="num" id="a-adjv"></span><div class="chips" id="a-adjk" role="group" aria-label="Type d'écart"></div></div>
     <div class="small" id="a-tri" hidden></div>
     <div class="acmoves" id="a-moves" hidden><button type="button" class="btn" data-amv="in">Verser</button><button type="button" class="btn" data-amv="out">Retirer</button><button type="button" class="btn" data-amv="pl" id="a-plbtn">Gain / Perte</button></div>
     <div class="exform" id="a-plform" hidden>
@@ -1626,14 +1736,16 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
     <div class="lnsum" id="pv-sum" hidden></div>
     <div class="pvtpl" id="pv-tpl" role="group" aria-label="Modèles"></div>
     <label class="field"><span class="small muted">Nom</span><input id="pv-name" type="text" autocomplete="off" placeholder="Ex. Entretien moto"></label>
-    <label class="field"><span class="small muted">Budget par an (€)</span><input id="pv-annual" class="n" type="text" inputmode="decimal" autocomplete="off" placeholder="0" style="text-align:left"></label>
+    <div class="seg" id="pv-freq" role="group" aria-label="Fréquence"><button type="button" data-pvf="year" aria-pressed="true">Chaque année</button><button type="button" data-pvf="once" aria-pressed="false">Une fois</button></div>
+    <label class="field" id="pv-annualbox"><span class="small muted">Budget par an (€)</span><input id="pv-annual" class="n" type="text" inputmode="decimal" autocomplete="off" placeholder="0" style="text-align:left"></label>
+    <div class="row2" id="pv-oncebox" hidden><label class="field"><span class="small muted">Montant (€)</span><input id="pv-goal" class="n" type="text" inputmode="decimal" autocomplete="off" placeholder="0" style="text-align:left"></label><label class="field"><span class="small muted">Pour le</span><input id="pv-due" type="date"></label></div>
     <div class="pvcot num" id="pv-cot"></div>
     <div class="field"><span class="small muted">Argent</span><div class="seg" id="pv-mode" role="group" aria-label="Où est l'argent"><button type="button" data-pvm="ccp" aria-pressed="true">Compte courant</button><button type="button" data-pvm="acct" aria-pressed="false">Livret</button></div><select id="pv-acct" hidden aria-label="Livret de la provision"></select></div>
     <div class="stats">
-      <label class="stat"><span class="eyebrow">Plafond (€)</span><input id="pv-cap" type="text" inputmode="decimal" autocomplete="off" placeholder="Aucun"></label>
+      <label class="stat" id="pv-capbox"><span class="eyebrow">Plafond (€)</span><input id="pv-cap" type="text" inputmode="decimal" autocomplete="off" placeholder="Aucun"></label>
       <label class="stat"><span class="eyebrow">Déjà de côté (€)</span><input id="pv-start" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
     </div>
-    <div class="field"><span class="small muted">Échéances</span><div id="pv-dues" class="pvdues"></div>
+    <div class="field" id="pv-duesbox"><span class="small muted">Échéances</span><div id="pv-dues" class="pvdues"></div>
       <div class="pvdueadd"><input id="pv-dlabel" type="text" autocomplete="off" placeholder="Ex. Assurance" aria-label="Échéance"><input id="pv-ddate" type="date" aria-label="Date"><input id="pv-damt" type="text" inputmode="decimal" autocomplete="off" placeholder="€" aria-label="Montant"><button type="button" class="btn" id="pv-dadd" aria-label="Ajouter l'échéance">+</button></div></div>
     <div class="notice err" id="pv-err"></div>
     <div class="actions">
@@ -1660,6 +1772,15 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
       <label class="stat"><span class="eyebrow">Par an (%)</span><input id="bn-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
     </div>
     <div class="bnnow" id="bn-now"></div>
+    <div class="bnfin" id="bn-fin" hidden></div>
+    <div class="eacts" id="bn-acts" hidden><button type="button" class="btn" id="bn-pay">+ Paiement</button><button type="button" class="btn" id="bn-loan">+ Crédit</button><button type="button" class="btn" id="bn-sell">Vendre</button></div>
+    <div class="exform" id="bn-sellform" hidden>
+      <div class="row2"><label class="field"><span class="small muted">Prix de vente (€)</span><input id="bn-sprice" class="n" type="text" inputmode="decimal" autocomplete="off" placeholder="0" style="text-align:left"></label><label class="field"><span class="small muted">Date</span><input id="bn-sdate" type="date"></label></div>
+      <label class="field"><span class="small muted">Encaissé sur</span><select id="bn-sacct"></select></label>
+      <div id="bn-sloans" class="stack" style="gap:6px"></div>
+      <div class="small num" id="bn-spv"></div>
+      <div class="actions" style="justify-content:flex-start"><button class="btn primary" type="button" id="bn-sok">Vendre</button><button class="btn" type="button" id="bn-sno">Annuler</button></div>
+    </div>
     <div class="notice err" id="bn-err"></div>
     <div class="actions">
       <button type="button" class="btn danger" id="bn-del" hidden>Supprimer</button>
@@ -1759,27 +1880,31 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
   <div class="sheetbg" data-close></div>
   <form class="sheetcard" id="expform" novalidate>
     <div class="shhead"><h2 id="sheettitle">Nouvelle dépense</h2></div>
-    <label class="famt"><input id="f-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Montant"><span id="f-cursym">€</span><select id="f-cur" class="fcur" aria-label="Devise"><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="CHF">CHF</option><option value="CAD">CAD</option><option value="JPY">JPY</option><option value="AUD">AUD</option><option value="MAD">MAD</option><option value="TND">TND</option><option value="THB">THB</option></select></label>
+    <label class="famt"><input id="f-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Montant"><span id="f-cursym">€</span><select id="f-cur" class="fcur" aria-label="Devise" data-more><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="CHF">CHF</option><option value="CAD">CAD</option><option value="JPY">JPY</option><option value="AUD">AUD</option><option value="MAD">MAD</option><option value="TND">TND</option><option value="THB">THB</option></select></label>
     <div class="small muted" id="f-curnote" hidden></div>
+    <div class="qbal" id="f-bal" hidden></div>
     <div id="f-accbox" class="field"><span class="small muted">Payé depuis</span><div class="qfrom" id="g-acc" role="group" aria-label="Payé depuis"></div>
-      <div class="qobj" id="f-objrow" hidden><span>Compte dans l'objectif d'épargne</span><button type="button" class="switch" id="f-obj" role="switch" aria-checked="true" aria-label="Compte dans l'objectif d'épargne"></button></div></div>
+      <div class="qobj" id="f-objrow" hidden data-more><span>Compte dans l'objectif d'épargne</span><button type="button" class="switch" id="f-obj" role="switch" aria-checked="true" aria-label="Compte dans l'objectif d'épargne"></button></div></div>
     <div id="f-expbox" class="field"><span class="small muted">Enveloppe</span><div class="igrid" id="g-env" role="group" aria-label="Enveloppe"></div><select id="f-env" hidden></select></div>
     <label class="field" id="f-tobox" hidden><span class="small muted">Vers le compte</span><select id="f-to"></select></label>
+    <div class="field" id="f-bienbox" data-more hidden><span class="small muted">Pour un bien</span><select id="f-bien" aria-label="Pour un bien"></select><div class="seg seg3 sm" id="f-bk" role="group" aria-label="Type de paiement"></div></div>
     <div id="f-incbox" class="stack" hidden>
       <div class="field"><span class="small muted">Origine</span><div class="igrid" id="g-cat" role="group" aria-label="Origine de l'argent"></div><select id="f-cat" hidden></select></div>
-      <label class="field"><span class="small muted">Effet sur le budget</span><select id="f-renv"></select></label>
+      <label class="field" data-more><span class="small muted">Effet sur le budget</span><select id="f-renv"></select></label>
 
     </div>
     <div id="f-trbox" class="stack" hidden>
       <div class="field"><span class="small muted">Depuis</span><div class="igrid" id="g-from" role="group" aria-label="Compte de départ"></div></div>
       <div class="trarrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
       <div class="field"><span class="small muted">Vers</span><div class="igrid" id="g-to" role="group" aria-label="Compte d'arrivée"></div></div>
+      <div class="seg seg3 sm" id="f-trbk" role="group" aria-label="Type de paiement" hidden></div>
       <div class="notice" id="f-trnote"></div>
-      <div class="qobj" id="f-trincrow" hidden><span>Compter en revenu</span><button type="button" class="switch" id="f-trinc" role="switch" aria-checked="false" aria-label="Compter en revenu"></button></div>
+      <div class="qobj" id="f-trincrow" hidden data-more><span>Compter en revenu</span><button type="button" class="switch" id="f-trinc" role="switch" aria-checked="false" aria-label="Compter en revenu"></button></div>
     </div>
     <label class="field"><span class="small muted">Libellé (facultatif)</span><input id="f-label" type="text" autocomplete="off" placeholder="Ex. Courses Saran"></label>
-    <label class="field" id="f-tagbox"><span class="small muted">Projet (facultatif)</span><input id="f-tag" type="text" autocomplete="off" list="f-tags" placeholder="Ex. Vacances" aria-label="Projet"><datalist id="f-tags"></datalist></label>
+    <label class="field" id="f-tagbox" data-more><span class="small muted">Projet (facultatif)</span><input id="f-tag" type="text" autocomplete="off" list="f-tags" placeholder="Ex. Vacances" aria-label="Projet"><datalist id="f-tags"></datalist></label>
     <label class="field"><span class="small muted">Date</span><input id="f-date" type="date"></label>
+    <button type="button" class="linkbtn small fmore" id="f-more">Plus</button>
     <label class="field" id="f-cycbox" hidden><span class="small muted">Compté dans le cycle</span><select id="f-cyc"></select></label>
     <div class="notice err" id="f-err"></div>
     <div class="fbottom">
@@ -1790,6 +1915,20 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
         <button type="submit" class="btn primary">Enregistrer</button>
       </div>
     </div>
+  </form>
+</div>
+
+<!-- 1.19 : gain, perte, dividende, intérêts, frais ou ajustement d'un compte -->
+<div id="plsheet" class="sheet" hidden>
+  <div class="sheetbg" data-plclose></div>
+  <form class="sheetcard" id="plform" novalidate>
+    <h2 id="pltitle">Opération</h2>
+    <div class="chips" id="pl-kind" role="group" aria-label="Type"></div>
+    <div class="row2"><label class="field"><span class="small muted">Montant (€)</span><input id="pl-amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label><label class="field"><span class="small muted">Date</span><input id="pl-date" type="date"></label></div>
+    <label class="field"><span class="small muted">Compte</span><select id="pl-acc"></select></label>
+    <input id="pl-label" type="text" autocomplete="off" placeholder="Libellé (facultatif)" aria-label="Libellé">
+    <div class="notice err" id="pl-err"></div>
+    <div class="actions"><button type="button" class="btn danger" id="pl-del">Supprimer</button><button type="button" class="btn" data-plclose>Annuler</button><button type="submit" class="btn primary">Enregistrer</button></div>
   </form>
 </div>
 
@@ -1883,7 +2022,7 @@ body.discret :is(.big, .num, .v, .er, .ccprow small, #d-total, .dliq b, #d-detai
 
 <script>
 "use strict";
-const APP_VERSION = "1.18.0";
+const APP_VERSION = "1.19.0";
 const FB_VERSION = "10.12.2"; // SDK Firebase chargé depuis gstatic uniquement si la synchronisation est configurée
 const LS = { state: "fin.state", fb: "fin.firebase", dev: "fin.device", link: "fin.linked", lastSync: "fin.lastsync" };
 const CLASSES = [{ id: "stocks", c: "#2346d8" }, { id: "bonds", c: "#7a4fd0" }, { id: "gold", c: "#c99a0a" }, { id: "cash", c: "#138a5b" }];
@@ -2033,6 +2172,9 @@ const ICONS = {
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   coins: '<ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7"/><path d="M14.5 10.6c3.4 0 6 1 6 2.4v6c0 1.4-2.5 2.5-5.5 2.5s-5.5-1.1-5.5-2.5v-4.5"/><path d="M9.5 15c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5"/>',
   trend: '<path d="M3.5 17l6-6 4 4 7-7.5"/><path d="M15 7.5h5.5V13"/>',
+  trenddown: '<path d="M3.5 7l6 6 4-4 7 7.5"/><path d="M15 16.5h5.5V11"/>',
+  deposit: '<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4 15.5v4h16v-4"/>',
+  withdraw: '<path d="M12 14.5v-11M7.5 8l4.5-4.5 4.5 4.5"/><path d="M4 15.5v4h16v-4"/>',
   gold: '<path d="M3 20.5l1.5-5h6l1.5 5zM12 20.5l1.5-5h6l1.5 5zM7.5 15.5l1.5-5h6l1.5 5z"/>',
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
   rocket: '<path d="M9.5 14.5l-2-2C9 7.5 12.8 4.5 19.5 4.5c0 6.7-3 10.5-8 12z"/><path d="M7.5 12.5L4.5 12l2.5-3h3.5M11.5 16.5l.5 3 3-2.5v-3.5M5 19c.5-1.5 1.5-2.5 3-3"/><circle cx="15" cy="9" r="1.3"/>',
@@ -2287,6 +2429,7 @@ function defaultState() {
   };
 }
 // Journal des opérations de placement (1.13)
+const PL_K = ["div", "int", "fee", "adj"];   // 1.19 : gain / perte (sans k), dividende, intérêts, frais, ajustement de solde
 const TX_TYPES = { buy: "Achat", sell: "Vente", div: "Dividende", int: "Intérêts", fee: "Frais", dep: "Versement", wd: "Retrait" };
 // Projection du patrimoine : familles de placements, rendements annuels (prudent / médian / optimiste, %), frais (% / an) et imposition (%).
 // 1.18 : taux relevés en décembre 2026 : Livret A et LDDS 1,7 % (depuis le 1er août 2026), LEP 2,5 % ; PEL ouvert en 2026 : 2 % brut ;
@@ -2326,6 +2469,7 @@ function normalize(s) {
   // 1.17 : provision = budget annuel, cotisation (prévu) = budget ÷ 12, cagnotte sur le compte courant ou sur un livret, échéances connues
   b.envelopes.forEach(e => { if (e.kind !== "prov") return;
     e.annual = Math.max(0, +e.annual || 0); e.planned = round2(e.annual / 12); e.cap = Math.max(0, +e.cap || 0); e.start0 = round2(+e.start0 || 0);
+    if (e.once) { e.once = true; e.goal = round2(Math.max(0, +e.goal || 0)); if (!/^\d{4}-\d{2}-\d{2}$/.test(e.due || "")) e.due = ymd(new Date()); e.annual = 0; e.planned = 0 } else { delete e.once; delete e.goal; delete e.due }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(e.since || "")) e.since = ymd(new Date()); if (e.provMode !== "acct") { e.provMode = "ccp"; delete e.provAcct }
     e.dues = (Array.isArray(e.dues) ? e.dues : []).filter(d => d && /^\d{2}-\d{2}$/.test(d.md || "") && +d.amount > 0).map(d => ({ id: d.id || rid(), label: String(d.label || ""), md: d.md, amount: round2(+d.amount) }));
     // cotisations successives (un nouveau budget ne réécrit pas les cycles passés)
@@ -2333,6 +2477,7 @@ function normalize(s) {
     if (!e.hist.length) e.hist = [{ d: e.since, cot: e.planned }] });
   if (!Array.isArray(b.expenses)) b.expenses = [];
   if (!Array.isArray(b.savings)) b.savings = [];
+  b.closedAccts = (Array.isArray(b.closedAccts) ? b.closedAccts : []).filter(a => a && a.id && a.name);   // 1.19 : comptes clôturés (gardent nom et historique)
   if (!Array.isArray(b.incomes)) b.incomes = [];
   if (!b.catMap || typeof b.catMap !== "object") b.catMap = {};
   if (b.lastImport === undefined) b.lastImport = null;
@@ -2346,7 +2491,7 @@ function normalize(s) {
   // 1.18 : rappels datés (fin d'essai gratuit, fin de garantie…)
   b.reminders = (Array.isArray(b.reminders) ? b.reminders : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date || "")).map(x => ({ id: x.id || rid(), label: String(x.label || "Rappel").slice(0, 60), date: x.date, kind: ["essai", "garantie", "autre"].includes(x.kind) ? x.kind : "autre" }));
   // 1.18 : gains et pertes notés sur un compte de placement (trading, crypto, PEA…) : la valeur du compte bouge, ni dépense ni revenu
-  b.pnl = (Array.isArray(b.pnl) ? b.pnl : []).filter(x => x && x.acct && isFinite(+x.amount) && /^\d{4}-\d{2}-\d{2}$/.test(x.date || "")).map(x => ({ id: x.id || rid(), date: x.date, acct: x.acct, amount: round2(+x.amount), label: String(x.label || "").slice(0, 80), at: +x.at || 0 }));
+  b.pnl = (Array.isArray(b.pnl) ? b.pnl : []).filter(x => x && x.acct && isFinite(+x.amount) && /^\d{4}-\d{2}-\d{2}$/.test(x.date || "")).map(x => ({ id: x.id || rid(), date: x.date, acct: x.acct, amount: round2(+x.amount), label: String(x.label || "").slice(0, 80), at: +x.at || 0, ...(PL_K.includes(x.k) ? { k: x.k } : {}) }));
   if (!b.ccp || typeof b.ccp !== "object" || !b.ccp.date) b.ccp = null;
   if (!Array.isArray(b.transfers)) b.transfers = [];                  // { id, date, amount, from, to, label, at } : virements entre comptes
   if (!Array.isArray(b.charges)) b.charges = [];
@@ -2424,7 +2569,8 @@ document.addEventListener("focusout", () => { if (renderLater) setTimeout(() => 
 
 /* ---------- Navigation : menu latéral ---------- */
 const VIEWS = ["budget", "bilan", "comptes", "plan", "invest", "conj", "reglages", "env"];
-const TITLES = { budget: "Accueil", bilan: "Bilan", comptes: "Comptes", plan: "Budget", invest: "Portefeuille", conj: "Conjoncture", reglages: "Réglages", env: "Enveloppe" };
+const TITLES = { budget: "Accueil", bilan: "Bilan", comptes: "Comptes", plan: "Budget", invest: "Bourse", conj: "Conjoncture", reglages: "Réglages", env: "Enveloppe" };
+const TABS = ["budget", "plan", "comptes", "invest", "bilan"];   // 1.19 : barre d'onglets du bas (téléphone)
 let view = "budget", pendingAnchor = null;
 // Page d'une enveloppe (#env/<id>) : ouverte depuis l'accueil ; au retour, l'accueil reprend là où il était
 let envPage = null, envFromHome = false, homeY = null, envFrom = "budget";
@@ -2433,6 +2579,7 @@ const envPageOk = id => id === "__none" || !!envById(id) || (String(id).startsWi
 function show(v, anchor) {
   let sec = null; v = String(v || ""); if (v.includes("/")) { const i = v.indexOf("/"); sec = v.slice(i + 1); v = v.slice(0, i) }
   if (!VIEWS.includes(v)) v = "budget";
+  if (v === "conj") { v = "invest"; PF.sub = { ...(PF.sub || {}), invest: "mkt" }; savePrefs() }   // 1.19 : Conjoncture est dans Bourse
   if (v === "env") { try { sec = decodeURIComponent(sec || "") } catch { sec = "" } envPage = envPageOk(sec) ? sec : null; if (!envPage) v = "budget" }
   const from = view;
   if (v !== "env") envFromHome = false;
@@ -2440,7 +2587,7 @@ function show(v, anchor) {
   if (v !== "reglages" || !setSec) setFromList = false;
   view = v;
   VIEWS.forEach(x => { const el = $("v-" + x); el.hidden = x !== v; el.style.transform = ""; el.style.transition = ""; el.classList.remove("evswipe") });
-  document.querySelectorAll("#dnav [data-view]").forEach(b => b.setAttribute("aria-current", b.dataset.view === v ? "page" : "false"));
+  document.querySelectorAll("#dnav [data-view], #tabbar [data-view]").forEach(b => b.setAttribute("aria-current", b.dataset.view === (v === "env" ? envFrom : v) ? "page" : "false"));
   $("vtitle").textContent = TITLES[v];
   document.title = v === "budget" ? "Mes Finances" : TITLES[v] + " · Mes Finances";
   $("fab").hidden = v !== "budget"; if (v !== "budget") mSel = null; try { renderSelBar() } catch {} try { pjLive() } catch {}
@@ -2463,9 +2610,30 @@ function backFromEnv() {
 const canGoBack = () => view === "env" || (view === "reglages" && !!setSec);
 function goBack() { if (view === "env") backFromEnv(); else if (view === "reglages" && setSec) $("set-back").click() }
 document.addEventListener("click", e => { if (e.target.closest("[data-back]")) goBack() });
+// 1.19 : sous-onglets en haut des pages chargées ; le dernier ouvert est retenu (par appareil)
+const SUBS = {
+  plan: [["env", "Enveloppes"], ["prov", "Provisions"], ["save", "Épargne"]],
+  comptes: [["acc", "Comptes"], ["mov", "Mouvements"], ["debt", "Crédits"]],
+  invest: [["pos", "Positions"], ["ops", "Opérations"], ["perf", "Rendement"], ["mkt", "Marchés"]],
+  bilan: [["cyc", "Cycle"], ["dep", "Dépenses"], ["traj", "Trajectoire"]],
+};
+const subOf = v => { const L = SUBS[v]; if (!L) return null; const s = PF.sub?.[v]; return L.some(x => x[0] === s) ? s : L[0][0] };
+function applySub(v) {
+  const cur = subOf(v), root = $("v-" + v); if (!cur || !root) return;
+  root.querySelectorAll("[data-sub]").forEach(el => el.classList.toggle("subhide", !el.dataset.sub.split(" ").includes(cur)));
+  root.querySelectorAll(".subtabs [data-subk]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.subk === cur)));
+}
+function setSub(v, s) { PF.sub = { ...(PF.sub || {}), [v]: s }; savePrefs(); if (v === "plan") planOpen = null; renderView(); window.scrollTo(0, 0) }
+function initSubtabs() {
+  Object.entries(SUBS).forEach(([v, L]) => { const root = $("v-" + v); if (!root || root.querySelector(".subtabs")) return;
+    root.insertAdjacentHTML("afterbegin", `<div class="subtabs"><div class="seg seg${L.length}" role="group" aria-label="Parties de la page">${L.map(([k, n]) => `<button type="button" data-subk="${k}" aria-pressed="false">${n}</button>`).join("")}</div></div>`) });
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-subk]"); if (b && SUBS[view]) { haptic(); setSub(view, b.dataset.subk) } });
 function renderView() {
-  applyMenu();
+  applyMenu(); initSubtabs();
   ({ budget: renderBudget, bilan: renderBilan, comptes: renderComptes, plan: renderPlan, invest: renderInvest, conj: renderConj, reglages: renderSettings, env: renderEnv })[view]();
+  if (view === "invest" && subOf("invest") === "mkt") renderConj();
+  applySub(view); if (view === "budget") applyFolds();
   renderSync(); try { updateMini() } catch {}
 }
 // Changer de rubrique en passant par l'adresse (#bilan…), pour que le bouton Retour du téléphone fonctionne
@@ -2481,10 +2649,20 @@ function go(v, anchor) {
 function applyMenu() {
   const nav = $("dnav"), u = S.ui, btn = v => nav.querySelector(`[data-view="${v}"]`);
   nav.querySelectorAll("hr").forEach(h => h.remove());
-  [...u.menuOrder, "reglages"].forEach(v => { const b = btn(v); if (b) { nav.appendChild(b); b.hidden = u.menuHidden.includes(v) } });
+  [...u.menuOrder, "reglages"].forEach(v => { const b = btn(v); if (b) { nav.appendChild(b); b.hidden = u.menuHidden.includes(v) || v === "conj" } });
   nav.insertBefore(document.createElement("hr"), btn("reglages"));
+  // 1.19 : barre d'onglets du bas : Accueil / Budget / Comptes / Bourse / Bilan (masquables dans Personnalisation)
+  const tb = $("tabbar"), tabs = TABS.filter(v => v === "budget" || !u.menuHidden.includes(v)), sig = tabs.join();
+  if (tb.dataset.sig !== sig) { tb.dataset.sig = sig; tb.style.setProperty("--tabn", tabs.length);
+    tb.innerHTML = tabs.map(v => `<button type="button" data-goto="${v}" data-view="${v}" aria-current="${v === (view === "env" ? envFrom : view) ? "page" : "false"}">${btn(v)?.querySelector("svg")?.outerHTML || ""}<span>${TITLES[v]}</span></button>`).join("") }
 }
-document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) go(g.dataset.goto, g.dataset.anchor) });
+document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (!g) return; if (g.dataset.gosub) { const [v, s] = g.dataset.gosub.split(":"); PF.sub = { ...(PF.sub || {}), [v]: s }; savePrefs() } go(g.dataset.goto, g.dataset.anchor) });
+// 1.19 : Accueil : toucher le titre d'un bloc le replie (retenu par appareil)
+function applyFolds() { document.querySelectorAll("#v-budget [data-fold]").forEach(t => { const on = !!PF.fold?.[t.dataset.fold]; t.closest(".panel")?.classList.toggle("folded", on); t.setAttribute("aria-expanded", String(!on)) }) }
+document.addEventListener("click", e => {
+  const t = e.target.closest("#v-budget h2[data-fold]"); if (!t || e.target.closest("button")) return;
+  PF.fold = { ...(PF.fold || {}), [t.dataset.fold]: !PF.fold?.[t.dataset.fold] }; savePrefs(); applyFolds(); haptic();
+});
 window.addEventListener("hashchange", () => { const a = pendingAnchor; pendingAnchor = null; show(location.hash.slice(1), a) });
 window.addEventListener("scroll", () => $("appbar").classList.toggle("scrolled", window.scrollY > 4), { passive: true });
 
@@ -2523,7 +2701,7 @@ let edge = null;
 const sheetOpen = () => ["sheet", "acsheet", "icsheet", "chsheet", "txsheet", "qsheet"].some(id => $(id) && !$(id).hidden);
 document.addEventListener("touchstart", e => {
   const t = e.touches[0];
-  if (e.touches.length !== 1 || t.clientX > 28 || wideScreen() || $("drawer").classList.contains("open") || sheetOpen() || lsDrag) { edge = null; return }
+  if (e.touches.length !== 1 || t.clientX > 28 || wideScreen() || $("drawer").classList.contains("open") || sheetOpen() || lsDrag || !canGoBack()) { edge = null; return }
   edge = { x: t.clientX, y: t.clientY, dx: 0, on: false, back: canGoBack() };
 }, { passive: true });
 document.addEventListener("touchmove", e => {
@@ -2775,11 +2953,32 @@ const spendPlanned = () => S.budget.envelopes.filter(e => e.kind !== "save" && e
    sur le compte courant (réservé), ou viré chaque cycle sur un livret. Au 1er janvier, ce qui dépasse le plafond part dans l'épargne. ---------- */
 const provList = () => S.budget.envelopes.filter(e => e.kind === "prov");
 const isProvEnv = id => envById(id)?.kind === "prov";
-const provCot = e => round2((+e.annual || 0) / 12);
+// 1.19 : cotisation de base (budget ÷ 12) ; la cotisation réelle ne demande que ce qui manque (provCotIn)
+const provBase = e => e.once ? 0 : round2((+e.annual || 0) / 12);
 // Cotisation en vigueur un jour donné (historique des budgets) ; nouveau budget : nouvelle cotisation à partir d'aujourd'hui
-const cotAt = (e, d) => { let c = null; (e.hist || []).forEach(h => { if (h.d <= d) c = h.cot }); return c ?? provCot(e) };
+const cotAt = (e, d) => { let c = null; (e.hist || []).forEach(h => { if (h.d <= d) c = h.cot }); return c ?? provBase(e) };
+// 1.19 : cotisation d'un cycle commençant le jour d, cagnotte bal ce matin-là.
+// Chaque année : jamais au-delà du budget annuel (une cagnotte qui couvre l'année n'est plus complétée).
+// Une fois : ce qui manque ÷ cycles restants jusqu'à la date (celui-ci compris) ; rien après la date.
+function cotFor(e, d, bal) {
+  if (e.once) {
+    if (!e.due || d > e.due) return 0; let n = 0;
+    for (let c = cycleOf(parseYmd(d)); ymd(c.start) <= e.due && n < 60; c = shiftCycle(c, 1)) n++;
+    return round2(Math.max(0, (+e.goal || 0) - bal) / Math.max(1, n));
+  }
+  return round2(Math.min(cotAt(e, d), Math.max(0, (+e.annual || 0) - bal)));
+}
+function provCotIn(e, C) {
+  const since = provSince(e); if (since > ymd(C.end)) return 0;
+  const d = ymd(C.start) < since ? since : ymd(C.start);
+  if (!provAcctOf(e)) return provRun(e, d).cots[d] ?? 0;
+  return cotFor(e, d, provRun(e, d).bal);
+}
+const provCot = e => provCotIn(e, cycleOf(new Date()));
+const provReady = e => !!e.once && provBal(e) >= (+e.goal || 0) - 0.005 && (+e.goal || 0) > 0;
+const provPaid = e => !!e.once && todayKey() > e.due && provBal(e) <= 0.005;
 function setProvAnnual(e, annual) {
-  e.annual = round2(Math.max(0, +annual || 0)); e.planned = provCot(e);
+  e.annual = round2(Math.max(0, +annual || 0)); e.planned = provBase(e);
   const t = todayKey(), H = e.hist = (Array.isArray(e.hist) ? e.hist : []).filter(h => h.d < t);
   if (!H.length || H.at(-1).cot !== e.planned) H.push({ d: H.length ? t : (e.since && e.since < t ? e.since : t), cot: e.planned });
 }
@@ -2801,22 +3000,22 @@ function provIndex() {
 // livret : chaque virement de cotisation. Au 1er janvier, ce qui dépasse le plafond part dans l'épargne (surplus).
 function provRun(e, z, incl = false) {
   const I = provIndex(), key = `${e.id}|${z}|${incl ? 1 : 0}`; if (I.run[key]) return I.run[key];
-  const since = provSince(e), acct = !!provAcctOf(e), cap = Math.max(0, +e.cap || 0), ev = [];
+  const since = provSince(e), acct = !!provAcctOf(e), cap = Math.max(0, +e.cap || 0), ev = [], cots = {};
   if (since <= z && +e.start0) ev.push({ d: since, v: +e.start0, k: "start" });
   if (!acct) for (let c = cycleOf(parseYmd(since)); ymd(c.start) <= z; c = shiftCycle(c, 1)) { const d = ymd(c.start) < since ? since : ymd(c.start); if (d <= z) ev.push({ d, v: cotAt(e, d), k: "cot" }) }
   (I.m[e.id] || []).forEach(x => { if (x.d < since || (incl ? x.d > z : x.d >= z) || (x.k === "tr" && !acct)) return; ev.push(x) });
   ev.sort((a, b) => a.d.localeCompare(b.d) || (a.k === "start" ? -1 : b.k === "start" ? 1 : 0));
   let bal = 0, y = +since.slice(0, 4); const surplus = [];
   const toYear = ny => { while (y < ny) { y++; if (cap > 0 && bal > cap + 0.005) { surplus.push({ date: `${y}-01-01`, amount: round2(bal - cap) }); bal = cap } } };
-  ev.forEach(x => { toYear(+x.d.slice(0, 4)); bal += x.v });
+  ev.forEach(x => { toYear(+x.d.slice(0, 4)); const v = x.k === "cot" ? (cots[x.d] = cotFor(e, x.d, round2(bal))) : x.v; bal += v });
   toYear(+z.slice(0, 4));
-  return I.run[key] = { bal: round2(bal), surplus };
+  return I.run[key] = { bal: round2(bal), surplus, cots };
 }
 const provBal = e => provRun(e, todayKey(), true).bal;
 // Dépensé dans l'année (remboursements déduits), avant comme après la création de la provision
 function provYearSpent(e, y = new Date().getFullYear()) { let t = 0; (provIndex().m[e.id] || []).forEach(x => { if ((x.k === "exp" || x.k === "ref") && x.d.startsWith(y + "-")) t -= x.v }); return round2(t) }
 // Cotisation encore à virer sur le livret pour le cycle C (aujourd'hui compris)
-const provDueNow = (e, C) => round2(Math.max(0, cotAt(e, ymd(C.start) < provSince(e) ? provSince(e) : ymd(C.start)) - provDone(e, C, todayKey(), true)));
+const provDueNow = (e, C) => round2(Math.max(0, provCotIn(e, C) - provDone(e, C, todayKey(), true)));
 // Cotisation du cycle C déjà virée (livret)
 const provDone = (e, C, z, incl) => round2((provIndex().m[e.id] || []).filter(x => x.k === "tr" && x.d >= ymd(C.start) && (incl ? x.d <= z : x.d < z)).reduce((t, x) => t + x.v, 0));
 // Provisions au matin du jour D du cycle C (incl : le soir) : cagnottes gardées sur le compte courant, cotisations encore à virer sur un livret,
@@ -2825,7 +3024,7 @@ function provResAt(C, D, incl = false) {
   const z = ymd(D); let res = 0, due = 0, surplus = 0;
   provList().forEach(e => {
     const since = provSince(e);
-    if (provAcctOf(e)) { if (since <= z && since <= ymd(C.end)) due += Math.max(0, cotAt(e, ymd(C.start) < since ? since : ymd(C.start)) - provDone(e, C, z, incl)); return }
+    if (provAcctOf(e)) { if (since <= z && since <= ymd(C.end)) due += Math.max(0, provCotIn(e, C) - provDone(e, C, z, incl)); return }
     const r = provRun(e, z, incl); res += r.bal;
     r.surplus.forEach(x => { if (x.date >= ymd(C.start) && x.date <= z) surplus += x.amount });
   });
@@ -3075,6 +3274,9 @@ function renderHomeCal() {
     html += `<button type="button" class="${cls}" data-cd="${k}" aria-label="${esc(fmtDay(d))}"><span class="n">${d.getDate()}</span><span class="dots">${types.map(t => `<i style="--c:${CAL_C[t]}"></i>`).join("")}</span>${bal && bal[k] !== undefined ? `<i class="hclv" style="background:${lvl(bal[k])}"></i>` : ""}</button>`;
   }
   $("hc-grid").innerHTML = html;
+  // 1.19 : la semaine du jour (ou du jour choisi) ; « Tout le cycle » pour le reste
+  { const cells = [...$("hc-grid").children], pick = calSel || tk, i = cells.findIndex(c => c.dataset.cd === pick), row = i >= 0 ? Math.floor(i / 7) : 0, rows = Math.ceil(cells.length / 7);
+    cells.forEach((c, k) => c.classList.toggle("wkhide", !calAll && Math.floor(k / 7) !== row)); $("hc-more").hidden = rows <= 1; $("hc-more").textContent = calAll ? "Semaine" : "Tout le cycle" }
   // Jour choisi : solde prévu et ce qui passe
   const k = calSel && calSel >= ymd(C.start) && calSel <= ymd(C.end) ? calSel : null;
   if (!k) { $("hc-day").innerHTML = ""; return }
@@ -3169,7 +3371,10 @@ function renderBudget() {
   const spendE = envs.filter(e => e.kind !== "save" && e.kind !== "prov"), saveE = envs.filter(e => e.kind === "save"), shown = spendE.filter(visible), hidden = spendE.length - shown.length;
   $("env-pnote").hidden = f === 1;
   $("env-pnote").textContent = PF.period === "multi" && PF.multi !== "range" ? `Prévu × ${PF.multi}\u00a0cycles` : "Prévu au prorata de la période";
-  $("envlist").innerHTML = (spendE.length ? shown.map(row).join("") : `<div class="notice">Aucune enveloppe / <button class="linkbtn small" type="button" data-goto="plan">Budget</button></div>`)
+  const alertE = e => { const pl = (+e.planned || 0) * f, net = (st.spentBy[e.id] || 0) - (st.refundBy[e.id] || 0); return envFilter === e.id || (pl > 0 ? net >= pl * .8 : net > 0.005) };
+  const al = shown.filter(alertE), okN = shown.length - al.length, restAll = round2(shown.reduce((t, e) => t + Math.max(0, (+e.planned || 0) * f - ((st.spentBy[e.id] || 0) - (st.refundBy[e.id] || 0))), 0));
+  $("env-head").textContent = shown.length ? "reste " + fmtEUR(restAll) : "";
+  $("envlist").innerHTML = (spendE.length ? (envAll ? shown : al).map(row).join("") + (okN ? `<button type="button" class="envmore" data-envall>${envAll ? "Moins" : `<span class="okdot">✓</span> ${okN} OK`}</button>` : "") : `<div class="notice">Aucune enveloppe / <button class="linkbtn small" type="button" data-goto="plan">Budget</button></div>`)
     + (orphan ? envRow("__none", "Sans enveloppe", orphan, 0, 0, "spend", "dots") : "")
     + (hidden ? `<div class="notice" style="padding-top:8px">+ ${hidden} vide${hidden > 1 ? "s" : ""} masquée${hidden > 1 ? "s" : ""}</div>` : "");
   const savShown = saveE.filter(visible);
@@ -3181,7 +3386,7 @@ function renderBudget() {
   renderProvs(f);
   try { renderHomeCal() } catch (e) { console.error(e); $("b-cal").hidden = true }
 
-  // Mouvements de la période : dépenses, entrées et virements mélangés
+  // Mouvements de la période : dépenses, entrées et virements mélangés (1.19 : les 5 derniers, « Tout afficher » pour le reste)
   const exps = st.ex.filter(e => !envFilter || (envFilter === "__none" ? !envById(e.env) : e.env === envFilter)).map(e => ({ k: "exp", o: e }));
   const incs = st.inc.filter(i => !envFilter || refundEnv(i) === envFilter).map(i => ({ k: "inc", o: i }));
   const trs = st.tr.filter(t => !envFilter || trEnv(t) === envFilter).map(t => ({ k: "tr", o: t }));
@@ -3213,7 +3418,7 @@ function renderBudget() {
       const icon = e ? envIcon(e) : { __none: "dots", __inc: "euro", __tr: "swap" }[g], col = e ? envColor(e) : g === "__inc" ? "var(--c-rev)" : g === "__tr" ? "var(--c-sav)" : "var(--muted)";
       return `<div class="mgroup"><span><span class="eic" style="--c:${col}">${ico(icon)}</span>${esc(name)} <span class="muted" style="font-weight:500">· ${items.length}</span></span><span class="num">${g === "__inc" ? "+" : ""}${fmtEUR(tot)}</span></div>` + items.map(movRow).join("");
     }).join("");
-  } else html = list.map(movRow).join("");
+  } else html = (movAll || searching || envFilter || mSel || list.length <= 5 ? list : list.slice(0, 5)).map(movRow).join("") + (!movAll && !searching && !envFilter && !mSel && list.length > 5 ? `<button type="button" class="envmore" data-movall>Tout afficher (${list.length})</button>` : "");
   if (mSel) html = html.replace(/<button type="button" class="(exp[^"]*)" data-(exp|inc|tr)="([^"]+)"/g, (m0, c, k, id) => `<button type="button" class="${c}${mSel.has(k + ":" + id) ? " on" : ""}" data-${k}="${id}"`);
   $("explist").innerHTML = (html || `<div class="notice">${searching ? "Aucun résultat" : "Aucun mouvement"}</div>`) + (searching && total > list.length ? `<div class="notice" style="padding-top:8px">${list.length} plus récents sur ${total}</div>` : "");
   try { updateMini() } catch {}   // pastille de période de l'en-tête à jour (changement de cycle)
@@ -3225,16 +3430,16 @@ function movRowHtml({ k, o }, opt = {}) {
   const cy = o.cyc && bdate(o) !== o.date ? ` / cycle du ${dmDate(cycleByKey(o.cyc).start)}` : "";
   const day = opt.nod ? "" : `<span class="d">${pad(d.getDate())}/${pad(d.getMonth() + 1)}${opt.searching && d.getFullYear() !== opt.thisYear ? "/" + String(d.getFullYear()).slice(2) : ""}</span>`;
   if (k === "tr") {
-    const fr = acctById(o.from), to = acctById(o.to);
+    const fr = acctShow(o.from), to = acctShow(o.to);
     return `<button type="button" class="${cls}" data-tr="${esc(o.id)}">${day}
-      <span class="l"><b><span class="tdot t-sav"></span>${esc(o.label || "Virement")}</b><small>${esc(fr?.name || "?")} → ${esc(to?.name || "?")}${cy}</small></span>
-      <span class="num" style="font-weight:600">${fmtEUR(o.amount)}</span></button>`;
+      <span class="l"><b><span class="tdot t-sav"></span>${esc(o.label || BK_NAMES[o.bk] || "Virement")}</b><small>${esc(fr?.name || "?")} → ${esc(to?.name || "?")}${o.bk && o.label ? " / " + BK_NAMES[o.bk] : ""}${cy}</small></span>
+      <span class="num" style="font-weight:600;color:var(--c-sav)">${fmtEUR(o.amount)}</span></button>`;
   }
   if (k === "inc") {
     const cat = incCat(o.cat), env = envById(refundEnv(o));
     return `<button type="button" class="${cls}" data-inc="${esc(o.id)}">${day}
       <span class="l"><b><span class="tdot t-rev"></span>${esc(o.label || cat?.name || "Entrée")}</b><small>${esc(cat?.name || "Entrée")}${env && !opt.env ? " / " + esc(env.name) : ""}${o.tag ? " / #" + esc(o.tag) : ""}${cy}</small></span>
-      <span class="num" style="font-weight:600">+${fmtEUR(o.amount)}</span></button>`;
+      <span class="num" style="font-weight:600;color:var(--up)">+${fmtEUR(o.amount)}</span></button>`;
   }
   const en = envById(o.env);
   if (en?.kind === "save") {
@@ -3244,7 +3449,7 @@ function movRowHtml({ k, o }, opt = {}) {
       <span class="num" style="font-weight:600;color:var(--c-sav)">${o.amount < 0 ? "−" + fmtEUR(-o.amount) : fmtEUR(o.amount)}</span></button>`;
   }
   // Payée depuis un autre compte que le compte courant : le compte est indiqué ; depuis l'épargne, montant en gris (hors budget)
-  const other = !isCcpExp(o), ac = other ? acctById(o.acct) : null, sav = other && fromSav(o);
+  const other = !isCcpExp(o), ac = other ? acctShow(o.acct) : null, sav = other && fromSav(o);
   const subTxt = [opt.env ? "" : (en?.name || "Sans enveloppe"), other ? (ac?.name || "Compte supprimé") : "", o.cur && o.orig ? `${fmtIn(o.orig)} ${o.cur}` : "", o.tag ? "#" + o.tag : ""].filter(Boolean).join(" / ") + cy;
   const sub = subTxt ? `<small>${sav ? `<span class="acctag">${ico("piggy")}</span>` : ""}${esc(subTxt.replace(/^ \/ /, ""))}</small>` : "";
   return `<button type="button" class="${cls}" data-exp="${esc(o.id)}">${day}
@@ -3322,10 +3527,25 @@ function ccpEstimate() {
   paysIn(parseYmd(a.date), parseYmd(t)).forEach(c => { sal += implicitPay(c) });   // une paie saisie (Salaire) compte à sa date
   return { value: round2((+a.balance || 0) + inc + sal - out), inc: round2(inc + sal), out: round2(out) };
 }
+// 1.19 : reste prévu dans les enveloppes de dépense du cycle (sans les charges, déjà retirées du disponible)
+function envSplit(C, left) {
+  const st = cycleStats(C), ch = S.budget.chargesEnv; let env = 0;
+  S.budget.envelopes.forEach(e => { if (e.kind === "save" || e.kind === "prov" || e.id === ch) return; env += Math.max(0, (+e.planned || 0) - ((st.spentBy[e.id] || 0) - (st.refundBy[e.id] || 0))) });
+  env = round2(env); return { env, free: round2(left - env) };
+}
+let envAll = false, movAll = false, calAll = false;
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-envall]")) { envAll = !envAll; renderBudget(); return }
+  if (e.target.closest("[data-movall]")) { movAll = true; renderBudget(); return }
+  if (e.target.closest("#hc-more")) { calAll = !calAll; renderHomeCal() }
+});
 function updateSummary(pi = periodInfo()) {
   const s = periodSummary(pi), st = s.st, cyc = pi.m === "cycle";
   $("b-lefttitle").textContent = s.title;
   $("b-left").textContent = fmtEUR(s.left); $("b-left").style.color = s.left < 0 ? "var(--down)" : "";
+  // 1.19 : ce qui reste prévu dans les enveloppes, et l'argent libre (prévu nulle part)
+  const sp = s.ccpMode && s.cur ? envSplit(viewCycle, s.left) : null; $("b-split").hidden = !sp;
+  if (sp) $("b-split").innerHTML = `<span>Enveloppes <b class="num">${fmtEUR(sp.env)}</b></span> / <span>Libre <b class="num${sp.free < -0.005 ? " neg" : ""}">${fmtEUR(sp.free)}</b></span>`;
   // Pastilles Aujourd'hui / Semaine sur le cycle en cours : la ligne du dessous ne répète pas le reste du jour
   const pills = renderPills(pi);
   $("b-pace").textContent = (pills ? s.pace.replace(/ \/ reste aujourd'hui [^/]*?(?= \/|$)/, "") : s.pace).replace(/^\d+[\s\u00a0]j avant la paie( \/ )?/, "");
@@ -3825,7 +4045,7 @@ $("cal-prev").addEventListener("click", () => { cal.m = new Date(cal.m.getFullYe
 $("cal-next").addEventListener("click", () => { cal.m = new Date(cal.m.getFullYear(), cal.m.getMonth() + 1, 1); renderCal() });
 $("cal-ok").addEventListener("click", () => { if (!cal?.a || !cal.b) return; const { a, b, cb } = cal; closeCal(); cb(a, b) });
 sheetGestures("calsheet", closeCal);
-document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("calsheet").hidden) closeCal(); else if (!$("chsheet").hidden) closeCharge(); else if (!$("glsheet").hidden) closeGoal(); else if (!$("txsheet").hidden) closeTx() });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("plsheet").hidden) closePl(); else if (!$("calsheet").hidden) closeCal(); else if (!$("chsheet").hidden) closeCharge(); else if (!$("glsheet").hidden) closeGoal(); else if (!$("txsheet").hidden) closeTx() });
 
 /* ---------- Feuille de saisie (dépense, entrée ou virement) ---------- */
 let editing = null, sheetKind = "exp", trFrom = "ccp", trTo = "", lastTo = "";
@@ -3838,19 +4058,38 @@ function acctList() {
 }
 // Destinations possibles d'un virement : comptes, puis biens (achat, apport) et crédits (remboursement anticipé)
 const acctListAll = () => acctList()
-  .concat(S.budget.assets.map(a => ({ id: "B:" + a.id, name: a.name, color: okColor(a.color) ? a.color : BIEN_COLOR, icon: bienIcon(a), kind: "bien" })))
+  .concat(liveAssets().map(a => ({ id: "B:" + a.id, name: a.name, color: okColor(a.color) ? a.color : BIEN_COLOR, icon: bienIcon(a), kind: "bien" })))
   .concat(S.budget.loans.map(L => ({ id: "L:" + L.id, name: L.name, color: LOAN_COLOR, icon: loanIcon(L), kind: "credit" })));
 const acctById = id => acctListAll().find(a => a.id === id);
+// 1.19 : compte pour l'affichage : ouvert, clôturé, sinon « Compte supprimé » (effacé avant la 1.19 ; on peut le renommer)
+const closedById = id => S.budget.closedAccts.find(a => a.id === id);
+const GONE_COLOR = "#8a8f98";
+function acctShow(id) {
+  if (!id) return null; const a = acctById(id); if (a) return a;
+  const c = closedById(id); if (c) return { id, name: c.name, color: c.color || GONE_COLOR, icon: c.icon || "bank", kind: c.kind, closed: true };
+  const sb = id.startsWith("B:") && S.budget.assets.find(x => "B:" + x.id === id); if (sb) return { id, name: sb.name, color: okColor(sb.color) ? sb.color : BIEN_COLOR, icon: bienIcon(sb), kind: "bien", closed: true };
+  return { id, name: id.startsWith("B:") ? "Bien supprimé" : id.startsWith("L:") ? "Crédit supprimé" : "Compte supprimé", color: GONE_COLOR, icon: "bank", orphan: true };
+}
+function orphanIds() {
+  const B = S.budget, seen = new Map(), add = id => { if (!id || id === "ccp" || id === "pf" || /^[BL]:/.test(id) || acctById(id) || closedById(id)) return; seen.set(id, (seen.get(id) || 0) + 1) };
+  B.transfers.forEach(t => { add(t.from); add(t.to) }); B.expenses.forEach(e => add(e.acct)); B.pnl.forEach(x => add(x.acct));
+  return [...seen.entries()].map(([id, n]) => ({ id, n }));
+}
+const acctHasHist = id => trHistory().some(x => x.from === id || x.to === id) || S.invest.tx.some(t => t.acct === id);
+// Nom d'un gain / perte selon son type ; sg : signe (+1 / −1)
+const PL_NAMES = { div: "Dividende", int: "Intérêts", fee: "Frais", adj: "Ajustement" };
+const plName = (o, sg) => PL_NAMES[o.k] || (sg > 0 ? "Gain" : "Perte");
+const plDone = (n, verb) => `${n} ${verb}${({ Perte: "e", Frais: "s", "Intérêts": "s" })[n] || ""}`;
 // Comptes d'où peut partir une dépense : compte courant, comptes d'épargne et espèces
 const payAccts = () => acctList().filter(a => a.id === "ccp" || (a.id !== "pf" && acctLevel(S.budget.savings.find(x => x.id === a.id) || {}) === "liq"));
 // Compte d'épargne ou de placement cité dans un texte : « Virement vers Livret A », « Vir. BFM », « vers Degiro »…
-function acctFromText(text) {
+function acctFromText(text, withClosed) {
   const f = " " + fold(text).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim() + " "; if (f.length < 4) return null;
   // Comptes créés par l'utilisateur d'abord (« Compte titre Degiro » avant « DEGIRO (marge libre) »), nom complet puis mot distinctif
   const clean = n => fold(n).replace(/\(.*?\)/g, " ").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
   const GENERIC = /^(compte|comptes|titre|titres|livret|epargne|marge|libre|de|du|la|le|mon|ma)$/;
   const full = a => clean(a.name).length >= 2 && f.includes(" " + clean(a.name) + " "), word = a => clean(a.name).split(" ").some(w => w.length >= 3 && !GENERIC.test(w) && f.includes(" " + w + " "));
-  const mine = acctList().filter(a => a.id !== "ccp" && a.id !== "pf"), pf = acctList().filter(a => a.id === "pf");
+  const mine = acctList().filter(a => a.id !== "ccp" && a.id !== "pf").concat(withClosed ? S.budget.closedAccts.map(a => ({ id: a.id, name: a.name })) : []), pf = acctList().filter(a => a.id === "pf");
   return mine.find(full) || mine.find(word) || pf.find(full) || pf.find(word) || null;
 }
 const looksTransfer = text => /\b(vir|virement|virt|transfert|versement)\b|\bvers\b/.test(fold(text));
@@ -3898,6 +4137,19 @@ function gridHTML(items, sel) {
 }
 let fTrInc = false;
 $("f-trinc").addEventListener("click", () => { fTrInc = !fTrInc; renderTrGrids() });
+let fBk = "apport", fBienTouched = false;
+const bkSeg = () => ["apport", "frais", "travaux"].map(k => `<button type="button" data-bk="${k}" aria-pressed="${k === fBk}">${BK_NAMES[k]}</button>`).join("");
+function renderBien() {
+  const L = liveAssets(), show = sheetKind === "exp" && L.length > 0; $("f-bienbox").hidden = !show;
+  if (show) { const cur = $("f-bien").value; $("f-bien").innerHTML = `<option value="">—</option>` + L.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join(""); $("f-bien").value = L.some(a => a.id === cur) ? cur : ""; $("f-bk").innerHTML = bkSeg(); $("f-bk").hidden = !$("f-bien").value }
+  const tb = sheetKind === "tr" && String(trTo).startsWith("B:"); $("f-trbk").hidden = !tb; if (tb) $("f-trbk").innerHTML = bkSeg();
+}
+$("f-bien").addEventListener("change", () => { fBienTouched = true; renderBien(); fBal() });
+[$("f-bk"), $("f-trbk")].forEach(s => s.addEventListener("click", e => { const b = e.target.closest("[data-bk]"); if (b) { fBk = b.dataset.bk; renderBien() } }));
+$("f-label").addEventListener("input", () => {
+  if (fBienTouched || sheetKind !== "exp" || editing) return; const g = bienGuess($("f-label").value);
+  $("f-bien").value = g ? g.a.id : ""; if (g) { fBk = g.bk; $("f-bienbox").classList.add("keep") } renderBien();
+});
 function renderTrGrids() {
   if (roState && (roState.grid.id === "g-from" || roState.grid.id === "g-to")) roEnd();
   const items = acctList().map(a => ({ ...a, solid: true }));
@@ -3907,6 +4159,7 @@ function renderTrGrids() {
   $("f-trnote").textContent = !trTo ? "Compte d'arrivée ?" : trFrom === "ccp" ? `Épargne du cycle${env ? " / " + env.name : ""}`
     : trTo === "ccp" ? (fTrInc ? "Revenu du cycle" : `Épargne reprise${env ? " / " + env.name : ""}`) : `${f} → ${to} / sans effet sur le budget`;
   $("f-trincrow").hidden = !(trTo === "ccp" && trFrom !== "ccp"); $("f-trinc").setAttribute("aria-checked", String(fTrInc));
+  renderBien(); fBal();
 }
 // Enveloppe d'épargne choisie dans une dépense : le compte d'arrivée (le mouvement devient un virement et le solde du compte suit)
 let lastSaveTo = {};
@@ -3929,17 +4182,19 @@ function setSheetKind(k) {
   $("f-label").placeholder = k === "inc" ? "Ex. Vente casque sur Leboncoin" : k === "tr" ? "Ex. Épargne du mois" : "Ex. Courses Saran";
   if (k === "tr") renderTrGrids();
   if (k === "exp") renderAccChips();
-  syncSaveTo(); renderFormCyc();
+  syncSaveTo(); renderFormCyc(); renderBien(); fBal();
 }
 // 1.16 : compte d'où part la dépense (puces) et interrupteur « compte dans l'objectif d'épargne » pour l'épargne
 let fAcct = "ccp", fObj = true, formCyc = "";
-const accChip = (a, sel, attr) => `<button type="button" class="qacc" ${attr}="${esc(a.id)}" aria-pressed="${a.id === sel}">${acctBadge(a.color, a.icon)}<span>${esc(a.id === "ccp" ? "Courant" : a.name)}</span></button>`;
+const accChip = (a, sel, attr) => { const v = acctNow(a.id); return `<button type="button" class="qacc" ${attr}="${esc(a.id)}" aria-pressed="${a.id === sel}">${acctBadge(a.color, a.icon)}<span class="qan"><span>${esc(a.id === "ccp" ? "Courant" : a.name)}</span>${v === null ? "" : `<small class="num">${fmtEUR(v)}</small>`}</span></button>` };
 function renderAccChips() {
   if (!payAccts().some(a => a.id === fAcct)) fAcct = "ccp";
   $("g-acc").innerHTML = payAccts().map(a => accChip(a, fAcct, "data-facc")).join("");
   const sav = fAcct !== "ccp" && S.budget.savings.find(a => a.id === fAcct)?.kind !== "especes" && !isProvEnv($("f-env").value);
   $("f-objrow").hidden = !sav; $("f-obj").setAttribute("aria-checked", String(fObj));
+  fBal();
 }
+$("f-to").addEventListener("change", () => fBal());
 // Cycle dans lequel le mouvement compte : celui de sa date, sinon celui choisi (saisi depuis un autre cycle, paie reçue en avance)
 function renderFormCyc() {
   const date = /^\d{4}-\d{2}-\d{2}$/.test($("f-date").value) ? $("f-date").value : todayKey(), C = cycleOf(parseYmd(date));
@@ -3958,6 +4213,9 @@ function fillRefundEnv(catId, value) {
 // pre : valeurs reprises de la saisie rapide (« Détails ») : montant, date, libellé, compte, catégorie, compte de départ, cycle
 function openSheet(kind, item, pre = {}) {
   roEnd(); editing = item ? item.id : null; fEnvTouched = false;
+  $("expform").classList.remove("more"); $("expform").querySelectorAll("[data-more]").forEach(x => x.classList.remove("keep"));
+  fBienTouched = !!item; fBk = item?.bk && BK_NAMES[item.bk] && item.bk !== "vente" ? item.bk : "apport";
+  $("f-bien").innerHTML = `<option value="">—</option>` + liveAssets().map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join(""); $("f-bien").value = kind === "exp" && item?.bien ? item.bien : "";
   const envs = S.budget.envelopes, cats = S.budget.incomeCats;
   const orphan = kind === "exp" && item && !envById(item.env);
   $("f-env").innerHTML = envs.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("") + (orphan ? `<option value="${esc(item.env)}">Sans enveloppe</option>` : "");
@@ -4032,7 +4290,26 @@ function stepKind(dir) {
 sheetGestures("sheet", closeSheet, stepKind);
 // Grand montant du formulaire : le champ prend la largeur de ce qui est tapé, le « € » reste collé
 const fitAmt = () => { const i = $("f-amount"); i.style.width = (Math.max(3, (i.value || i.placeholder).length) + .6) + "ch" };
-$("f-amount").addEventListener("input", () => { fitAmt(); renderCur() });
+$("f-amount").addEventListener("input", () => { fitAmt(); renderCur(); fBal() });
+// 1.19 : solde du ou des comptes touchés, avant → après (nouveau mouvement)
+// 1.19 : champs rares derrière « Plus » ; un champ déjà rempli reste visible
+function fMoreKeep() {
+  const k = (el, on) => { if (on) el?.classList.add("keep") };
+  k($("f-cur"), fCur !== "EUR"); k($("f-tagbox"), !!$("f-tag").value.trim()); k($("f-renv").closest("[data-more]"), !!$("f-renv").value);
+  k($("f-trincrow"), fTrInc); k($("f-objrow"), !fObj); k($("f-bienbox"), !!$("f-bien").value);
+  const any = [...$("expform").querySelectorAll("[data-more]")].some(x => !x.classList.contains("keep") && !x.hidden && !x.closest("[hidden]"));
+  $("f-more").hidden = !any;
+}
+$("f-more").addEventListener("click", () => { $("expform").classList.add("more"); $("f-more").hidden = true });
+function fBal() {
+  fMoreKeep();
+  const box = $("f-bal"); if (!box) return; let v = Math.abs(parseNum($("f-amount").value) || 0);
+  if (fCur !== "EUR") { const r = curRate(fCur); v = r ? round2(v / r) : 0 }
+  if (editing || !v) { box.innerHTML = ""; box.hidden = true; return }
+  const save = sheetKind === "exp" && envById($("f-env").value)?.kind === "save" && $("f-to").value;
+  const L = sheetKind === "exp" ? (save ? [["ccp", -v], [$("f-to").value, v]] : [[fAcct, -v]]) : sheetKind === "inc" ? [["ccp", v]] : [[trFrom, -v], [trTo, v]];
+  const html = L.filter(x => x[0]).map(([id, d]) => balTxt(id, d)).filter(Boolean).join("<br>"); box.innerHTML = html; box.hidden = !html;
+}
 // 1.18 : dépense en devise étrangère, convertie au taux de la BCE du jour (montant d'origine gardé)
 const CUR_SYM = { EUR: "€", USD: "$", GBP: "£", CHF: "CHF", CAD: "$ CA", JPY: "¥", AUD: "$ AU", MAD: "DH", TND: "DT", THB: "฿" };
 let fCur = "EUR";
@@ -4147,8 +4424,8 @@ function lsBind(box, o) {
   };
   const press = (e, x, y) => {
     const el = e.target.closest(o.sel); if (!movable(el)) return;
-    if (o.handle ? !e.target.closest(o.handle) : e.target.closest("input, select, textarea")) return;
-    lp = { x, y, timer: setTimeout(() => { lp = null; start(el, y) }, o.handle ? 220 : 450) };
+    if (o.handle ? !e.target.closest(o.handle) || e.target.closest("input, select, textarea") : e.target.closest("input, select, textarea")) return;
+    lp = { x, y, timer: setTimeout(() => { lp = null; start(el, y) }, o.delay || (o.handle ? 220 : 450)) };
   };
   const cancelLp = (x, y) => { if (lp && Math.hypot(x - lp.x, y - lp.y) > 8) { clearTimeout(lp.timer); lp = null } };
   box.addEventListener("touchstart", e => { lastTouch = Date.now(); if (e.touches.length === 1) press(e, e.touches[0].clientX, e.touches[0].clientY) }, { passive: true });
@@ -4170,7 +4447,7 @@ lsBind($("envlist"), { sel: ".env[data-env]", kind: "env", id: el => el.dataset.
 lsBind($("savlist"), { sel: ".env[data-env]", kind: "env", id: el => el.dataset.env, ok: envRowOk });
 lsBind($("c-groups"), { sel: ".acct[data-acc]", kind: "acct", id: el => el.dataset.acc, ok: el => S.budget.savings.some(a => a.id === el.dataset.acc) });
 lsBind($("s-incs"), { sel: ".erow[data-icid]", kind: "cat", id: el => el.dataset.icid, handle: ".grip" });
-lsBind($("s-envs"), { sel: ".erow[data-eid]", kind: "env", id: el => el.dataset.eid, handle: ".grip", same: (a, b) => a.dataset.kind === b.dataset.kind });
+lsBind($("s-envs"), { sel: ".erow[data-eid]", kind: "env", id: el => el.dataset.eid, handle: ".ehead", delay: 450, same: (a, b) => a.dataset.kind === b.dataset.kind });
 document.addEventListener("click", e => { if (e.target.closest("[data-rodone]")) roEnd() });
 // Bouton + : voir la saisie express (1.14)
 $("f-kind").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) setSheetKind(b.dataset.k) });
@@ -4179,7 +4456,7 @@ $("f-label").addEventListener("input", () => {
   if (editing || sheetKind !== "exp" || fEnvTouched) return; const g = guessEnv($("f-label").value); if (!g || g === $("f-env").value) return;
   $("f-env").value = g; $("g-env").querySelectorAll(".gi").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === g))); syncSaveTo();
 });
-$("g-env").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; fEnvTouched = true; $("f-env").value = b.dataset.v; $("g-env").querySelectorAll(".gi").forEach(x => x.setAttribute("aria-pressed", String(x === b))); syncSaveTo();
+$("g-env").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; fEnvTouched = true; $("f-env").value = b.dataset.v; $("g-env").querySelectorAll(".gi").forEach(x => x.setAttribute("aria-pressed", String(x === b))); syncSaveTo(); fBal();
   // Provision sur livret : payée depuis ce livret
   const pe = envById(b.dataset.v); if (pe?.kind === "prov" && provAcctOf(pe) && fAcct === "ccp") fAcct = provAcctOf(pe); renderAccChips() });
 $("f-to").addEventListener("change", () => { $("f-to").dataset.touched = "1" });
@@ -4206,8 +4483,9 @@ $("expform").addEventListener("submit", e => {
     if (!trTo || trTo === trFrom) { $("f-err").textContent = "Deux comptes différents"; return }
     const old = editing && S.budget.transfers.find(x => x.id === editing);
     const incF = o => { if (fTrInc && trTo === "ccp" && trFrom !== "ccp") o.inc = true; else delete o.inc; return o };
-    if (old) { applyTransfer(old, -1); incF(setCyc(Object.assign(old, { amount, date, from: trFrom, to: trTo, label }))); applyTransfer(old, 1); wasEdit = true }
-    else { const t = incF(setCyc({ id: rid(), amount, date, from: trFrom, to: trTo, label, at: Date.now() })); if (trTo.startsWith("L:")) t.mode = "duree"; S.budget.transfers.push(t); applyTransfer(t, 1) }
+    const bkF = o => { if (trTo.startsWith("B:")) { if (o.bk !== "vente") o.bk = fBk } else if (o.bk !== "vente") delete o.bk; return o };
+    if (old) { applyTransfer(old, -1); bkF(incF(setCyc(Object.assign(old, { amount, date, from: trFrom, to: trTo, label })))); applyTransfer(old, 1); wasEdit = true }
+    else { const t = bkF(incF(setCyc({ id: rid(), amount, date, from: trFrom, to: trTo, label, at: Date.now() }))); if (trTo.startsWith("L:")) t.mode = "duree"; S.budget.transfers.push(t); applyTransfer(t, 1) }
     lastTo = trTo;
     if (trTo.startsWith("L:")) { const L = S.budget.loans.find(x => "L:" + x.id === trTo); if (L) syncLoanCharge(L) }
     msg = wasEdit ? "Virement modifié." : `${fmtEUR(amount)} virés de ${acctById(trFrom)?.name} vers ${acctById(trTo)?.name}.`;
@@ -4221,7 +4499,14 @@ $("expform").addEventListener("submit", e => {
   } else {
     const env = $("f-env").value, ex = editing && S.budget.expenses.find(x => x.id === editing), acct = payAccts().some(a => a.id === fAcct) ? fAcct : "ccp";
     const to = acct === "ccp" && !$("f-tobox").hidden ? $("f-to").value : "";
-    if (to && amount > 0) {
+    const bien = !$("f-bienbox").hidden && liveAssets().some(a => a.id === $("f-bien").value) ? $("f-bien").value : "";
+    if (bien && !isProvEnv(env) && amount > 0) {
+      // 1.19 : paiement pour un bien : virement vers le bien (pas une dépense du cycle, le patrimoine ne baisse pas)
+      if (ex) { expAcctMove(ex, -1); S.budget.expenses = S.budget.expenses.filter(x => x !== ex) }
+      const a = S.budget.assets.find(x => x.id === bien), t = setCyc({ id: ex?.id || rid(), amount, date, from: acct, to: "B:" + bien, bk: fBk, label, at: ex?.at || Date.now() });
+      S.budget.transfers.push(t); applyTransfer(t, 1);
+      msg = `${fmtEUR(amount)} · ${BK_NAMES[fBk]} · ${a.name}`;
+    } else if (to && amount > 0) {
       // Épargne vers un compte suivi : virement depuis le compte courant, compté dans l'enveloppe choisie
       if (ex) { expAcctMove(ex, -1); S.budget.expenses = S.budget.expenses.filter(x => x !== ex) }
       const t = setCyc({ id: ex?.id || rid(), amount, date, from: "ccp", to, env, label: label || envById(env)?.name || "", at: ex?.at || Date.now() });
@@ -4234,6 +4519,7 @@ $("expform").addEventListener("submit", e => {
       // Compte d'où part la dépense : hors compte courant, son solde baisse ; depuis l'épargne, l'interrupteur dit si elle compte dans l'objectif
       if (acct === "ccp") { delete o.acct; delete o.balA; delete o.obj }
       else { o.acct = acct; o.balA = true; if (S.budget.savings.find(a => a.id === acct)?.kind !== "especes" && !isProvEnv(env)) o.obj = fObj; else delete o.obj; expAcctMove(o, 1) }
+      if (bien) { o.bien = bien; o.bk = fBk } else { delete o.bien; delete o.bk }
       tagF(setCyc(o)); if (!ex) S.budget.expenses.push(o);
       lastEnv = env;
       msg = wasEdit ? "Dépense modifiée." : `${fmtEUR(amount)} ajoutés à ${envById(env)?.name || "la dépense"}${acct !== "ccp" ? ` (${acctById(acct)?.name})` : ""}.`;
@@ -4286,8 +4572,8 @@ $("toast").addEventListener("click", e => {
    On passe de l'un à l'autre en glissant (le volet suit le doigt) ou avec les onglets du bas. Date et libellé en haut ; « Détails » ouvre
    le formulaire complet déjà rempli. Depuis un autre cycle que celui en cours, le mouvement compte dans ce cycle (étiquette « Cycle du … »). */
 let qGuess = null, qGuessT = null, qCurOrig = null, qTag = null;
-let qAmt = "", qIdx = 0, qAll = [false, false, false], qAcc = "ccp", qObj = true, qFromId = "ccp", qCyc = "", qSal = false, qSwallow = false, qSwT = null;
-const QK = ["exp", "inc", "tr"];
+let qAmt = "", qIdx = 0, qAll = [false, false, false, false], qPlAcc = "", qAcc = "ccp", qObj = true, qFromId = "ccp", qCyc = "", qSal = false, qSwallow = false, qSwT = null;
+const QK = ["exp", "inc", "tr", "pl"];
 // 1.18 : enveloppe devinée d'après le libellé (les dépenses passées au libellé proche, les plus récentes comptent plus)
 const GUESS_STOP = new Set(["les", "des", "pour", "avec", "chez", "une", "aux", "sur", "par", "du", "de", "la", "le"]);
 const words = t => fold(t).replace(/[^a-z0-9 ]/g, " ").split(" ").filter(w => w.length >= 3 && !GUESS_STOP.has(w) && !/^\d+$/.test(w));
@@ -4340,6 +4626,7 @@ function renderQ() {
   const v = qAmt || "0", [i, d] = v.split(",");
   $("q-amt").innerHTML = `${(+i || 0).toLocaleString("fr-FR")}${d !== undefined ? "," + d : ""}<span> €</span>`;
   $("q-amt").classList.toggle("zero", !qValue());
+  if (!$("qsheet").hidden) qBals();
 }
 const qDate = () => /^\d{4}-\d{2}-\d{2}$/.test($("q-date").value) ? $("q-date").value : todayKey();
 function renderQMeta() {
@@ -4359,7 +4646,8 @@ function renderQPanes() {
   const gu = guessEnv($("q-label").value), ge = gu && envById(gu); qGuess = ge ? gu : null;
   const envs = qAll[0] ? S.budget.envelopes.filter(e => e.kind !== "save") : ge ? [ge, ...topEnvs(6).filter(e => e.id !== gu)].slice(0, 5) : topEnvs(5);
   $("q-envs").classList.toggle("all", qAll[0]);
-  $("q-envs").innerHTML = envs.map(e => qTile("data-qenv", e.id, e.name, envIcon(e), envColor(e)).replace('class="qenv"', `class="qenv${e.id === qGuess ? " qguess" : ""}"`)).join("") + qMore(0);
+  const qb = bienGuess($("q-label").value);
+  $("q-envs").innerHTML = (qb ? `<button type="button" class="qenv qguess" data-qbien="${esc(qb.a.id)}" data-bk="${qb.bk}" style="--c:${okColor(qb.a.color) ? qb.a.color : BIEN_COLOR}">${acctBadge(okColor(qb.a.color) ? qb.a.color : BIEN_COLOR, bienIcon(qb.a))}<span class="qtl">${esc(qb.a.name)}<small>${BK_NAMES[qb.bk]}</small></span></button>` : "") + envs.map(e => qTile("data-qenv", e.id, e.name, envIcon(e), envColor(e)).replace('class="qenv"', `class="qenv${e.id === qGuess ? " qguess" : ""}"`)).join("") + qMore(0);
   // Entrée : catégories (Salaire en tête) ; pour un salaire sans cycle choisi, on demande le cycle
   const C = cycleOf(parseYmd(qDate())), N = shiftCycle(C, 1);
   $("q-cats").classList.toggle("all", qAll[1] && !qSal);
@@ -4372,9 +4660,65 @@ function renderQPanes() {
   $("q-trincrow").hidden = qFromId === "ccp"; $("q-trinc").setAttribute("aria-checked", String(qTrInc));
   const tos = qAll[2] ? acctListAll().filter(a => a.id !== qFromId) : topTos(qFromId);
   $("q-tos").classList.toggle("all", qAll[2]);
-  $("q-tos").innerHTML = tos.map(a => qTile("data-qto", a.id, a.name, a.icon, a.color, true)).join("") + qMore(2);
+  $("q-tos").innerHTML = tos.map(a => qTile("data-qto", a.id, a.name, a.icon, a.color, true).replace(/<span>([^<]*)<\/span><\/button>$/, (m, n) => acctNow(a.id) === null ? m : `<span class="qtl">${n}<small class="num" data-qtafter></small></span></button>`)).join("") + qMore(2);
+  // 1.19 : Placement : comptes de placement (le dernier utilisé d'abord) ; gain, perte, versement, retrait, dividende, frais ; achat / vente : journal
+  const PA = plAccts(); if (!PA.some(a => a.id === qPlAcc)) qPlAcc = PA[0]?.id || "";
+  $("q-pacc").innerHTML = PA.map(a => accChip(a, qPlAcc, "data-qpacc")).join("");
+  $("q-pops").innerHTML = PA.length ? plOps(qPlAcc).map(([op, n, ic, c]) => `<button type="button" class="qenv" data-qpop="${op}" style="--c:${c}"><span class="eic">${ico(ic)}</span><span class="qtl">${n}<small class="num" data-qpafter="${op}"></small></span></button>`).join("")
+    : `<div class="notice" style="grid-column:1/-1">Aucun compte de placement</div><button type="button" class="qenv more" data-qpnew><span class="eic" style="--c:var(--muted)">${ico("dots")}</span><span>Compte</span></button>`;
   $("q-pad").hidden = !!qAll[qIdx] && !(qIdx === 1 && qSal);
+  qBals(); qFit();
+}
+// 1.19 : solde d'un compte maintenant (null si inconnu)
+function acctNow(id) {
+  if (id === "ccp") { const c = ccpEstimate(); return c ? round2(c.value) : null }
+  if (id === "pf") return S.invest.freeCash ? round2(+S.invest.freeCash.amount || 0) : null;
+  const a = S.budget.savings.find(x => x.id === id); if (!a) return null;
+  return round2(isLive(a) ? acctTotal(a) : +a.balance || 0);
+}
+// « Courant 1 234 € → 1 200 € » (rouge sous zéro)
+function balTxt(id, delta) {
+  const v = acctNow(id); if (v === null) return ""; const w = round2(v + delta), nm = id === "ccp" ? "Courant" : acctShow(id)?.name || "";
+  return `${esc(nm)} <span class="num">${fmtEUR(v)}</span> → <b class="num${w < 0 ? " neg" : ""}">${fmtEUR(w)}</b>`;
+}
+const afterTxt = (id, delta) => { const v = acctNow(id); if (v === null) return ""; const w = round2(v + delta); return delta ? `→ ${fmtEUR(w)}` : fmtEUR(v) };
+function qBals() {
+  const v = qValue(), set = (id, html) => { const el = $(id); el.innerHTML = html; el.hidden = !html };
+  set("q-balexp", v ? balTxt(qAcc, -v) : ""); set("q-balinc", v ? balTxt("ccp", v) : ""); set("q-baltr", v ? balTxt(qFromId, -v) : "");
+  document.querySelectorAll("#q-tos [data-qto]").forEach(b => { const s = b.querySelector("[data-qtafter]"); if (s) { const t = afterTxt(b.dataset.qto, v); s.textContent = t; s.classList.toggle("neg", /^→/.test(t) && acctNow(b.dataset.qto) + v < 0) } });
+  const sg = { gain: 1, perte: -1, dep: 1, wd: -1, div: 1, fee: -1 };
+  document.querySelectorAll("#q-pops [data-qpafter]").forEach(s => { const d = sg[s.dataset.qpafter]; if (!d || !qPlAcc) { s.textContent = ""; return } const w = acctNow(qPlAcc); s.textContent = v ? afterTxt(qPlAcc, d * v) : ""; s.classList.toggle("neg", !!v && w !== null && w + d * v < 0) });
   qFit();
+}
+function plAccts() {
+  const all = S.budget.savings.filter(a => a.kind !== "especes"), pl = all.filter(isPlacement), L = pl.length ? pl : all, last = {};
+  const see = (id, d) => { if (id && (!last[id] || d > last[id])) last[id] = d };
+  S.budget.pnl.forEach(x => see(x.acct, x.date)); S.budget.transfers.forEach(t => { see(t.to, t.date); see(t.from, t.date) }); S.invest.tx.forEach(t => see(t.acct, t.date));
+  return L.map((a, i) => [a, i]).sort((x, y) => (last[y[0].id] || "").localeCompare(last[x[0].id] || "") || x[1] - y[1]).map(x => x[0]);
+}
+const PL_OPS = [["gain", "Gain", "trend", "var(--up)"], ["perte", "Perte", "trenddown", "var(--down)"], ["dep", "Versement", "deposit", "var(--c-sav)"], ["wd", "Retrait", "withdraw", "var(--c-sav)"], ["div", "Dividende", "coins", "var(--up)"], ["fee", "Frais", "receipt", "var(--down)"]];
+function plOps(id) {
+  const a = S.budget.savings.find(x => x.id === id), jr = a && (isLive(a) || txAccts().some(x => x.id === a.id));
+  return jr ? PL_OPS.concat([["buy", "Achat", "chart", "var(--accent)"], ["sell", "Vente", "tag", "var(--accent)"]]) : PL_OPS;
+}
+function qSavePl(op) {
+  const a = S.budget.savings.find(x => x.id === qPlAcc); if (!a) return;
+  if (op === "buy" || op === "sell") {
+    const v = qValue(), d = qDate(), lbl = $("q-label").value.trim(); closeQ(); openTx(null);
+    $("tx-type").value = op; if (txAccts().some(x => x.id === a.id)) $("tx-acc").value = a.id; $("tx-date").value = d;
+    if (v) { $("tx-amount").value = fmtIn(v); txAmtTouched = true } if (lbl) $("tx-name").value = lbl; txFields(); return;
+  }
+  const v = qNeedAmount(); if (!v) return;
+  const snap = budgetSnap(), { date, cyc, label } = qCommon();
+  if (op === "dep" || op === "wd") {
+    const t = { id: rid(), amount: v, date, from: op === "dep" ? "ccp" : a.id, to: op === "dep" ? a.id : "ccp", label, at: Date.now() }; if (cyc) t.cyc = cyc;
+    S.budget.transfers.push(t); applyTransfer(t, 1); lastTo = t.to;
+    qDone(`${fmtEUR(v)} · ${op === "dep" ? "Courant → " + a.name : a.name + " → Courant"}${cycTxt(cyc)}`, snap, cyc, date); return;
+  }
+  const sign = op === "perte" || op === "fee" ? -1 : 1, k = op === "div" ? "div" : op === "fee" ? "fee" : "";
+  const x = { id: rid(), date, acct: a.id, amount: round2(sign * v), label, at: Date.now() }; if (k) x.k = k;
+  S.budget.pnl.push(x); a.balance = round2((+a.balance || 0) + x.amount);
+  qDone(`${sign > 0 ? "+" : "−"}${fmtEUR(v)} · ${plName(x, sign)} · ${a.name}`, snap, "", date);
 }
 // Hauteur du volet affiché (les autres sont à côté, cachés) ; la vue ne garde que la sienne
 function qFit() { const p = $("q-track").children[qIdx]; if (p) $("q-view").style.height = p.offsetHeight + "px" }
@@ -4383,12 +4727,12 @@ function qGo(i, anim = true) {
   tr.style.transition = anim ? "transform .26s cubic-bezier(.2, .8, .2, 1)" : "none"; tr.style.transform = `translateX(${-i * 100}%)`;
   document.querySelectorAll("#q-tabs [data-qt]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.qt === i)));
   [...tr.children].forEach((p, k) => { p.inert = k !== i });
-  $("q-what").textContent = ["Dépense", "Entrée d'argent", "Virement"][i];
+  $("q-what").textContent = ["Dépense", "Entrée d'argent", "Virement", "Placement"][i];
   $("q-pad").hidden = !!qAll[i] && !(i === 1 && qSal);
   qFit();
 }
 function openQ(kind = "exp") {
-  roEnd(); qAmt = ""; qAll = [false, false, false]; qSal = false; qAcc = "ccp"; qObj = true; qFromId = "ccp"; qCurOrig = null; qTag = null;
+  roEnd(); qAmt = ""; qAll = [false, false, false, false]; qPlAcc = ""; qSal = false; qAcc = "ccp"; qObj = true; qFromId = "ccp"; qCurOrig = null; qTag = null;
   qCyc = targetCycle(); $("q-date").value = todayKey(); $("q-label").value = "";
   renderQ(); renderQMeta(); $("qsheet").hidden = false; renderQPanes(); qGo(Math.max(0, QK.indexOf(kind)), false);
 }
@@ -4405,6 +4749,7 @@ function qKey(k) {
 }
 // Détails : formulaire complet avec ce qui est déjà saisi
 function qFull(kind = QK[qIdx]) {
+  if (kind === "pl") { const pre = { amount: qValue() || 0, date: qDate(), label: $("q-label").value.trim(), from: "ccp", to: qPlAcc }; closeQ(); openSheet("tr", null, pre); return }
   const pre = { amount: qValue() || 0, date: qDate(), label: $("q-label").value.trim(), acct: qAcc, obj: qObj, from: qFromId, cyc: qCyc && qCyc !== cycleOf(parseYmd(qDate())).key ? qCyc : "" };
   closeQ(); openSheet(kind, null, pre);
 }
@@ -4445,7 +4790,7 @@ function qSaveTr(to) {
   const v = qNeedAmount(); if (!v || !to || to === qFromId) return;
   const snap = budgetSnap(), { date, cyc, label } = qCommon();
   const t = { id: rid(), amount: v, date, from: qFromId, to, label, at: Date.now() };
-  if (cyc) t.cyc = cyc; if (to.startsWith("L:")) t.mode = "duree"; if (qTrInc && to === "ccp" && qFromId !== "ccp") t.inc = true;
+  if (cyc) t.cyc = cyc; if (to.startsWith("L:")) t.mode = "duree"; if (to.startsWith("B:")) t.bk = "apport"; if (qTrInc && to === "ccp" && qFromId !== "ccp") t.inc = true;
   S.budget.transfers.push(t); applyTransfer(t, 1); lastTo = to;
   if (to.startsWith("L:")) { const L = S.budget.loans.find(x => "L:" + x.id === to); if (L) syncLoanCharge(L) }
   qDone(`${fmtEUR(v)} · ${acctById(qFromId)?.name || ""} → ${acctById(to)?.name || ""}${cycTxt(cyc)}`, snap, cyc, date);
@@ -4459,6 +4804,14 @@ $("qsheet").addEventListener("click", e => {
   const all = e.target.closest("[data-qall]"); if (all) { const i = +all.dataset.qall; qAll[i] = !qAll[i]; renderQPanes(); qGo(qIdx); return }
   const ac = e.target.closest("[data-qacc]"); if (ac) { qAcc = ac.dataset.qacc; renderQPanes(); return }
   const fr = e.target.closest("[data-qfrom]"); if (fr) { qFromId = fr.dataset.qfrom; renderQPanes(); return }
+  const pa = e.target.closest("[data-qpacc]"); if (pa) { qPlAcc = pa.dataset.qpacc; renderQPanes(); return }
+  const qbn = e.target.closest("[data-qbien]"); if (qbn) {
+    const v = qNeedAmount(), a = S.budget.assets.find(x => x.id === qbn.dataset.qbien); if (!v || !a) return;
+    const snap = budgetSnap(), { date, cyc, label } = qCommon(), t = { id: rid(), amount: v, date, from: qAcc, to: "B:" + a.id, bk: qbn.dataset.bk, label, at: Date.now() }; if (cyc) t.cyc = cyc;
+    S.budget.transfers.push(t); applyTransfer(t, 1); qDone(`${fmtEUR(v)} · ${BK_NAMES[t.bk]} · ${a.name}`, snap, cyc, date); return;
+  }
+  const po = e.target.closest("[data-qpop]"); if (po) { qSavePl(po.dataset.qpop); return }
+  if (e.target.closest("[data-qpnew]")) { closeQ(); openAcct(null); return }
   if (e.target.closest("#q-obj")) { qObj = !qObj; $("q-obj").setAttribute("aria-checked", String(qObj)); return }
   if (e.target.closest("#q-cyc")) { qCyc = ""; renderQMeta(); return }
   const sal = e.target.closest("[data-qsal]"); if (sal) { qSaveInc("salaire", sal.dataset.qsal); return }
@@ -4471,7 +4824,7 @@ document.addEventListener("keydown", e => {
   if ($("qsheet").hidden || e.target.closest?.("input, textarea, select")) return;
   if (e.key === "Escape") { closeQ(); return }
   if (/^\d$/.test(e.key)) qKey(e.key); else if (e.key === "," || e.key === ".") qKey(","); else if (e.key === "Backspace") qKey("del");
-  else if (e.key === "ArrowRight" && qIdx < 2) qGo(qIdx + 1); else if (e.key === "ArrowLeft" && qIdx > 0) qGo(qIdx - 1); else return;
+  else if (e.key === "ArrowRight" && qIdx < QK.length - 1) qGo(qIdx + 1); else if (e.key === "ArrowLeft" && qIdx > 0) qGo(qIdx - 1); else return;
   e.preventDefault();
 });
 // 1.18 : le libellé fait deviner l'enveloppe ; Entrée lit une phrase (« 12,50 boulangerie hier ») et enregistre si l'enveloppe est devinée
@@ -4508,14 +4861,14 @@ $("q-label").addEventListener("keydown", e => {
     }
     e.preventDefault();
     if (g.mode === "down") { card.style.transition = "none"; card.style.transform = `translateY(${Math.max(0, g.dy)}px)`; return }
-    let dx = g.dx; if ((qIdx === 0 && dx > 0) || (qIdx === 2 && dx < 0)) dx *= 0.3;
+    let dx = g.dx; if ((qIdx === 0 && dx > 0) || (qIdx === QK.length - 1 && dx < 0)) dx *= 0.3;
     track.style.transition = "none"; track.style.transform = `translateX(calc(${-qIdx * 100}% + ${dx}px))`;
   }, { passive: false });
   const end = () => {
     if (!g) return; const { mode, dx, dy, w } = g; g = null; if (!mode) return;
     qSwallow = true; clearTimeout(qSwT); qSwT = setTimeout(() => { qSwallow = false }, 350);
     if (mode === "down") { if (dy > 90) { card.style.transform = ""; closeQ(); return } card.style.transition = "transform .2s ease"; card.style.transform = ""; return }
-    const j = Math.max(0, Math.min(2, Math.abs(dx) > Math.min(70, w * .22) ? qIdx + (dx < 0 ? 1 : -1) : qIdx));
+    const j = Math.max(0, Math.min(QK.length - 1, Math.abs(dx) > Math.min(70, w * .22) ? qIdx + (dx < 0 ? 1 : -1) : qIdx));
     if (j !== qIdx) { qSal = false; haptic(8) } qGo(j);
   };
   card.addEventListener("touchend", end); card.addEventListener("touchcancel", () => { g = null; card.style.transform = ""; qGo(qIdx) });
@@ -5153,7 +5506,7 @@ function pjLive() {
   $("pj-livet").innerHTML = `Dans ${P.h}\u00a0an${P.h > 1 ? "s" : ""} : <b>${pjK(end)}</b>${Math.abs(d) >= 1 ? ` <span style="color:${d > 0 ? "var(--up)" : "var(--down)"}">(${d > 0 ? "+" : "−"}${pjK(Math.abs(d))})</span>` : ""}${pjD.futB ? ` / B ${pjK(pjDefl(pjD.futB.at(-1), pjD.ft.at(-1)))}` : ""}`;
   $("pj-undo").hidden = !changed; pjLivePos();
 }
-function pjLivePos() { const bar = $("pj-live"), vv = window.visualViewport; if (!bar || bar.hidden) return; bar.style.bottom = (vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0) + 10 + "px" }
+function pjLivePos() { const bar = $("pj-live"), vv = window.visualViewport; if (!bar || bar.hidden) return; const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0, tb = $("tabbar"); bar.style.bottom = (kb > 40 ? kb : (tb && tb.offsetParent ? tb.offsetHeight : 0)) + 10 + "px" }
 window.visualViewport?.addEventListener("resize", pjLivePos); window.visualViewport?.addEventListener("scroll", pjLivePos);
 const pjTake = () => { pjSnap = { json: JSON.stringify(S.invest.proj) + S.budget.saveGoal, proj: JSON.stringify(S.invest.proj), goal: S.budget.saveGoal, end: pjD ? pjDefl(pjD.fut[1].at(-1), pjD.ft.at(-1)) : 0 } };
 function pjSave(redrawHyp) {
@@ -5397,9 +5750,9 @@ function acctValues() {
   const pv = grandTotal(), fc = freeCash();
   if (pv || fc || allAssets().length) list.push({ id: "pf", name: "Portefeuille DEGIRO", kind: "titres", level: "plac", color: S.invest.look.color, icon: S.invest.look.icon, value: pv + fc, sub: `positions ${fmtEUR(pv)}${fc ? ` / marge ${fmtEUR(fc)}` : ""}` });
   // 1.16 : biens (valeur estimée) et crédits (capital restant dû, en négatif)
-  S.budget.assets.forEach(a => { const v = bienValue(a), pv2 = round2(v - (+a.cost || 0));
+  liveAssets().forEach(a => { const pre = bienPre(a), v = pre ? bienFin(a).apport : bienValue(a), pv2 = round2(v - (+a.cost || 0));
     list.push({ id: "B:" + a.id, name: a.name, kind: "bien", level: "bien", color: okColor(a.color) ? a.color : BIEN_COLOR, icon: bienIcon(a), value: v,
-      sub: [+a.cost ? `achat ${fmtE0(+a.cost)}` : "", +a.cost && Math.abs(pv2) >= 0.5 ? (pv2 > 0 ? "+" : "−") + fmtE0(Math.abs(pv2)) : "", +a.rate ? `${a.rate > 0 ? "+" : ""}${String(a.rate).replace(".", ",")}\u00a0%/an` : ""].filter(Boolean).join(" / ") }) });
+      sub: pre ? `achat le ${dmIso(a.date)} / versé ${fmtE0(v)}` : [+a.cost ? `achat ${fmtE0(+a.cost)}` : "", +a.cost && Math.abs(pv2) >= 0.5 ? (pv2 > 0 ? "+" : "−") + fmtE0(Math.abs(pv2)) : "", +a.rate ? `${a.rate > 0 ? "+" : ""}${String(a.rate).replace(".", ",")}\u00a0%/an` : ""].filter(Boolean).join(" / ") }) });
   S.budget.loans.forEach(Lo => { const st = loanState(Lo); if (st.rest <= 0.005 && st.left === 0) return;
     list.push({ id: "L:" + Lo.id, name: Lo.name, kind: "credit", level: "dette", color: LOAN_COLOR, icon: loanIcon(Lo), value: -st.rest, sub: `${st.left} mensualité${st.left > 1 ? "s" : ""}` }) });
   return list;
@@ -5425,6 +5778,33 @@ const loanType = id => LOAN_TYPES.find(t => t.id === id) || LOAN_TYPES[3];
 const bienIcon = a => ICONS[a.icon] ? a.icon : bienType(a.type).icon;
 const loanIcon = l => ICONS[l.icon] ? l.icon : loanType(l.type).icon;
 const BIEN_COLOR = "#B5744A", LOAN_COLOR = "#8A8F98";
+/* 1.19 : achat d'un bien. Les paiements (apport, frais, travaux) sont des virements vers le bien (B:id), ou des dépenses d'une provision
+   reliées au bien : ils ne comptent pas comme des dépenses du cycle et le patrimoine ne baisse pas (avant la date d'achat, le bien vaut
+   ce qui a été versé). Fiche : prix, frais, apport, crédit, contrôle ; crédit créé depuis le bien ; vente (prix encaissé, crédit soldé). */
+const BK_NAMES = { apport: "Apport", frais: "Frais", travaux: "Travaux", vente: "Vente" };
+const liveAssets = () => S.budget.assets.filter(a => !a.sold);
+function bienPays(a) {
+  const id = "B:" + a.id, L = [];
+  S.budget.transfers.forEach(t => { if (t.to === id) L.push({ k: "tr", o: t, bk: BK_NAMES[t.bk] && t.bk !== "vente" ? t.bk : "apport" }) });
+  S.budget.expenses.forEach(e => { if (e.bien === a.id) L.push({ k: "exp", o: e, bk: BK_NAMES[e.bk] && e.bk !== "vente" ? e.bk : "apport" }) });
+  return L.sort((x, y) => y.o.date.localeCompare(x.o.date) || (y.o.at || 0) - (x.o.at || 0));
+}
+function bienFin(a) {
+  const f = { price: +a.cost || 0, apport: 0, frais: 0, travaux: 0, credit: 0 };
+  bienPays(a).forEach(p => { f[p.bk] = round2(f[p.bk] + (+p.o.amount || 0)) });
+  S.budget.loans.forEach(L => { if (L.asset === a.id) f.credit = round2(f.credit + (+L.principal || 0)) });
+  f.cash = round2(f.apport + f.frais); f.total = round2(f.price + f.frais); f.miss = round2(Math.max(0, f.total - f.cash - f.credit));
+  return f;
+}
+const bienPre = a => !!a.date && a.date > todayKey();
+// Paiement qui ressemble à l'achat d'un bien (« Dépôt de garantie », « Notaire », « Apport »…) : bien et type proposés
+function bienGuess(label) {
+  const L = liveAssets(); if (!L.length || !label) return null; const f = fold(label);
+  const named = L.find(a => words(a.name).some(w => w.length >= 4 && f.includes(w)));
+  if (!named && !/(depot de garantie|apport|notaire|compromis|\bacte\b|frais d.agence|agence immo|travaux|artisan)/.test(f)) return null;
+  const a = named || L.slice().sort((x, y) => (y.date || "").localeCompare(x.date || ""))[0];
+  return { a, bk: /(notaire|agence|frais)/.test(f) ? "frais" : /(travaux|artisan)/.test(f) ? "travaux" : "apport" };
+}
 // 1.18 : bulle des graphiques : largeur selon le texte, gardée dans le graphique, au-dessus du point
 function placeTip(tip, cx, cy, W) { tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.min(Math.max(cx - w / 2, 0), Math.max(0, W - w)) + "px"; tip.style.top = Math.max(cy - h - 10, 0) + "px" }
 const fmtE0 = v => (v < 0 ? "−" : "") + Math.round(Math.abs(v)).toLocaleString("fr-FR") + "\u00a0€";   // euros ronds (tuiles, biens, crédits)
@@ -5542,6 +5922,7 @@ function renderMix() {
 $("bl-mixmode").addEventListener("click", e => { const b = e.target.closest("[data-mx]"); if (!b) return; PF.mix = b.dataset.mx; savePrefs(); renderMix() });
 $("bl-mixchart").addEventListener("click", e => { const b = e.target.closest("[data-mi]"); if (!b) return; const i = +b.getAttribute("data-mi"); blMix = blMix === i ? null : i; renderMix() });
 function renderComptes() {
+  renderClosed();
   const list = acctValues(), T = patri();
   $("c-all").textContent = fmtEUR(T.net);
   // Trois niveaux : liquidités (rouge sous le seuil de sécurité), placements, biens nets des crédits
@@ -5647,16 +6028,16 @@ function trHistory() {
   B.pnl.forEach(x => out.push({ k: "pl", o: { ...x, amount: Math.abs(x.amount) }, from: x.amount < 0 ? x.acct : "", to: x.amount >= 0 ? x.acct : "", pl: x.amount >= 0 ? 1 : -1 }));
   B.expenses.forEach(e => {
     if (e.acct && !isCcpExp(e)) { out.push({ k: "exp", o: e, from: e.acct, to: "", spend: true }); return }   // 1.16 : dépense payée depuis ce compte
-    if (envById(e.env)?.kind !== "save" || !(+e.amount > 0)) return; const to = acctFromText(e.label); if (to) out.push({ k: "exp", o: e, from: "ccp", to: to.id });
+    if (envById(e.env)?.kind !== "save" || !(+e.amount > 0)) return; const to = acctFromText(e.label, true); if (to) out.push({ k: "exp", o: e, from: "ccp", to: to.id });
   });
   return out.sort((a, b) => b.o.date.localeCompare(a.o.date) || (b.o.at || 0) - (a.o.at || 0));
 }
 function renderTrHistory() {
   const all = trHistory(), order = acctList().map(a => a.id);
   $("c-trbox").hidden = !all.length; if (!all.length) return;
-  const ids = [...new Set(all.flatMap(x => [x.from, x.to]))].filter(id => id && acctById(id)).sort((a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
+  const ids = [...new Set(all.flatMap(x => [x.from, x.to]))].filter(id => id && acctShow(id)).sort((a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
   if (cTrAcct && !ids.includes(cTrAcct)) cTrAcct = "";
-  $("c-trf").innerHTML = [["", "Tous"], ...ids.map(id => [id, acctById(id).name])].map(([id, n]) => `<button type="button" data-trf="${esc(id)}" aria-pressed="${id === cTrAcct}">${esc(n)}</button>`).join("");
+  $("c-trf").innerHTML = [["", "Tous"], ...ids.map(id => [id, acctShow(id).name])].map(([id, n]) => `<button type="button" data-trf="${esc(id)}" aria-pressed="${id === cTrAcct}">${esc(n)}</button>`).join("");
   const L = cTrAcct ? all.filter(x => x.from === cTrAcct || x.to === cTrAcct) : all, sign = x => !cTrAcct ? 0 : x.to === cTrAcct ? 1 : -1;
   if (cTrAcct) { const inn = L.filter(x => sign(x) > 0).reduce((t, x) => t + (+x.o.amount || 0), 0), out = L.filter(x => sign(x) < 0).reduce((t, x) => t + (+x.o.amount || 0), 0); $("c-trsum").textContent = [inn > 0.005 ? "+" + fmtEUR(inn) : "", out > 0.005 ? "−" + fmtEUR(out) : ""].filter(Boolean).join(" / ") }
   else $("c-trsum").textContent = `${all.length} mouvement${all.length > 1 ? "s" : ""}`;
@@ -5667,12 +6048,12 @@ function renderTrHistory() {
       month = m; const tot = L.filter(y => y.o.date.startsWith(m)).reduce((t, y) => t + (sign(y) || 1) * (+y.o.amount || 0), 0);
       html += `<div class="mhead"><span>${d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</span><span class="num">${cTrAcct ? (tot >= 0 ? "+" : "−") + fmtEUR(Math.abs(tot)) : fmtEUR(tot)}</span></div>`;
     }
-    const fr = acctById(x.from), to = acctById(x.to), col = sg > 0 ? "var(--up)" : sg < 0 ? "var(--fg)" : "var(--c-sav)";
+    const fr = acctShow(x.from), to = acctShow(x.to), col = sg > 0 ? "var(--up)" : sg < 0 ? "var(--fg)" : "var(--c-sav)";
     if (x.pl) {
-      const ac = acctById(x.from || x.to);
+      const ac = acctShow(x.from || x.to), nm = plName(o, x.pl);
       html += `<button type="button" class="exp" data-pl="${esc(o.id)}"><span class="d">${pad(d.getDate())}/${pad(d.getMonth() + 1)}</span>
-        <span class="l"><b class="bw">${esc(o.label || (x.pl > 0 ? "Gain" : "Perte"))}</b><small>${esc([cTrAcct ? "" : ac?.name, x.pl > 0 ? "Gain" : "Perte"].filter(Boolean).join(" / "))}</small></span>
-        <span class="num" style="font-weight:600;color:${x.pl > 0 ? "var(--up)" : "var(--down)"}">${x.pl > 0 ? "+" : "−"}${fmtEUR(+o.amount || 0)}</span></button>`;
+        <span class="l"><b class="bw">${esc(o.label || nm)}</b><small>${esc([cTrAcct ? "" : ac?.name, o.label ? nm : ""].filter(Boolean).join(" / "))}</small></span>
+        <span class="num" style="font-weight:600;color:${o.k === "adj" ? "var(--muted)" : x.pl > 0 ? "var(--up)" : "var(--down)"}">${x.pl > 0 ? "+" : "−"}${fmtEUR(+o.amount || 0)}</span></button>`;
       return;
     }
     if (x.spend) {
@@ -5683,14 +6064,14 @@ function renderTrHistory() {
       return;
     }
     html += `<button type="button" class="exp" data-${x.k === "tr" ? "tr" : "exp"}="${esc(o.id)}"><span class="d">${pad(d.getDate())}/${pad(d.getMonth() + 1)}</span>
-      <span class="l"><b class="bw">${sg > 0 ? "De " + esc(fr?.name || "?") : sg < 0 ? "Vers " + esc(to?.name || "?") : esc(fr?.name || "?") + " → " + esc(to?.name || "?")}</b><small>${esc(o.label || "Virement")}</small></span>
+      <span class="l"><b class="bw">${sg > 0 ? "De " + esc(fr?.name || "?") : sg < 0 ? "Vers " + esc(to?.name || "?") : esc(fr?.name || "?") + " → " + esc(to?.name || "?")}</b><small>${esc([o.label, BK_NAMES[o.bk]].filter(Boolean).join(" / ") || "Virement")}</small></span>
       <span class="num" style="font-weight:600;color:${col}">${sg > 0 ? "+" : sg < 0 ? "−" : ""}${fmtEUR(+o.amount || 0)}</span></button>`;
   });
   if (L.length > shown.length) html += `<button type="button" class="linkbtn small" data-trall style="margin-top:8px">Tout afficher (${L.length})</button>`;
   $("c-trlist").innerHTML = html || `<div class="notice">Aucun virement</div>`;
 }
 $("c-trf").addEventListener("click", e => { const b = e.target.closest("[data-trf]"); if (!b) return; cTrAcct = b.dataset.trf; cTrAll = false; renderTrHistory() });
-$("c-trlist").addEventListener("click", e => { const pl = e.target.closest("[data-pl]"); if (pl) { plAsk(pl.dataset.pl); return } });
+$("c-trlist").addEventListener("click", e => { const pl = e.target.closest("[data-pl]"); if (pl) { openPl(pl.dataset.pl); return } });
 $("c-trlist").addEventListener("click", e => {
   if (e.target.closest("[data-trall]")) { cTrAll = true; renderTrHistory(); return }
   const t = e.target.closest("[data-tr]"); if (t) { const o = S.budget.transfers.find(v => v.id === t.dataset.tr); if (o) openSheet("tr", o); return }
@@ -5719,10 +6100,11 @@ function openAcct(id) {
   acLevel = a ? acctLevel(a) : "liq"; acLevelSet = !!(a && (a.level === "liq" || a.level === "plac")); renderAcLevel();
   acHistAll = false; renderAcHist(a);
   // 1.18 : verser / retirer depuis la fiche ; gain ou perte sur un compte de placement
+  acAdjK = a && isPlacement(a) ? "gp" : "adj"; $("a-adj").hidden = true;
   $("a-moves").hidden = !a; $("a-plform").hidden = true; $("a-plbtn").hidden = !a || !isPlacement(a);
   const av = a && isPlacement(a) ? acctValues().find(x => x.id === a.id) : null, tri = av ? acctTri(av) : null;
   $("a-tri").hidden = !tri; $("a-tri").innerHTML = tri ? `Rendement annualisé ${triTxt(tri)} <span class="muted">depuis le ${dmIso(tri.d0)}</span>` : "";
-  delete $("a-del").dataset.confirm; $("a-del").textContent = "Supprimer";
+  delete $("a-del").dataset.confirm; $("a-del").textContent = a && acctHasHist(a.id) ? "Clôturer" : "Supprimer";
   $("a-ballabel").textContent = isCcp ? "Solde affiché par la banque (€)" : "Solde (€)";
   $("a-kind").innerHTML = NATURES.filter(n => n.id !== "courant").map(n => `<option value="${n.id}">${esc(n.name)}</option>`).join("");
   $("a-name").value = a?.name || "";
@@ -5743,6 +6125,22 @@ function openAcct(id) {
   setTimeout(() => (isCcp ? $("a-bal") : $("a-name")).focus(), 60);
 }
 const closeAcct = () => { $("acsheet").hidden = true; acEdit = null };
+// 1.19 : solde changé à la main : l'écart va dans l'historique (ajustement, gain / perte, intérêts ou frais)
+let acAdjK = "adj";
+function acAdjDiff() {
+  const a = acEdit && acEdit !== "ccp" ? S.budget.savings.find(x => x.id === acEdit) : null; if (!a || isLive(a) || acHold.some(r => r.sym && r.qty > 0)) return 0;
+  const bal = toNum($("a-bal").value), date = $("a-date").value || ymd(new Date()); if (!$("a-bal").value.trim() || !isFinite(bal)) return 0;
+  const d = round2(bal + trNetAfter(a.id, date) - (+a.balance || 0)); return Math.abs(d) >= 0.01 ? d : 0;
+}
+function renderAcAdj() {
+  const d = acAdjDiff(), box = $("a-adj"); box.hidden = !d; if (!d) return;
+  const K = d > 0 ? [["adj", "Ajustement"], ["gp", "Gain"], ["int", "Intérêts"]] : [["adj", "Ajustement"], ["gp", "Perte"], ["fee", "Frais"]];
+  if (!K.some(k => k[0] === acAdjK)) acAdjK = "adj";
+  $("a-adjv").textContent = (d > 0 ? "+" : "−") + fmtEUR(Math.abs(d));
+  $("a-adjk").innerHTML = K.map(([k, n]) => `<button type="button" data-adjk="${k}" aria-pressed="${k === acAdjK}">${n}</button>`).join("");
+}
+$("a-bal").addEventListener("input", renderAcAdj); $("a-date").addEventListener("change", renderAcAdj);
+$("a-adjk").addEventListener("click", e => { const b = e.target.closest("[data-adjk]"); if (b) { acAdjK = b.dataset.adjk; renderAcAdj() } });
 const isPlacement = a => ["titres", "crypto"].includes(a.kind) || acctLevel(a) === "plac";
 let plSign = 1;
 $("acsheet").addEventListener("click", e => {
@@ -5761,12 +6159,42 @@ $("acsheet").addEventListener("click", e => {
     commit(); openAcct(a.id); haptic(); toast(`${plSign > 0 ? "Gain" : "Perte"} de ${fmtEUR(v)} sur ${a.name}`);
   }
 });
+// 1.19 : toucher un gain / perte / dividende… ouvre sa fiche (modifier, changer de type ou de compte, supprimer)
+const PL_KINDS = [["g", "Gain", 1], ["p", "Perte", -1], ["div", "Dividende", 1], ["int", "Intérêts", 1], ["fee", "Frais", -1], ["adj+", "Ajustement +", 1], ["adj-", "Ajustement −", -1]];
+const plKindOf = x => x.k === "adj" ? (x.amount >= 0 ? "adj+" : "adj-") : x.k || (x.amount >= 0 ? "g" : "p");
+let plEdit = null, plKind = "g";
+function renderPlKind() { $("pl-kind").innerHTML = PL_KINDS.map(([k, n]) => `<button type="button" data-plk="${k}" aria-pressed="${k === plKind}">${n}</button>`).join("") }
+function openPl(id) {
+  const x = S.budget.pnl.find(p => p.id === id); if (!x) return; plEdit = x.id; plKind = plKindOf(x);
+  $("pltitle").textContent = plName(x, Math.sign(x.amount) || 1); renderPlKind();
+  $("pl-amt").value = fmtIn(Math.abs(x.amount)); $("pl-date").value = x.date; $("pl-label").value = x.label || "";
+  const opts = S.budget.savings.map(a => [a.id, a.name]); if (!opts.some(o => o[0] === x.acct)) opts.unshift([x.acct, acctShow(x.acct)?.name || "?"]);
+  $("pl-acc").innerHTML = opts.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join(""); $("pl-acc").value = x.acct;
+  $("pl-err").textContent = ""; $("plsheet").hidden = false;
+}
+const closePl = () => { $("plsheet").hidden = true; plEdit = null };
+$("plsheet").addEventListener("click", e => {
+  if (e.target.closest("[data-plclose]")) { closePl(); return }
+  const k = e.target.closest("[data-plk]"); if (k) { plKind = k.dataset.plk; renderPlKind(); return }
+  if (e.target.closest("#pl-del")) { const id = plEdit; closePl(); plAsk(id) }
+});
+$("plform").addEventListener("submit", e => {
+  e.preventDefault(); const x = S.budget.pnl.find(p => p.id === plEdit); if (!x) { closePl(); return }
+  const v = Math.abs(parseNum($("pl-amt").value) || 0); if (!v) { $("pl-err").textContent = "Montant manquant"; $("pl-amt").focus(); return }
+  const kd = PL_KINDS.find(y => y[0] === plKind) || PL_KINDS[0], acc = $("pl-acc").value || x.acct, snap = budgetSnap();
+  const was = S.budget.savings.find(a => a.id === x.acct); if (was) was.balance = round2((+was.balance || 0) - x.amount);
+  x.amount = round2(kd[2] * v); x.acct = acc; x.date = /^\d{4}-\d{2}-\d{2}$/.test($("pl-date").value) ? $("pl-date").value : x.date; x.label = $("pl-label").value.trim().slice(0, 80);
+  const k = plKind.startsWith("adj") ? "adj" : PL_K.includes(plKind) ? plKind : ""; if (k) x.k = k; else delete x.k;
+  const now = S.budget.savings.find(a => a.id === x.acct); if (now) now.balance = round2((+now.balance || 0) + x.amount);
+  closePl(); commit(); if (acEdit && !$("acsheet").hidden) openAcct(acEdit); toastUndo(plDone(plName(x, kd[2]), "modifié"), snap);
+});
+sheetGestures("plsheet", closePl);
 // Supprimer un gain ou une perte : la valeur du compte revient en arrière
 function plAsk(id) {
   const x = S.budget.pnl.find(p => p.id === id); if (!x) return;
   const snap = budgetSnap(), a = S.budget.savings.find(y => y.id === x.acct); if (a) a.balance = round2((+a.balance || 0) - x.amount);
   S.budget.pnl = S.budget.pnl.filter(p => p !== x); const re = acEdit; commit(); if (re && !$("acsheet").hidden) openAcct(re);
-  toastUndo(`${x.amount >= 0 ? "Gain" : "Perte"} supprimé${x.amount >= 0 ? "" : "e"}`, snap);
+  toastUndo(plDone(plName(x, Math.sign(x.amount) || 1), "supprimé"), snap);
 }
 // 1.16 : niveau (liquidités ou placements) et historique du compte (virements et dépenses payées depuis ce compte)
 let acLevel = "liq", acLevelSet = false, acHistAll = false;
@@ -5776,9 +6204,9 @@ function renderAcHist(a) {
   const L = trHistory().filter(x => x.from === a.id || x.to === a.id); box.hidden = !L.length; if (!L.length) return;
   const shown = acHistAll ? L : L.slice(0, 8);
   $("a-hist").innerHTML = shown.map(x => {
-    const o = x.o, d = parseYmd(o.date), inn = x.to === a.id, other = acctById(inn ? x.from : x.to), en = envById(o.env);
-    const t = x.pl ? (o.label || (x.pl > 0 ? "Gain" : "Perte")) : x.spend ? (o.label || en?.name || "Dépense") : inn ? "De " + (other?.name || "?") : "Vers " + (other?.name || "?");
-    const sub = x.pl ? (o.label ? (x.pl > 0 ? "Gain" : "Perte") : "Résultat") : x.spend ? (en?.name || "Dépense") : (o.label || "Virement") + (o.inc ? " / revenu" : "");
+    const o = x.o, d = parseYmd(o.date), inn = x.to === a.id, other = acctShow(inn ? x.from : x.to), en = envById(o.env);
+    const t = x.pl ? (o.label || plName(o, x.pl)) : x.spend ? (o.label || en?.name || "Dépense") : inn ? "De " + (other?.name || "?") : "Vers " + (other?.name || "?");
+    const sub = x.pl ? (o.label ? plName(o, x.pl) : o.k === "adj" ? "Solde modifié" : "Résultat") : x.spend ? (en?.name || "Dépense") : (o.label || "Virement") + (o.inc ? " / revenu" : "");
     return `<button type="button" class="exp" data-ah="${x.k === "tr" ? "tr" : x.k === "pl" ? "pl" : "exp"}:${esc(o.id)}"><span class="d">${pad(d.getDate())}/${pad(d.getMonth() + 1)}${d.getFullYear() !== new Date().getFullYear() ? "/" + String(d.getFullYear()).slice(2) : ""}</span>
       <span class="l"><b class="bw">${esc(t)}</b><small>${esc(sub)}</small></span><span class="num" style="font-weight:600${inn ? ";color:var(--up)" : ""}">${inn ? "+" : "−"}${fmtEUR(+o.amount || 0)}</span></button>`;
   }).join("") + (L.length > shown.length ? `<button type="button" class="linkbtn small" data-ahall style="margin-top:6px">Tout afficher (${L.length})</button>` : "");
@@ -5786,7 +6214,7 @@ function renderAcHist(a) {
 $("a-hist").addEventListener("click", e => {
   if (e.target.closest("[data-ahall]")) { acHistAll = true; renderAcHist(S.budget.savings.find(x => x.id === acEdit)); return }
   const b = e.target.closest("[data-ah]"); if (!b) return; const [k, id] = b.dataset.ah.split(":");
-  if (k === "pl") { plAsk(id); return }
+  if (k === "pl") { openPl(id); return }
   const o = k === "tr" ? S.budget.transfers.find(x => x.id === id) : S.budget.expenses.find(x => x.id === id); if (!o) return;
   closeAcct(); openSheet(k, o);
 });
@@ -5840,6 +6268,8 @@ $("acform").addEventListener("submit", e => {
       Object.assign(a, { name, date, goal: Math.max(0, parseNum($("a-goal").value)), kind: $("a-kind").value, color: acColor, icon: acIcon });
       if (acLevelSet) a.level = acLevel;
     } else {
+      const adj = acAdjDiff();
+      if (adj && !rows.length && !wasLive) { const x = { id: rid(), date, acct: a.id, amount: adj, label: "", at: Date.now() }; if (acAdjK !== "gp") x.k = acAdjK; S.budget.pnl.push(x) }
       if (rows.length || wasLive) setHold(a, rows, NaN, date);
       Object.assign(a, { name, balance: isFinite(bal) ? round2(bal + trNetAfter(a.id, date)) : (+a.balance || 0), date, goal: Math.max(0, parseNum($("a-goal").value)), kind: $("a-kind").value, color: acColor, icon: acIcon });
       if (acLevelSet) a.level = acLevel;
@@ -5848,9 +6278,40 @@ $("acform").addEventListener("submit", e => {
   closeAcct(); commit(); toast("Compte enregistré.");
 });
 $("a-del").addEventListener("click", e => {
-  const b = e.currentTarget; if (!b.dataset.confirm) { b.dataset.confirm = "1"; b.textContent = "Confirmer la suppression"; return }
-  S.budget.savings = S.budget.savings.filter(x => x.id !== acEdit); closeAcct(); commit(); toast("Compte supprimé.");
+  const b = e.currentTarget, keep = acctHasHist(acEdit); if (!b.dataset.confirm) { b.dataset.confirm = "1"; b.textContent = keep ? "Confirmer la clôture" : "Confirmer la suppression"; return }
+  // 1.19 : un compte avec des mouvements est clôturé : il sort des listes et du patrimoine mais garde son nom et son historique
+  const a = S.budget.savings.find(x => x.id === acEdit); S.budget.savings = S.budget.savings.filter(x => x !== a);
+  if (a && keep) S.budget.closedAccts.push({ ...a, closed: todayKey() });
+  closeAcct(); commit(); toast(keep ? "Compte clôturé" : "Compte supprimé");
 });
+// 1.19 : comptes clôturés (Rouvrir) et comptes supprimés avant la 1.19 (on leur redonne un nom)
+let cClosedOpen = false;
+function renderClosed() {
+  const box = $("c-closed"), C = S.budget.closedAccts, O = orphanIds(), V = S.budget.assets.filter(a => a.sold); box.hidden = !C.length && !O.length && !V.length; if (box.hidden) return;
+  box.innerHTML = `<details class="cldet"${cClosedOpen || O.length ? " open" : ""}><summary><h2>Clôturés</h2><span class="small muted num">${C.length + O.length + V.length}</span></summary><div class="stack" style="gap:8px;margin-top:10px">`
+    + V.map(a => { const pv = round2((+a.sold.price || 0) - (+a.cost || 0)); return `<div class="clrow">${acctBadge(okColor(a.color) ? a.color : BIEN_COLOR, bienIcon(a))}<span class="l"><b class="bw">${esc(a.name)}</b><small class="num">Vendu ${fmtE0(+a.sold.price || 0)} le ${dmIso(a.sold.date)}${+a.cost ? ` / ${pv >= 0 ? "+" : "−"}${fmtE0(Math.abs(pv))}` : ""}</small></span><button type="button" class="btn" data-unsell="${esc(a.id)}">Annuler</button></div>` }).join("")
+    + C.map(a => `<div class="clrow">${acctBadge(a.color || GONE_COLOR, a.icon || "bank")}<span class="l"><b class="bw">${esc(a.name)}</b><small>${a.closed ? "Clôturé le " + dmIso(a.closed) : "Renommé"}</small></span><button type="button" class="btn" data-reopen="${esc(a.id)}">Rouvrir</button></div>`).join("")
+    + O.map(o => `<div class="clrow">${acctBadge(GONE_COLOR, "bank")}<input type="text" autocomplete="off" placeholder="Compte supprimé" aria-label="Nom du compte supprimé" data-orname="${esc(o.id)}"><button type="button" class="btn" data-orok="${esc(o.id)}">OK</button></div>`).join("")
+    + `</div></details>`;
+}
+$("c-closed").addEventListener("toggle", e => { if (e.target.matches(".cldet")) cClosedOpen = e.target.open }, true);
+$("c-closed").addEventListener("click", e => {
+  const us = e.target.closest("[data-unsell]"); if (us) {
+    const a = S.budget.assets.find(x => x.id === us.dataset.unsell); if (!a) return; const snap = budgetSnap();
+    const t = S.budget.transfers.find(x => x.from === "B:" + a.id && x.bk === "vente"); if (t) { applyTransfer(t, -1); S.budget.transfers = S.budget.transfers.filter(x => x !== t) }
+    delete a.sold; commit(); toastUndo("Vente annulée", snap); return;
+  }
+  const r = e.target.closest("[data-reopen]"); if (r) {
+    const a = closedById(r.dataset.reopen); if (!a) return; S.budget.closedAccts = S.budget.closedAccts.filter(x => x !== a);
+    const { closed, ...b } = a; S.budget.savings.push({ balance: 0, kind: "epargne", ...b }); commit(); toast(`${a.name} rouvert`); return;
+  }
+  const ok = e.target.closest("[data-orok]"); if (ok) {
+    const id = ok.dataset.orok, inp = [...$("c-closed").querySelectorAll("[data-orname]")].find(x => x.dataset.orname === id), name = inp?.value.trim();
+    if (!name) { inp?.focus(); return }
+    S.budget.closedAccts.push({ id, name: name.slice(0, 40), balance: 0, kind: "epargne", color: GONE_COLOR, icon: "bank" }); commit(); toast(`Renommé : ${name}`);
+  }
+});
+$("c-closed").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-orname]")) { e.preventDefault(); e.target.nextElementSibling?.click() } });
 /* ---------- 1.17 : provisions (fiche, Accueil, page de l'enveloppe, bilan de janvier) ---------- */
 const PROV_TPL = [{ name: "Entretien véhicule", icon: "car", annual: 600 }, { name: "Assurances annuelles", icon: "shield", annual: 0 }, { name: "Cadeaux", icon: "gift", annual: 400 },
   { name: "Vacances", icon: "plane", annual: 1200 }, { name: "Santé", icon: "glasses", annual: 200 }, { name: "Maison", icon: "wrench", annual: 400 }];
@@ -5870,12 +6331,32 @@ function renderPvMode() {
   const L = pvLivrets(); $("pv-acct").hidden = pvMode !== "acct";
   if (pvMode === "acct" && !L.length) { $("pv-acct").innerHTML = `<option value="">Aucun livret</option>` }
 }
-function renderPvCot() { const a = parseNum($("pv-annual").value) || 0; $("pv-cot").innerHTML = a > 0 ? `${fmtEUR(round2(a / 12))} par cycle` : "" }
+// 1.19 : chaque année (budget annuel) ou une fois (montant pour une date)
+let pvOnce = false;
+function renderPvFreq() {
+  document.querySelectorAll("#pv-freq [data-pvf]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.pvf === "once") === pvOnce)));
+  $("pv-tpl").hidden = pvOnce || !!pvEdit; $("pv-annualbox").hidden = pvOnce; $("pv-oncebox").hidden = !pvOnce; $("pv-capbox").hidden = pvOnce; $("pv-duesbox").hidden = pvOnce; renderPvCot();
+}
+function renderPvCot() {
+  if (!pvOnce) { const a = parseNum($("pv-annual").value) || 0; $("pv-cot").innerHTML = a > 0 ? `${fmtEUR(round2(a / 12))} par cycle` : ""; return }
+  const g = parseNum($("pv-goal").value) || 0, d = $("pv-due").value, e = pvEdit && envById(pvEdit);
+  if (!(g > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(d)) { $("pv-cot").innerHTML = ""; return }
+  const have = e?.kind === "prov" ? provBal(e) - (+e.start0 || 0) + (parseNum($("pv-start").value) || 0) : (parseNum($("pv-start").value) || 0);
+  if (have >= g - 0.005) { $("pv-cot").innerHTML = "Prête ✓"; return }
+  let n = 0; for (let c = cycleOf(new Date()); ymd(c.start) <= d && n < 60; c = shiftCycle(c, 1)) n++;
+  $("pv-cot").innerHTML = `${fmtEUR(round2((g - have) / Math.max(1, n)))} par cycle`;
+}
+$("pv-freq").addEventListener("click", e => { const b = e.target.closest("[data-pvf]"); if (b) { pvOnce = b.dataset.pvf === "once"; renderPvFreq() } });
+["pv-goal", "pv-due", "pv-start"].forEach(id => $(id).addEventListener("input", renderPvCot));
 function renderPvDues() {
   $("pv-dues").innerHTML = pvDues.slice().sort((a, b) => a.md.localeCompare(b.md)).map(d => `<div><span class="num">${dmMd(d.md)}</span><span>${esc(d.label || "Échéance")}</span><span class="num">${fmtEUR(d.amount)}</span><button type="button" class="del" data-pvdd="${esc(d.id)}" aria-label="Supprimer l'échéance">✕</button></div>`).join("");
 }
 // Résumé d'une provision : cagnotte, cotisation, dépensé dans l'année, prochaines échéances (alerte si la cagnotte ne suffira pas)
 function provSumHtml(e) {
+  if (e.once) { const bal = provBal(e), g = +e.goal || 0, ok = provReady(e), cot = provCot(e);
+    return `<div class="lnhead"><div><span class="eyebrow">Cagnotte</span><div class="big num">${fmtEUR(bal)}<small class="muted"> / ${fmtEUR(g)}</small></div></div><span class="lnpct">${ok ? "Prête ✓" : `+${fmtEUR(cot)}<small> / cycle</small>`}</span></div>
+      <span class="bar"><i style="width:${g ? Math.min(100, Math.max(0, bal / g * 100)) : 0}%;background:${envColor(e)}"></i></span>
+      <div class="small muted num">Pour le ${dmIso(e.due)}${provAcctOf(e) ? ` / sur ${esc(acctById(provAcctOf(e))?.name || "Livret")}` : ""}</div>` }
   const bal = provBal(e), y = new Date().getFullYear(), ys = provYearSpent(e, y), an = +e.annual || 0, pct = an ? Math.min(100, ys / an * 100) : 0, over = an > 0 && ys > an + 0.005;
   const dues = provNextDues(e).slice(0, 3);
   return `<div class="lnhead"><div><span class="eyebrow">Cagnotte</span><div class="big"${bal < -0.005 ? ' style="color:var(--down)"' : ""}>${fmtEUR(bal)}</div></div><span class="lnpct">+${fmtEUR(provCot(e))}<small> / cycle</small></span></div>
@@ -5898,10 +6379,11 @@ function openProv(id, convert = false) {
   if (isP && provAcctOf(e)) $("pv-acct").value = e.provAcct;
   $("pv-cap").value = isP && +e.cap ? fmtIn(e.cap) : ""; $("pv-start").value = isP && +e.start0 ? fmtIn(e.start0) : "";
   pvDues = isP ? (e.dues || []).map(d => ({ ...d })) : [];
+  pvOnce = isP && !!e.once; $("pv-goal").value = pvOnce && e.goal ? fmtIn(e.goal) : ""; $("pv-due").value = pvOnce ? e.due : "";
   $("pv-sum").hidden = !isP; if (isP) $("pv-sum").innerHTML = provSumHtml(e);
   $("pv-err").textContent = ""; $("pv-del").hidden = !isP; delete $("pv-del").dataset.confirm; $("pv-del").textContent = "Plus une provision";
   $("pv-dlabel").value = ""; $("pv-ddate").value = ""; $("pv-damt").value = "";
-  renderPvMode(); renderPvCot(); renderPvDues();
+  renderPvMode(); renderPvFreq(); renderPvDues();
   if (pvConv && sug) $("pv-cot").innerHTML += ` <span class="muted">/ dépensé sur 12 mois : ${fmtEUR(sug)}</span>`;
   $("pvsheet").hidden = false; if (!e) setTimeout(() => $("pv-name").focus(), 60);
 }
@@ -5923,7 +6405,10 @@ $("pv-dadd").addEventListener("click", () => {
 $("pvform").addEventListener("submit", ev => {
   ev.preventDefault(); const name = $("pv-name").value.trim(), annual = round2(Math.max(0, parseNum($("pv-annual").value) || 0));
   if (!name) { $("pv-err").textContent = "Nom ?"; $("pv-name").focus(); return }
-  if (!annual && !pvDues.length) { $("pv-err").textContent = "Budget par an ?"; $("pv-annual").focus(); return }
+  const goal = round2(Math.max(0, parseNum($("pv-goal").value) || 0)), due = $("pv-due").value;
+  if (pvOnce && !(goal > 0)) { $("pv-err").textContent = "Montant ?"; $("pv-goal").focus(); return }
+  if (pvOnce && !/^\d{4}-\d{2}-\d{2}$/.test(due)) { $("pv-err").textContent = "Date ?"; $("pv-due").focus(); return }
+  if (!pvOnce && !annual && !pvDues.length) { $("pv-err").textContent = "Budget par an ?"; $("pv-annual").focus(); return }
   const acct = pvMode === "acct" ? $("pv-acct").value : "";
   if (pvMode === "acct" && !acct) { $("pv-err").textContent = "Livret ?"; return }
   const B = S.budget; let e = pvEdit && envById(pvEdit), fresh = false;
@@ -5931,28 +6416,31 @@ $("pvform").addEventListener("submit", ev => {
   if (e.kind !== "prov") { e.kind = "prov"; e.since = todayKey() }   // conversion : l'historique reste dans l'enveloppe
   if (fresh) e.since = todayKey();
   if (fresh || pvConv) e.hist = [];
-  setProvAnnual(e, annual);
-  Object.assign(e, { name, provMode: acct ? "acct" : "ccp", cap: Math.max(0, parseNum($("pv-cap").value) || 0), start0: round2(Math.max(0, parseNum($("pv-start").value) || 0)), dues: pvDues.map(d => ({ ...d })) });
+  if (pvOnce) Object.assign(e, { once: true, goal, due }); else { delete e.once; delete e.goal; delete e.due }
+  setProvAnnual(e, pvOnce ? 0 : annual);
+  Object.assign(e, { name, provMode: acct ? "acct" : "ccp", cap: pvOnce ? 0 : Math.max(0, parseNum($("pv-cap").value) || 0), start0: round2(Math.max(0, parseNum($("pv-start").value) || 0)), dues: pvOnce ? [] : pvDues.map(d => ({ ...d })) });
   if (acct) e.provAcct = acct; else delete e.provAcct;
   if (!e.icon && pvIcon) e.icon = pvIcon;
   closeProv(); commit(); toast(fresh ? "Provision créée." : "Provision enregistrée.");
 });
 $("pv-del").addEventListener("click", ev => {
   const b = ev.currentTarget; if (!b.dataset.confirm) { b.dataset.confirm = "1"; b.textContent = "Confirmer : enveloppe normale"; return }
-  const e = envById(pvEdit); if (e) { e.kind = "spend"; e.planned = provCot(e) } closeProv(); commit(); toast("Redevenue une enveloppe normale.");
+  const e = envById(pvEdit); if (e) { e.kind = "spend"; e.planned = provBase(e); delete e.once; delete e.goal; delete e.due } closeProv(); commit(); toast("Redevenue une enveloppe normale.");
 });
 sheetGestures("pvsheet", closeProv);
 // Accueil : une ligne par provision (cagnotte, dépensé dans l'année, cotisation du cycle) ; livret : cotisation à virer
 function renderProvs(f) {
-  const box = $("b-provs"), L = provList(); if (!L.length) { box.hidden = true; return }
+  const box = $("b-provs"), L = provList().filter(e => !provPaid(e)); if (!L.length) { box.hidden = true; return }
   const c = viewCycle, cur = PF.period === "cycle" && isCurrent(c), T = todayKey(), y = new Date().getFullYear(), tot = round2(L.reduce((t, e) => t + provBal(e), 0));
   const rev = provReviewOn();
   $("pv-head").innerHTML = rev ? `<button type="button" class="linkbtn small" data-goto="plan">Bilan ${y - 1} ›</button>` : `cagnottes ${fmtEUR(tot)}`;
   $("provlist").innerHTML = L.map(e => {
-    const bal = provBal(e), ys = provYearSpent(e, y), an = +e.annual || 0, pct = an ? Math.min(100, ys / an * 100) : (ys > 0 ? 100 : 0), over = an > 0 ? ys > an + 0.005 : ys > 0.005, col = envColor(e);
+    const bal = provBal(e), ys = provYearSpent(e, y), an = +e.annual || 0, col = envColor(e), g = +e.goal || 0;
+    const pct = e.once ? (g ? Math.min(100, Math.max(0, bal / g * 100)) : 0) : an ? Math.min(100, ys / an * 100) : (ys > 0 ? 100 : 0), over = e.once ? false : an > 0 ? ys > an + 0.005 : ys > 0.005;
+    const sub = e.once ? `${fmtEUR(bal)} / ${fmtEUR(g)} pour le ${dmIso(e.due)}${provReady(e) ? " ✓" : ""}` : `dépensé ${fmtEUR(ys)} / ${fmtEUR(an)} en ${y}`;
     const acct = provAcctOf(e), due = acct && cur && provSince(e) <= ymd(c.end) ? provDueNow(e, c) : 0, short = provNextDues(e).find(d => d.short && d.date <= ymd(addDays(new Date(), 120)));
     return `<button type="button" class="env erow2 lsrow" data-prov="${esc(e.id)}" style="--c:${col}"><span class="etile">${ico(envIcon(e))}</span>
-      <span class="en">${esc(e.name)}<small>${fmtEUR(ys)} / ${fmtEUR(an)} en ${y}</small></span>
+      <span class="en">${esc(e.name)}<small>${sub}</small></span>
       <span class="er${bal < -0.005 ? " over" : ""}">${fmtEUR(bal)}</span>
       <span class="bar"><i class="${over ? "over" : ""}" style="width:${pct}%${over ? "" : ";background:" + col}"></i></span></button>`
       + (short ? `<div class="pvwarn">${esc(short.label || "Échéance")} le ${dmIso(short.date)} : il manquera ${fmtEUR(short.short)}</div>` : "")
@@ -6007,8 +6495,52 @@ function openBien(id) {
   $("bn-name").value = a?.name || ""; $("bn-cost").value = a && +a.cost ? fmtIn(a.cost) : ""; $("bn-date").value = a?.date || todayKey();
   $("bn-value").value = a && +a.value ? fmtIn(a.value) : ""; $("bn-rate").value = a ? (a.rate ? String(a.rate).replace(".", ",") : "") : String(bienType(bnType).rate || "").replace(".", ",");
   $("bn-err").textContent = ""; $("bn-del").hidden = !a; delete $("bn-del").dataset.confirm; $("bn-del").textContent = "Supprimer";
-  renderBnNow(); $("bnsheet").hidden = false; setTimeout(() => (a ? $("bn-value") : $("bn-name")).focus(), 60);
+  renderBnNow(); renderBnFin(a); $("bn-sellform").hidden = true; $("bnsheet").hidden = false; if (!a) setTimeout(() => $("bn-name").focus(), 60);
 }
+// 1.19 : prix, frais, apport, crédit, contrôle ; paiements reliés (toucher : modifier)
+function renderBnFin(a) {
+  $("bn-fin").hidden = !a; $("bn-acts").hidden = !a; if (!a) return;
+  const f = bienFin(a), P = bienPays(a), row = (n, v, cls = "") => `<div class="bnr${cls}"><span>${n}</span><b class="num">${fmtEUR(v)}</b></div>`;
+  const ok = f.price > 0 && f.miss <= 0.5, chk = f.price > 0 ? (ok ? `<div class="bnchk ok">Apport + crédit = prix + frais ✓</div>` : `<div class="bnchk">Il manque <b class="num">${fmtEUR(f.miss)}</b></div>`) : "";
+  $("bn-fin").innerHTML = row("Prix", f.price) + (f.frais ? row("Frais", f.frais) : "") + row("Apport", f.cash) + row("Crédit", f.credit) + (f.travaux ? row("Travaux", f.travaux, " muted") : "") + chk
+    + (P.length ? `<div class="bnpays">${P.map(p => `<button type="button" class="exp" data-bnp="${p.k}:${esc(p.o.id)}"><span class="d">${dmIso(p.o.date)}</span><span class="l"><b class="bw">${esc(p.o.label || BK_NAMES[p.bk])}</b><small>${BK_NAMES[p.bk]}</small></span><span class="num" style="font-weight:600">${fmtEUR(+p.o.amount || 0)}</span></button>`).join("")}</div>` : "");
+}
+$("bn-fin").addEventListener("click", e => {
+  const b = e.target.closest("[data-bnp]"); if (!b) return; const [k, id] = b.dataset.bnp.split(":");
+  const o = k === "tr" ? S.budget.transfers.find(x => x.id === id) : S.budget.expenses.find(x => x.id === id); if (!o) return; closeBien(); openSheet(k, o);
+});
+$("bn-pay").addEventListener("click", () => { const id = bnEdit; closeBien(); openSheet("tr", null, { from: "ccp", to: "B:" + id }) });
+$("bn-loan").addEventListener("click", () => {
+  const a = S.budget.assets.find(x => x.id === bnEdit); if (!a) return; const f = bienFin(a); closeBien(); openLoan(null);
+  $("ln-name").value = "Crédit " + a.name; if (f.miss > 0.5) $("ln-principal").value = fmtIn(f.miss); $("ln-asset").value = a.id;
+  lnType = a.type === "vehicule" ? "auto" : a.type === "immo" ? "immo" : "autre"; renderLnSegs(); renderLnCalc();
+});
+function renderBnSell() {
+  const a = S.budget.assets.find(x => x.id === bnEdit); if (!a) return; const p = parseNum($("bn-sprice").value) || 0, pv = round2(p - (+a.cost || 0));
+  $("bn-spv").textContent = p && +a.cost ? `${pv >= 0 ? "Plus-value" : "Moins-value"} ${pv >= 0 ? "+" : "−"}${fmtEUR(Math.abs(pv))}` : "";
+}
+$("bn-sell").addEventListener("click", () => {
+  const a = S.budget.assets.find(x => x.id === bnEdit); if (!a) return;
+  $("bn-sprice").value = fmtIn(bienValue(a)); $("bn-sdate").value = todayKey();
+  $("bn-sacct").innerHTML = acctList().filter(x => x.id !== "pf").map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+  const Ls = S.budget.loans.filter(L => L.asset === a.id && loanState(L).rest > 0.005);
+  $("bn-sloans").innerHTML = Ls.map(L => `<label class="chk"><input type="checkbox" data-bnsl="${esc(L.id)}" checked> Solder ${esc(L.name)} (${fmtEUR(loanState(L).rest)})</label>`).join("");
+  $("bn-sellform").hidden = false; renderBnSell(); $("bn-sprice").focus();
+});
+$("bn-sprice").addEventListener("input", renderBnSell);
+$("bn-sno").addEventListener("click", () => { $("bn-sellform").hidden = true });
+$("bn-sok").addEventListener("click", () => {
+  const a = S.budget.assets.find(x => x.id === bnEdit); if (!a) return; const price = round2(Math.max(0, parseNum($("bn-sprice").value) || 0));
+  if (!price) { $("bn-sprice").focus(); return }
+  const date = /^\d{4}-\d{2}-\d{2}$/.test($("bn-sdate").value) ? $("bn-sdate").value : todayKey(), acct = $("bn-sacct").value || "ccp", snap = budgetSnap();
+  const t = { id: rid(), amount: price, date, from: "B:" + a.id, to: acct, bk: "vente", label: "Vente " + a.name, at: Date.now() }; S.budget.transfers.push(t); applyTransfer(t, 1);
+  $("bn-sloans").querySelectorAll("[data-bnsl]:checked").forEach(c => {
+    const L = S.budget.loans.find(x => x.id === c.dataset.bnsl); if (!L) return; const rest = round2(loanState(L).rest); if (!(rest > 0.005)) return;
+    const r = { id: rid(), amount: rest, date, from: acct, to: "L:" + L.id, mode: "duree", label: "Remboursement anticipé", at: Date.now() }; S.budget.transfers.push(r); applyTransfer(r, 1); syncLoanCharge(L);
+  });
+  const pv = round2(price - (+a.cost || 0)); a.sold = { date, price };
+  closeBien(); commit(); toastUndo(`${a.name} vendu${+a.cost ? ` / ${pv >= 0 ? "+" : "−"}${fmtE0(Math.abs(pv))}` : ""}`, snap);
+});
 const closeBien = () => { $("bnsheet").hidden = true; bnEdit = null };
 $("bnsheet").addEventListener("click", e => {
   if (e.target.closest("[data-bnclose]")) { closeBien(); return }
@@ -6189,43 +6721,55 @@ function renderPlan() {
   const b = S.budget, A = envAverages(); try { renderSugg() } catch (e) { console.error(e) }
   if (document.activeElement !== $("p-income")) $("p-income").value = fmtIn(b.income);
   $("p-excl").checked = planExcl;
-  const envRowHtml = e => { const avg = A.avg(e.id), r = roundBudget(avg), save = e.kind === "save", prov = e.kind === "prov", isCh = e.id === b.chargesEnv && b.charges.length > 0;
-    // 1.17 : provision : budget par an, cotisation par cycle et cagnotte
-    if (prov) return `<div class="erow" data-eid="${esc(e.id)}" data-kind="prov">
-      <div class="full" style="display:flex;gap:8px;align-items:center"><button type="button" class="grip" aria-label="Déplacer ${esc(e.name)} (rester appuyé)">⠿</button><button type="button" class="icopick" data-eico aria-label="Changer le logo et la couleur de ${esc(e.name)}" style="--ec:${envColor(e)}"><span class="gic" style="--c:${envColor(e)}">${ico(envIcon(e))}</span></button><input data-ek="name" type="text" value="${esc(e.name)}" aria-label="Nom de la provision" placeholder="Nom" style="flex:1;min-width:0"></div>
-      <label><span class="cap">Budget par an (€)</span><input class="n" data-ek="annual" type="text" inputmode="decimal" value="${fmtIn(e.annual)}" placeholder="0" aria-label="Budget annuel de ${esc(e.name)}"></label>
-      <label><span class="cap">Type</span><select data-ek="kind" aria-label="Type de ${esc(e.name)}"><option value="spend">Dépense</option><option value="save">Épargne</option><option value="prov" selected>Provision</option></select></label>
-      <button class="del" type="button" data-edel aria-label="Supprimer la provision ${esc(e.name)}" style="align-self:end">✕</button>
-      <button class="linkbtn small full" type="button" data-pvset="${esc(e.id)}" style="justify-self:start;padding:2px 0">Réglages ›</button>
-      <div class="full prow2"><span><span class="tdot" style="background:${envColor(e)}"></span><span data-pvcot>${fmtEUR(provCot(e))} par cycle</span> / cagnotte ${fmtEUR(provBal(e))}</span></div></div>`;
-    return `<div class="erow" data-eid="${esc(e.id)}" data-kind="${save ? "save" : "spend"}">
-      <div class="full" style="display:flex;gap:8px;align-items:center"><button type="button" class="grip" aria-label="Déplacer ${esc(e.name)} (rester appuyé)">⠿</button><button type="button" class="icopick" data-eico aria-label="Changer le logo et la couleur de ${esc(e.name)}" style="--ec:${envColor(e)}"><span class="gic" style="--c:${save ? "var(--c-sav)" : "var(--c-exp)"}">${ico(envIcon(e))}</span></button><input data-ek="name" type="text" value="${esc(e.name)}" aria-label="Nom de l'enveloppe" placeholder="Nom" style="flex:1;min-width:0"></div>
-      <label><span class="cap">${isCh ? "Somme des charges" : "Prévu par cycle (€)"}</span><input class="n" data-ek="planned" type="text" inputmode="decimal" value="${fmtIn(e.planned)}" placeholder="0" aria-label="Montant prévu pour ${esc(e.name)}"${isCh ? " readonly" : ""}></label>
-      <label><span class="cap">Type</span><select data-ek="kind" aria-label="Type de ${esc(e.name)}"><option value="spend"${!save ? " selected" : ""}>Dépense</option><option value="save"${save ? " selected" : ""}>Épargne</option>${isCh ? "" : `<option value="prov">Provision</option>`}</select></label>
-      <button class="del" type="button" data-edel aria-label="Supprimer l'enveloppe ${esc(e.name)}" style="align-self:end">✕</button>
-      <button class="linkbtn small full" type="button" data-envd="${esc(e.id)}" style="justify-self:start;padding:2px 0">Détail ›</button>
-      <div class="full prow2"><span><span class="tdot ${save ? "t-sav" : "t-exp"}"></span>${A.n ? `Moyenne : ${fmtEUR(avg)} / cycle` : "Pas de moyenne"}</span>${A.n && avg > 0 && !isCh && r !== (+e.planned || 0) ? `<button class="linkbtn" type="button" data-euse="${r}">Mettre ${fmtEUR(r).replace(",00", "")}</button>` : ""}</div></div>`; };
-  const spendE = b.envelopes.filter(e => e.kind !== "save" && e.kind !== "prov"), saveE = b.envelopes.filter(e => e.kind === "save"), provE = b.envelopes.filter(e => e.kind === "prov");
-  $("s-envs").innerHTML = (spendE.map(envRowHtml).join("") + (provE.length ? `<div class="subhead">Provisions</div>` + provE.map(envRowHtml).join("") : "") + (saveE.length ? `<div class="subhead">Épargne &amp; placements</div>` + saveE.map(envRowHtml).join("") : "")) || `<div class="notice">Aucune enveloppe.</div>`;
-  $("p-fill").hidden = !A.n;
+  // 1.19 : une ligne courte par enveloppe ; un toucher ouvre ses réglages (une seule ouverte) ; appui long : changer l'ordre
+  const cur = subOf("plan"), kindOf = e => e.kind === "prov" ? "prov" : e.kind === "save" ? "save" : "env";
+  const rowHtml = e => {
+    const avg = A.avg(e.id), r = roundBudget(avg), save = e.kind === "save", prov = e.kind === "prov", isCh = e.id === b.chargesEnv && b.charges.length > 0, open = planOpen === e.id;
+    const sub = prov ? (e.once ? `${fmtEUR(+e.goal || 0)} pour le ${dmIso(e.due)}${provReady(e) ? " ✓" : provPaid(e) ? " / payée" : ""}` : `${fmtEUR(+e.annual || 0)} / an / cagnotte ${fmtEUR(provBal(e))}`)
+      : isCh ? "somme des charges" : A.n ? `moy. ${fmtEUR(avg)}` : "";
+    const amt = prov ? `<span class="eamt num">${fmtEUR(provCot(e))}</span>`
+      : `<input class="n eamt" data-ek="planned" type="text" inputmode="decimal" value="${fmtIn(e.planned)}" placeholder="0" aria-label="Prévu pour ${esc(e.name)}"${isCh ? " readonly" : ""}>`;
+    const use = !prov && A.n && avg > 0 && !isCh && r !== (+e.planned || 0) ? `<button class="btn" type="button" data-euse="${r}">Mettre ${fmtEUR(r)}</button>` : "";
+    const panel = !open ? "" : `<div class="epanel">
+      <div class="row2"><input data-ek="name" type="text" value="${esc(e.name)}" aria-label="Nom" placeholder="Nom"><select data-ek="kind" aria-label="Type de ${esc(e.name)}"><option value="spend"${!save && !prov ? " selected" : ""}>Dépense</option><option value="save"${save ? " selected" : ""}>Épargne</option>${isCh ? "" : `<option value="prov"${prov ? " selected" : ""}>Provision</option>`}</select></div>
+      <div class="eacts"><button class="btn" type="button" data-eico>Logo</button>${use}${prov ? `<button class="btn" type="button" data-pvset="${esc(e.id)}">Réglages</button>` : ""}<button class="btn" type="button" data-envd="${esc(e.id)}">Détail</button><button class="btn danger" type="button" data-edel data-lbl="Supprimer">Supprimer</button></div></div>`;
+    return `<div class="erow ecomp${open ? " open" : ""}${provPaid(e) ? " done" : ""}" data-eid="${esc(e.id)}" data-kind="${kindOf(e)}">
+      <div class="ehead" data-etog><span class="gic" style="--c:${envColor(e)}">${ico(envIcon(e))}</span><span class="en"><b class="bw">${esc(e.name)}</b>${sub ? `<small class="num">${sub}</small>` : ""}</span>${amt}<span class="chev" aria-hidden="true">›</span></div>${panel}</div>`;
+  };
+  const L = b.envelopes.filter(e => kindOf(e) === cur);
+  $("s-envtitle").textContent = { env: "Enveloppes", prov: "Provisions", save: "Épargne" }[cur];
+  $("s-envs").innerHTML = L.map(rowHtml).join("") || `<div class="notice">${{ env: "Aucune enveloppe", prov: "Aucune provision", save: "Aucune épargne" }[cur]}</div>`;
+  $("s-envadd").hidden = cur !== "env"; $("s-provadd").hidden = cur !== "prov"; $("s-saveadd").hidden = cur !== "save";
+  $("p-exclrow").hidden = cur === "prov"; $("set-env").querySelector(".infobtn")?.toggleAttribute("hidden", cur === "prov");
+  $("p-fill").hidden = !A.n || cur === "prov";
   updatePlanTotals(); renderGsPending(); renderProvReview();
 }
 function updatePlanTotals() {
   const envs = S.budget.envelopes, inc = +S.budget.income || 0;
-  const spend = envs.filter(e => e.kind !== "save").reduce((s, e) => s + (+e.planned || 0), 0), save = envs.filter(e => e.kind === "save").reduce((s, e) => s + (+e.planned || 0), 0);
-  const total = spend + save, free = inc - total;
+  // 1.19 : provisions comptées pour leur cotisation réelle (rien si la cagnotte est pleine)
+  const spend = round2(spendPlanned() + provPlanned()), save = savePlanned();
+  const total = round2(spend + save), free = round2(inc - total);
   $("p-total").textContent = fmtEUR(total); $("p-of").textContent = inc ? `/ ${fmtEUR(inc)}` : "";
   $("p-spend").textContent = fmtEUR(spend); $("p-save").textContent = fmtEUR(save);
   const pp = provPlanned(); $("p-provnote").textContent = pp > 0.005 ? `dont ${fmtEUR(pp)} de provisions` : "";
   $("p-savepct").textContent = inc ? `${(save / inc * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })}\u00a0%` : "";
   $("p-free").textContent = fmtEUR(free); $("p-free").style.color = free < -0.005 ? "var(--down)" : "";
   $("p-freenote").textContent = !inc ? "revenu à indiquer" : free < -0.005 ? "⚠ au-dessus du revenu" : free > 0.005 ? "à répartir" : "✓ tout réparti";
-  $("s-envtotal").textContent = "Total " + fmtEUR(total);
+  const cur = subOf("plan"), grp = cur === "prov" ? provPlanned() : cur === "save" ? save : spendPlanned();
+  $("s-envtotal").textContent = fmtEUR(grp) + (cur === "prov" ? " / cycle" : "");
+  $("p-unv").textContent = fmtEUR(free); $("p-unbar").classList.toggle("neg", free < -0.005); $("p-unbar").hidden = !inc;
 }
 const updateEnvTotal = updatePlanTotals;
 const undoBtn = '<button class="linkbtn small" type="button" data-planundo>Annuler</button>';
 $("p-income").addEventListener("input", e => { S.budget.income = parseNum(e.target.value); commit(false); updatePlanTotals() });
 $("p-excl").addEventListener("change", e => { planExcl = e.target.checked; renderPlan() });
+let planOpen = null;
+$("s-envs").addEventListener("click", e => {
+  const t = e.target.closest("[data-etog]"); if (!t || e.target.closest("input, select, button")) return;
+  const id = t.closest("[data-eid]").dataset.eid; planOpen = planOpen === id ? null : id; renderPlan();
+  if (planOpen) $("s-envs").querySelector(`[data-eid="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" });
+});
+$("s-saveadd").addEventListener("click", () => { const e = { id: rid(), name: "Nouvelle épargne", planned: 0, kind: "save" }; S.budget.envelopes.push(e); planOpen = e.id; commit(); $("s-envs").querySelector("[data-ek=name]")?.select() });
 $("s-envs").addEventListener("click", e => { const d = e.target.closest("[data-envd]"); if (d) { e.stopImmediatePropagation(); openEnv(d.dataset.envd); return } const pv = e.target.closest("[data-pvset]"); if (pv) { e.stopImmediatePropagation(); openProv(pv.dataset.pvset) } });
 $("s-envs").addEventListener("click", e => {
   const ic = e.target.closest("[data-eico]"); if (ic) { openIconPicker("env", ic.closest("[data-eid]").dataset.eid); return }
@@ -7937,7 +8481,7 @@ const deviceName = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userA
 const stamp = t => { const d = new Date(t); return `${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}` };
 function gswRows() {
   const B = S.budget, today = new Date(), cur = cycleOf(today), envName = id => envById(id)?.name || "";
-  const acc = id => acctById(id)?.name || (id ? "Compte supprimé" : ""), src = x => x.gs ? "Tableau (Claude)" : x.imp ? "Import bancaire" : "Appli";
+  const acc = id => acctShow(id)?.name || "", src = x => x.gs ? "Tableau (Claude)" : x.imp ? "Import bancaire" : "Appli";
   // Début du cycle où le mouvement compte (celui de sa date, ou celui choisi : paie reçue en avance…)
   const cstart = {}, cyc = x => { const d = bdate(x); return cstart[d] ||= (/^\d{4}-\d{2}-\d{2}$/.test(d) ? ymd(cycleOf(parseYmd(d)).start) : "") };
   const mv = [];
@@ -8279,17 +8823,19 @@ const SET_SECS = [
   { id: "inc", t: "Catégories d'entrées", i: "euro", s: () => `${S.budget.incomeCats.length} catégories` },
   { id: "gs", t: "Google Sheets privé", i: "doc", s: () => gsReady() ? "Relié" : "Non relié" },
   { id: "quotes", t: "Cours en direct", i: "trend", s: () => S.invest.quotesUrl ? "Configuré" : "Non configuré" },
-  { id: "invest", t: "Portefeuille", i: "chart", s: "Noms des classes" },
+  { id: "invest", t: "Bourse", i: "chart", s: "Noms des classes" },
   { id: "hist", t: "Importer un historique", i: "receipt", s: "Excel / CSV" },
   { id: "backup", t: "Sauvegarde & données", i: "safe", s: "Exporter / importer / effacer" },
   { id: "about", t: "À propos", i: "star", s: () => `Version ${APP_VERSION}` }
 ];
+// 1.19 : réglages rangés en 4 groupes
+const SET_GROUPS = [["Mon budget", ["cycle", "inc", "patri", "loans"]], ["Affichage", ["theme", "perso"]], ["Données", ["sync", "gs", "backup", "hist", "quotes", "invest"]], ["À propos", ["about"]]];
 let setSec = null, setFromList = false;
 const secOf = anchor => $(anchor)?.closest("[data-sec]")?.dataset.sec || null;
 function renderSetNav() {
   $("set-home").hidden = !!setSec; $("set-head").hidden = !setSec;
   document.querySelectorAll("#v-reglages [data-sec]").forEach(p => { p.hidden = p.dataset.sec !== setSec });
-  if (!setSec) $("set-home").innerHTML = SET_SECS.map(x => `<button type="button" data-secopen="${x.id}"><span class="gic" style="--c:var(--accent)">${ico(x.i)}</span><span><b>${esc(x.t)}</b><small>${esc(typeof x.s === "function" ? x.s() : x.s)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("");
+  if (!setSec) $("set-home").innerHTML = SET_GROUPS.map(([g, ids]) => `<h3 class="sethd">${g}</h3>` + SET_SECS.filter(x => ids.includes(x.id)).map(x => `<button type="button" data-secopen="${x.id}"><span class="gic" style="--c:var(--accent)">${ico(x.i)}</span><span><b>${esc(x.t)}</b><small>${esc(typeof x.s === "function" ? x.s() : x.s)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")).join("");
   else { const x = SET_SECS.find(y => y.id === setSec); $("set-title").textContent = x ? x.t : ""; $("vtitle").textContent = x ? x.t : "Réglages" }
 }
 $("set-home").addEventListener("click", e => { const b = e.target.closest("[data-secopen]"); if (b) { setFromList = !IOS; setHash("reglages/" + b.dataset.secopen) } });
@@ -8313,7 +8859,7 @@ function renderPerso() {
       + `</span></div>`; }).join("");
   const navIcon = v => $("dnav").querySelector(`[data-view="${v}"] svg`)?.outerHTML || "";
   $("pz-home").innerHTML = rows("home", pz.homeOrder, pz.homeHidden, id => HOME_NAMES[id], id => ico(HOME_ICONS[id]), () => "toggle");
-  $("pz-menu").innerHTML = rows("menu", pz.menuOrder, pz.menuHidden, id => TITLES[id], navIcon, id => id === "budget" ? "lock" : "toggle")
+  $("pz-menu").innerHTML = rows("menu", pz.menuOrder.filter(v => v !== "conj"), pz.menuHidden, id => TITLES[id], navIcon, id => id === "budget" ? "lock" : "toggle")
     + `<div class="prow"><span class="nm">${navIcon("reglages")}<span>Réglages</span></span><span class="ctl"><span class="lock">en bas</span></span></div>`;
   $("pz-env").innerHTML = rows("env", pz.envOrder, [], id => envById(id)?.name || "?", id => { const e = envById(id); return `<span class="eic" style="--c:${envColor(e)};margin:0">${ico(envIcon(e))}</span>` }, () => "none")
     || `<div class="notice">Aucune enveloppe.</div>`;
@@ -8455,18 +9001,18 @@ $("s-envs").addEventListener("change", e => {
   const env = envById(sel.closest("[data-eid]").dataset.eid); if (!env) return;
   // Provision : on règle le budget par an (proposé d'après les 12 derniers mois) ; l'historique reste dans l'enveloppe
   if (sel.value === "prov" && env.kind !== "prov") { renderPlan(); openProv(env.id, true); return }
-  if (env.kind === "prov") env.planned = provCot(env);
-  env.kind = sel.value; commit();
+  if (env.kind === "prov") { env.planned = provBase(env); delete env.once; delete env.goal; delete env.due }
+  env.kind = sel.value; PF.sub = { ...(PF.sub || {}), plan: sel.value === "save" ? "save" : "env" }; savePrefs(); commit();
 });
 $("s-envs").addEventListener("click", e => {
   const del = e.target.closest("[data-edel]"); if (!del) return;
   const id = del.closest("[data-eid]").dataset.eid, used = S.budget.expenses.some(x => x.env === id);
   if (id === S.budget.chargesEnv && S.budget.charges.length) { toast("Retirer d'abord les charges (Accueil › Charges)"); return }
-  if (!del.dataset.confirm) { del.dataset.confirm = "1"; del.textContent = used ? "Suppr. ? (dépenses gardées)" : "Suppr. ?"; del.style.color = "var(--down)";
-    setTimeout(() => { if (del.isConnected) { delete del.dataset.confirm; del.textContent = "✕"; del.style.color = "" } }, 3500); return }
+  if (!del.dataset.confirm) { del.dataset.confirm = "1"; del.textContent = used ? "Confirmer (dépenses gardées)" : "Confirmer"; if (!del.dataset.lbl) del.style.color = "var(--down)";
+    setTimeout(() => { if (del.isConnected) { delete del.dataset.confirm; del.textContent = del.dataset.lbl || "✕"; del.style.color = "" } }, 3500); return }
   S.budget.envelopes = S.budget.envelopes.filter(x => x.id !== id); if (envFilter === id) envFilter = null; commit();
 });
-$("s-envadd").addEventListener("click", () => { S.budget.envelopes.push({ id: rid(), name: "Nouvelle enveloppe", planned: 0, kind: "spend" }); commit(); const rows = document.querySelectorAll("#s-envs [data-ek=name]"); rows[rows.length - 1]?.select() });
+$("s-envadd").addEventListener("click", () => { const e = { id: rid(), name: "Nouvelle enveloppe", planned: 0, kind: "spend" }; S.budget.envelopes.push(e); planOpen = e.id; commit(); $("s-envs").querySelector("[data-ek=name]")?.select() });
 $("s-incs").addEventListener("input", e => {
   const inp = e.target.closest("input[data-ick]"); if (!inp) return;
   const c = incCat(inp.closest("[data-icid]").dataset.icid); if (c) { c.name = inp.value; commit(false) }
