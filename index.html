@@ -1088,6 +1088,7 @@ details.aifold[open] > summary h2::after { transform: rotate(90deg) }
 .bnr.muted { color: var(--muted) }
 .bnchk { margin-top: 4px; font-weight: 600; color: var(--warn) }
 .bnchk.ok { color: var(--up) }
+.bnr.bntot { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 6px; font-weight: 650 }
 .bnpays { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 4px }
 /* 1.19 : barre d'onglets du bas (téléphone), roue des réglages */
 .tabbar { display: none }
@@ -1107,6 +1108,9 @@ details.aifold[open] > summary h2::after { transform: rotate(90deg) }
   body:has(.sheet:not([hidden])) .tabbar { display: none }
 }
 @media (min-width: 1024px) { #gearbtn { display: none } }
+/* 1.19.1 : le titre de la page passe avant la pastille de période */
+.appbar #vtitle { flex: 0 0 auto; max-width: 58% }
+.appbar .pchip { flex: 0 1 auto; min-width: 0; margin-left: auto }
 @media (max-width: 380px) { .subtabs .seg button, .qtabs .seg button { font-size: .78rem; padding-left: 2px; padding-right: 2px } }
 @media (max-width: 340px) { .subtabs .seg.seg4 button { font-size: .7rem; padding-left: 0; padding-right: 0; letter-spacing: -.01em } }
 /* 1.19 : Accueil en résumé */
@@ -1123,6 +1127,11 @@ details.aifold[open] > summary h2::after { transform: rotate(90deg) }
 .hcmore { display: block; margin: 6px auto 0 }
 .sethd { font-size: .76rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 18px 4px 6px }
 .sethd:first-child { margin-top: 4px }
+/* 1.19.1 : page qui arrive en glissant */
+@keyframes swR { from { transform: translateX(28px); opacity: .4 } to { transform: none; opacity: 1 } }
+@keyframes swL { from { transform: translateX(-28px); opacity: .4 } to { transform: none; opacity: 1 } }
+.wrap.sw-r { animation: swR .2s ease-out } .wrap.sw-l { animation: swL .2s ease-out }
+@media (prefers-reduced-motion: reduce) { .wrap.sw-r, .wrap.sw-l { animation: none } }
 </style>
 </head>
 <body>
@@ -1772,6 +1781,11 @@ details.aifold[open] > summary h2::after { transform: rotate(90deg) }
       <label class="stat"><span class="eyebrow">Par an (%)</span><input id="bn-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
     </div>
     <div class="bnnow" id="bn-now"></div>
+    <div class="field" id="bn-feesbox"><span class="small muted">Frais d'achat</span>
+      <div class="seg sm" id="bn-neuf" role="group" aria-label="Ancien ou neuf"><button type="button" data-bnn="0" aria-pressed="true">Ancien</button><button type="button" data-bnn="1" aria-pressed="false">Neuf</button></div>
+      <div class="row2"><label class="field" id="bn-fnotbox"><span class="small muted">Notaire (€)</span><input id="bn-fnot" type="text" inputmode="decimal" autocomplete="off"></label><label class="field" id="bn-fgarbox"><span class="small muted">Garantie (€)</span><input id="bn-fgar" type="text" inputmode="decimal" autocomplete="off"></label></div>
+      <div class="row2"><label class="field"><span class="small muted" id="bn-ffilel">Dossier / courtier (€)</span><input id="bn-ffile" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label><label class="field"><span class="small muted">Travaux (€)</span><input id="bn-fwork" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>
+    </div>
     <div class="bnfin" id="bn-fin" hidden></div>
     <div class="eacts" id="bn-acts" hidden><button type="button" class="btn" id="bn-pay">+ Paiement</button><button type="button" class="btn" id="bn-loan">+ Crédit</button><button type="button" class="btn" id="bn-sell">Vendre</button></div>
     <div class="exform" id="bn-sellform" hidden>
@@ -2022,7 +2036,7 @@ details.aifold[open] > summary h2::after { transform: rotate(90deg) }
 
 <script>
 "use strict";
-const APP_VERSION = "1.19.0";
+const APP_VERSION = "1.19.1";
 const FB_VERSION = "10.12.2"; // SDK Firebase chargé depuis gstatic uniquement si la synchronisation est configurée
 const LS = { state: "fin.state", fb: "fin.firebase", dev: "fin.device", link: "fin.linked", lastSync: "fin.lastsync" };
 const CLASSES = [{ id: "stocks", c: "#2346d8" }, { id: "bonds", c: "#7a4fd0" }, { id: "gold", c: "#c99a0a" }, { id: "cash", c: "#138a5b" }];
@@ -2429,7 +2443,10 @@ function defaultState() {
   };
 }
 // Journal des opérations de placement (1.13)
-const PL_K = ["div", "int", "fee", "adj"];   // 1.19 : gain / perte (sans k), dividende, intérêts, frais, ajustement de solde
+const PL_K = ["div", "int", "fee", "adj"];
+// 1.19.1 : une charge peut commencer plus tard (mensualité d'un crédit : à la 1re échéance)
+const chOn = (c, d = todayKey()) => !c.from || c.from <= d;
+const chargesOn = C => S.budget.charges.filter(ch => chOn(ch, ymd(C.end)));   // 1.19 : gain / perte (sans k), dividende, intérêts, frais, ajustement de solde
 const TX_TYPES = { buy: "Achat", sell: "Vente", div: "Dividende", int: "Intérêts", fee: "Frais", dep: "Versement", wd: "Retrait" };
 // Projection du patrimoine : familles de placements, rendements annuels (prudent / médian / optimiste, %), frais (% / an) et imposition (%).
 // 1.18 : taux relevés en décembre 2026 : Livret A et LDDS 1,7 % (depuis le 1er août 2026), LEP 2,5 % ; PEL ouvert en 2026 : 2 % brut ;
@@ -2495,7 +2512,7 @@ function normalize(s) {
   if (!b.ccp || typeof b.ccp !== "object" || !b.ccp.date) b.ccp = null;
   if (!Array.isArray(b.transfers)) b.transfers = [];                  // { id, date, amount, from, to, label, at } : virements entre comptes
   if (!Array.isArray(b.charges)) b.charges = [];
-  b.charges = b.charges.filter(c => c && c.id).map(c => ({ ...c, name: String(c.name || "Charge"), amount: round2(Math.max(0, +c.amount || 0)), day: Math.min(31, Math.max(0, Math.round(+c.day) || 0)) }));
+  b.charges = b.charges.filter(c => c && c.id).map(c => ({ ...c, name: String(c.name || "Charge"), amount: round2(Math.max(0, +c.amount || 0)), day: Math.min(31, Math.max(0, Math.round(+c.day) || 0)), ...(/^\d{4}-\d{2}-\d{2}$/.test(c.from || "") ? { from: c.from } : {}) })).map(c => { if (!c.from) delete c.from; return c });
   if (!Array.isArray(b.goals)) b.goals = [];
   // 1.16 : biens, crédits, objectif d'épargne fixe, seuil de sécurité ; catégorie « Salaire » (paie, éventuellement reçue en avance)
   if (!Array.isArray(b.assets)) b.assets = [];
@@ -2512,7 +2529,7 @@ function normalize(s) {
     else { const id = b.envelopes.some(e => e.id === "charges") ? "charges-" + b.envelopes.length : "charges"; b.envelopes.unshift({ id, name: "Charges", planned: 0, kind: "spend", icon: "repeat", color: ENV_COLORS[b.envelopes.length % ENV_COLORS.length] }); b.chargesEnv = id }
   }
   const chEnv = b.envelopes.find(e => e.id === b.chargesEnv);
-  if (chEnv && b.charges.length) chEnv.planned = round2(b.charges.reduce((t, c) => t + c.amount, 0));
+  if (chEnv && b.charges.length) chEnv.planned = round2(b.charges.filter(c => chOn(c)).reduce((t, c) => t + c.amount, 0));
   b.ccpLook = { color: KIND_COLOR.courant, icon: "cash", ...(b.ccpLook && typeof b.ccpLook === "object" ? b.ccpLook : {}) };
   b.savings.forEach(a => { if (!NATURES.some(n => n.id === a.kind) || a.kind === "courant") a.kind = guessKind(a.name) === "courant" ? "epargne" : guessKind(a.name); if (!okColor(a.color)) a.color = KIND_COLOR[a.kind]; if (!ICONS[a.icon]) a.icon = KIND_ICON[a.kind] });   // { balance, date: "AAAA-MM-JJ", at } : dernier solde réel du compte courant
   b.payday = Math.min(31, Math.max(1, Math.round(+b.payday) || 25));
@@ -2554,7 +2571,7 @@ function commit(rerender = true) {
 // Tant qu'il y a des charges, le prévu de leur enveloppe est leur somme
 function syncChargesPlanned() {
   const b = S.budget, e = b.envelopes.find(x => x.id === b.chargesEnv);
-  if (e && b.charges.length) e.planned = round2(b.charges.reduce((t, c) => t + (+c.amount || 0), 0));
+  if (e && b.charges.length) e.planned = round2(b.charges.filter(c => chOn(c)).reduce((t, c) => t + (+c.amount || 0), 0));
 }
 // Données reçues d'un autre appareil : on les applique sans les renvoyer.
 let renderLater = false;
@@ -2583,10 +2600,12 @@ function show(v, anchor) {
   if (v === "env") { try { sec = decodeURIComponent(sec || "") } catch { sec = "" } envPage = envPageOk(sec) ? sec : null; if (!envPage) v = "budget" }
   const from = view;
   if (v !== "env") envFromHome = false;
+  if (v === "reglages" && from !== "reglages") regFrom = TABS.includes(from) ? from : regFrom || "budget"; else if (v !== "reglages") regFrom = null;
   if (v === "reglages") { if (!sec && anchor) sec = secOf(anchor); setSec = SET_SECS.some(x => x.id === sec) ? sec : null }
   if (v !== "reglages" || !setSec) setFromList = false;
   view = v;
-  VIEWS.forEach(x => { const el = $("v-" + x); el.hidden = x !== v; el.style.transform = ""; el.style.transition = ""; el.classList.remove("evswipe") });
+  VIEWS.forEach(x => { const el = $("v-" + x); el.hidden = x !== v; el.style.transform = ""; el.style.transition = ""; el.classList.remove("evswipe", "sw-l", "sw-r") });
+  if (swipeDir) { const el = $("v-" + v); void el.offsetWidth; el.classList.add(swipeDir > 0 ? "sw-r" : "sw-l"); swipeDir = 0 }
   document.querySelectorAll("#dnav [data-view], #tabbar [data-view]").forEach(b => b.setAttribute("aria-current", b.dataset.view === (v === "env" ? envFrom : v) ? "page" : "false"));
   $("vtitle").textContent = TITLES[v];
   document.title = v === "budget" ? "Mes Finances" : TITLES[v] + " · Mes Finances";
@@ -2607,8 +2626,9 @@ function backFromEnv() {
   if (envFromHome) { envFromHome = false; history.back() } else { history.replaceState(null, "", "#" + envFrom); show(envFrom) }
 }
 // Retour : page d'une enveloppe → accueil, sous-page des réglages → liste des réglages
-const canGoBack = () => view === "env" || (view === "reglages" && !!setSec);
-function goBack() { if (view === "env") backFromEnv(); else if (view === "reglages" && setSec) $("set-back").click() }
+let regFrom = null;   // 1.19.1 : page d'où viennent les Réglages (retour en glissant)
+const canGoBack = () => view === "env" || (view === "reglages" && (!!setSec || !!regFrom));
+function goBack() { if (view === "env") backFromEnv(); else if (view === "reglages" && setSec) $("set-back").click(); else if (view === "reglages" && regFrom) go(regFrom) }
 document.addEventListener("click", e => { if (e.target.closest("[data-back]")) goBack() });
 // 1.19 : sous-onglets en haut des pages chargées ; le dernier ouvert est retenu (par appareil)
 const SUBS = {
@@ -2698,7 +2718,27 @@ $("drawer").addEventListener("touchend", () => {
 // Glisser depuis le bord gauche : sur une sous-page (enveloppe, rubrique des réglages), la page suit le doigt et revient
 // à l'écran précédent ; sur les pages principales, le menu s'ouvre
 let edge = null;
-const sheetOpen = () => ["sheet", "acsheet", "icsheet", "chsheet", "txsheet", "qsheet"].some(id => $(id) && !$(id).hidden);
+const sheetOpen = () => ["sheet", "acsheet", "icsheet", "chsheet", "txsheet", "qsheet"].some(id => $(id) && !$(id).hidden) || !!document.querySelector(".sheet:not([hidden])");
+/* 1.19.1 : glisser à gauche ou à droite sur une page du bas : page suivante ou précédente (Accueil ↔ Budget ↔ Comptes ↔ Bourse ↔ Bilan).
+   Pas depuis un mouvement (glisser = supprimer / dupliquer), une liste qui défile de côté, un graphique ou un champ ; le bord gauche reste au retour. */
+let swipeDir = 0;
+{
+  let sw = null;
+  const NOSW = "input, textarea, select, button.seg, .seg, .qfrom, .chips, .tablewrap, .scroll, #explist .exp, svg, canvas, .chart, .hcgrid, .tabbar, .sheet, .drawer, .pjlive, .selbar, .ind, .quad, [data-noswipe]";
+  document.addEventListener("touchstart", e => {
+    sw = null; if (e.touches.length !== 1 || !TABS.includes(view) || wideScreen() || sheetOpen() || lsDrag || mSel) return;
+    const t = e.touches[0]; if (t.clientX < 30 || e.target.closest(NOSW)) return;
+    sw = { x: t.clientX, y: t.clientY, t: Date.now() };
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    const g = sw; sw = null; if (!g || lsDrag) return; const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - g.t > 700) return;
+    const tabs = [...$("tabbar").querySelectorAll("[data-view]")].map(b => b.dataset.view), i = tabs.indexOf(view), j = i + (dx < 0 ? 1 : -1);
+    if (i < 0 || j < 0 || j >= tabs.length) return;
+    swipeDir = dx < 0 ? 1 : -1; haptic(); go(tabs[j]);
+  }, { passive: true });
+  document.addEventListener("touchcancel", () => { sw = null }, { passive: true });
+}
 document.addEventListener("touchstart", e => {
   const t = e.touches[0];
   if (e.touches.length !== 1 || t.clientX > 28 || wideScreen() || $("drawer").classList.contains("open") || sheetOpen() || lsDrag || !canGoBack()) { edge = null; return }
@@ -3104,7 +3144,7 @@ function flexSpent(a, b) {
 // Charges du cycle pas encore payées avant le jour D (une charge payée le jour D était encore à passer ce matin-là)
 function chargesLeftAt(C, D) {
   const s = chargeStatus(C), a = ymd(D);
-  return round2(S.budget.charges.reduce((t, ch) => { const e = s.paid[ch.id]; return t + (e && e.date < a ? 0 : (+ch.amount || 0)) }, 0));
+  return round2(chargesOn(C).reduce((t, ch) => { const e = s.paid[ch.id]; return t + (e && e.date < a ? 0 : (+ch.amount || 0)) }, 0));
 }
 // Compte courant au matin du jour D : disponible = solde − épargne prévue pas encore virée − charges pas encore passées
 function planCcpRaw(D) {
@@ -3239,7 +3279,7 @@ function calEvents(C) {
   const ev = {}, add = (d, o) => { if (!d) return; const k = typeof d === "string" ? d : ymd(d); if (k < ymd(C.start) || k > ymd(C.end)) return; (ev[k] ||= []).push(o) };
   [shiftCycle(C, -1), C, shiftCycle(C, 1)].forEach(c => { add(c.pay, { t: "pay", l: "Paie", v: implicitPay(c) || cycleIncome(c), plus: true }); primesOf(c).forEach(p => add(c.pay, { t: "pay", l: p.name, v: primeVal(c, p), plus: true })) });
   const st = chargeStatus(C), loanCh = new Set(S.budget.loans.map(l => l.charge));
-  S.budget.charges.forEach(ch => { const e = st.paid[ch.id]; if (e) add(e.date, { t: loanCh.has(ch.id) ? "loan" : "charge", l: ch.name, v: +e.amount || 0, done: true }); else { const d = chargeDue(ch, C); add(d || C.end, { t: loanCh.has(ch.id) ? "loan" : "charge", l: ch.name, v: +ch.amount || 0, nodate: !d }) } });
+  chargesOn(C).forEach(ch => { const e = st.paid[ch.id]; if (e) add(e.date, { t: loanCh.has(ch.id) ? "loan" : "charge", l: ch.name, v: +e.amount || 0, done: true }); else { const d = chargeDue(ch, C); add(d || C.end, { t: loanCh.has(ch.id) ? "loan" : "charge", l: ch.name, v: +ch.amount || 0, nodate: !d }) } });
   provList().forEach(e => provNextDues(e, ymd(C.start)).forEach(d => add(d.date, { t: "prov", l: `${e.name} : ${d.label || "échéance"}`, v: d.amount, ccp: e.provMode !== "acct" })));
   S.budget.reminders.forEach(r => add(r.date, { t: "rem", l: r.label, kind: r.kind, id: r.id }));
   return ev;
@@ -3627,24 +3667,24 @@ function chargeDue(ch, c) {
   return null;
 }
 function chargeStatus(c) {
-  const B = S.budget, envId = B.chargesEnv, ids = new Set(B.charges.map(ch => ch.id));
+  const B = S.budget, envId = B.chargesEnv, CH = chargesOn(c), ids = new Set(B.charges.map(ch => ch.id));
   const ex = cycleExpenses(c).filter(e => e.env === envId || ids.has(e.charge)), used = new Set(), paid = {};
-  B.charges.forEach(ch => { const e = ex.find(x => x.charge === ch.id && !used.has(x)); if (e) { paid[ch.id] = e; used.add(e) } });
-  B.charges.forEach(ch => {
+  CH.forEach(ch => { const e = ex.find(x => x.charge === ch.id && !used.has(x)); if (e) { paid[ch.id] = e; used.add(e) } });
+  CH.forEach(ch => {
     if (paid[ch.id]) return; const n = fold(ch.name); if (n.length < 3) return;
     const e = ex.find(x => !used.has(x) && !ids.has(x.charge) && x.env === envId && fold(x.label).includes(n)); if (e) { paid[ch.id] = e; used.add(e) }
   });
   const st = cycleStats(c), net = round2((st.spentBy[envId] || 0) - (st.refundBy[envId] || 0));
-  const planned = round2(B.charges.length ? B.charges.reduce((t, ch) => t + (+ch.amount || 0), 0) : (+chargesEnvObj()?.planned || 0));
+  const planned = round2(B.charges.length ? CH.reduce((t, ch) => t + (+ch.amount || 0), 0) : (+chargesEnvObj()?.planned || 0));
   return { paid, others: ex.filter(x => !used.has(x) && x.env === envId), net, planned, count: Object.keys(paid).length };
 }
 function renderCharges() {
   const box = $("b-charges"), on = chargesBlockOn();
   if (!on) { box.hidden = true; return }
   box.hidden = false;
-  const B = S.budget, c = viewCycle, s = chargeStatus(c), today = midnight(new Date()), env = chargesEnvObj(), n = B.charges.length;
+  const B = S.budget, c = viewCycle, s = chargeStatus(c), today = midnight(new Date()), env = chargesEnvObj(), n = chargesOn(c).length;
   const dueLate = ch => { const d = chargeDue(ch, c); return !s.paid[ch.id] && d && d < today };
-  const late = B.charges.filter(dueLate).length, rest = round2(s.planned - s.net);
+  const late = chargesOn(c).filter(dueLate).length, rest = round2(s.planned - s.net);
   const over = s.planned > 0 ? s.net > s.planned + 0.005 : s.net > 0.005, pct = s.planned > 0 ? Math.min(100, Math.max(0, s.net / s.planned * 100)) : (s.net > 0 ? 100 : 0);
   $("chg-head").innerHTML = `<span><b><span class="eic" style="--c:${env ? envColor(env) : "var(--c-exp)"}">${ico(env ? envIcon(env) : "repeat")}</span>Charges<span class="chev" aria-hidden="true">›</span></b><br><span class="small muted num">${fmtEUR(s.net)} / ${fmtEUR(s.planned)}${n ? ` / ${s.count}/${n}` : ""}${late ? ` / <span style="color:var(--warn)">${late} en retard</span>` : ""}${(() => { const r = B.charges.filter(chargeRise).length; return r ? ` / <span class="chup">↑ ${r} hausse${r > 1 ? "s" : ""}</span>` : "" })()}</span></span>
     <span class="num small" style="font-weight:500;text-align:right;color:${over ? "var(--over)" : "var(--fg2)"}">${s.planned > 0 || s.net ? (rest >= 0 ? "reste " + fmtEUR(rest) : "+" + fmtEUR(-rest)) : "—"}</span>
@@ -3777,7 +3817,7 @@ function renderEnv() {
     const c = chargeCycle(), s = chargeStatus(c), cur = isCurrent(c), due = ch => chargeDue(ch, c);
     // Dans l'ordre des dates ; une charge sans date connue à la fin, par nom
     const byName = (x, y) => fold(x.name).localeCompare(fold(y.name));
-    const todo = B.charges.filter(ch => !s.paid[ch.id]).sort((x, y) => { const a = due(x), b = due(y); return a && b ? (a - b) || byName(x, y) : a ? -1 : b ? 1 : byName(x, y) });
+    const todo = chargesOn(c).filter(ch => !s.paid[ch.id]).sort((x, y) => { const a = due(x), b = due(y); return a && b ? (a - b) || byName(x, y) : a ? -1 : b ? 1 : byName(x, y) });
     const left = round2(todo.reduce((t, ch) => t + (+ch.amount || 0), 0));
     const rows = todo.map(ch => {
       const d = due(ch), late = d && d < today;
@@ -3785,9 +3825,10 @@ function renderEnv() {
         <button type="button" class="cmain" data-chedit><b>${esc(ch.name)}</b><small${late ? ' style="color:var(--warn)"' : ""}>${d ? `${+ch.day ? "le" : "vers le"} ${dmDate(d)}${late ? " / en retard" : ""}` : "à payer"}${chargeRise(ch) ? ` <span class="chup">↑ ${fmtEUR(chargeRise(ch))}</span>` : ""}</small></button><span class="num">${fmtEUR(ch.amount)}</span></div>`;
     }).join("");
     chBox.innerHTML = `<div class="clshead"><h2>${cur ? "À passer d'ici la paie" : c.end < today ? "Non cochées" : "À passer"}</h2>${todo.length ? `<span class="num small" style="font-weight:600">${fmtEUR(left)}</span>` : ""}</div>
-      <div class="small muted">${fmtDay(c.start)} → ${fmtDay(c.end)}${B.charges.length ? ` / ${s.count}/${B.charges.length} cochées / <span class="nw">${fmtE0(s.planned * 12)} par an</span>` : ""}</div>
+      <div class="small muted">${fmtDay(c.start)} → ${fmtDay(c.end)}${chargesOn(c).length ? ` / ${s.count}/${chargesOn(c).length} cochées / <span class="nw">${fmtE0(s.planned * 12)} par an</span>` : ""}</div>
       ${(() => { const R = B.charges.map(ch => [ch, chargeRise(ch)]).filter(x => x[1]); return R.length ? `<div class="small" style="margin-top:4px">${R.map(([ch, v]) => `<span class="chup">↑ ${esc(ch.name)} +${fmtEUR(v)}</span>`).join(" ")}</div>` : "" })()}
       ${rows ? `<div style="margin-top:6px">${rows}</div>` : `<div class="notice" style="padding:12px 0 4px">${B.charges.length ? "✓ Tout est passé" : "Aucune charge"}</div>`}
+      ${B.charges.filter(ch => !chOn(ch, ymd(c.end))).map(ch => `<div class="small muted">${esc(ch.name)} <span class="nw">${fmtEUR(ch.amount)}</span> à partir du ${dmIso(ch.from)}</div>`).join("")}
       <div class="chgfoot"><button type="button" class="linkbtn" data-chadd>+ Ajouter une charge</button></div>`;
   }
 
@@ -5270,7 +5311,8 @@ function pjSim(v0, months, C, alloc, s, P, opt = {}) {
   const ids = PJ_BK.map(b => b.id), v = {}, c = {}, dep = {}, Y = new Date().getFullYear(), scope = opt.scope || P.scope;
   ids.forEach(id => { v[id] = v0[id] || 0; c[id] = Math.max(0, v[id]); dep[id] = Math.max(0, v[id]) });
   const sumA = ids.reduce((t, id) => t + (alloc[id] || 0), 0) || 1, out = [];
-  const T0 = opt.t0 || new Date(), evm = {};
+  const T0 = opt.t0 || new Date(), evm = {}, buys = {};
+  if (!opt.events) liveAssets().filter(bienPre).forEach(a => { const d = parseYmd(a.date), k = (d.getFullYear() - T0.getFullYear()) * 12 + (d.getMonth() - T0.getMonth()); if (k >= 1 && k <= months) (buys[k] ||= []).push(bienFin(a)) });
   (opt.events ?? P.events).forEach(e => { const [y, m] = e.ym.split("-").map(Number), k = (y - T0.getFullYear()) * 12 + (m - 1 - T0.getMonth()); if (k >= 1 && k <= months) (evm[k] ||= []).push(e) });
   const room = id => { const b = PJ[id]; if (!b.cap) return Infinity; return Math.max(0, b.cap - (b.capKind === "dep" ? dep[id] : v[id])) };
   const deposit = (id, x, depth = 0) => {
@@ -5305,6 +5347,7 @@ function pjSim(v0, months, C, alloc, s, P, opt = {}) {
     const Cm = C * Math.pow(1 + (P.grow || 0) / 100, Math.floor((m - 1) / 12));
     ids.forEach(id => { const x = Cm * (alloc[id] || 0) / sumA; if (x > 0) deposit(id, x) });
     (evm[m] || []).forEach(e => { if (e.amount > 0) { v.liq += e.amount; c.liq += e.amount } else withdraw(-e.amount) });
+    (buys[m] || []).forEach(f => { v.bien += f.price - f.apport; c.bien += f.price - f.apport; v.dette -= f.credit; if (f.miss > 0) withdraw(f.miss) });   // 1.19.1 : acte
     out.push(net(m));
   }
   out.end = { v: { ...v }, dep: { ...dep } };
@@ -5753,7 +5796,7 @@ function acctValues() {
   liveAssets().forEach(a => { const pre = bienPre(a), v = pre ? bienFin(a).apport : bienValue(a), pv2 = round2(v - (+a.cost || 0));
     list.push({ id: "B:" + a.id, name: a.name, kind: "bien", level: "bien", color: okColor(a.color) ? a.color : BIEN_COLOR, icon: bienIcon(a), value: v,
       sub: pre ? `achat le ${dmIso(a.date)} / versé ${fmtE0(v)}` : [+a.cost ? `achat ${fmtE0(+a.cost)}` : "", +a.cost && Math.abs(pv2) >= 0.5 ? (pv2 > 0 ? "+" : "−") + fmtE0(Math.abs(pv2)) : "", +a.rate ? `${a.rate > 0 ? "+" : ""}${String(a.rate).replace(".", ",")}\u00a0%/an` : ""].filter(Boolean).join(" / ") }) });
-  S.budget.loans.forEach(Lo => { const st = loanState(Lo); if (st.rest <= 0.005 && st.left === 0) return;
+  S.budget.loans.forEach(Lo => { const st = loanState(Lo); if ((st.rest <= 0.005 && st.left === 0) || loanPending(Lo)) return;
     list.push({ id: "L:" + Lo.id, name: Lo.name, kind: "credit", level: "dette", color: LOAN_COLOR, icon: loanIcon(Lo), value: -st.rest, sub: `${st.left} mensualité${st.left > 1 ? "s" : ""}` }) });
   return list;
 }
@@ -5789,14 +5832,25 @@ function bienPays(a) {
   S.budget.expenses.forEach(e => { if (e.bien === a.id) L.push({ k: "exp", o: e, bk: BK_NAMES[e.bk] && e.bk !== "vente" ? e.bk : "apport" }) });
   return L.sort((x, y) => y.o.date.localeCompare(x.o.date) || (y.o.at || 0) - (x.o.at || 0));
 }
+const fNum = v => v === null || v === undefined || v === "" || !isFinite(+v) ? null : round2(Math.max(0, +v));
 function bienFin(a) {
   const f = { price: +a.cost || 0, apport: 0, frais: 0, travaux: 0, credit: 0 };
   bienPays(a).forEach(p => { f[p.bk] = round2(f[p.bk] + (+p.o.amount || 0)) });
   S.budget.loans.forEach(L => { if (L.asset === a.id) f.credit = round2(f.credit + (+L.principal || 0)) });
-  f.cash = round2(f.apport + f.frais); f.total = round2(f.price + f.frais); f.miss = round2(Math.max(0, f.total - f.cash - f.credit));
+  // 1.19.1 : frais d'achat prévus : notaire (8 % dans l'ancien, 2,5 % dans le neuf), garantie (1 % du prêt), dossier / courtier, travaux ; vide = estimation
+  const F = a.fees || {}, imm = a.type === "immo", est = {};
+  const not = fNum(F.not) ?? (imm ? (est.not = round2(Math.round(f.price * (a.neuf ? .025 : .08)))) : 0);
+  const base = f.credit || Math.max(0, f.price + not - f.apport - f.frais);
+  const gar = fNum(F.gar) ?? (imm ? (est.gar = round2(Math.round(base * .01))) : 0);
+  Object.assign(f, { not, gar, file: fNum(F.file) ?? 0, work: fNum(F.work) ?? 0, est });
+  f.fraisP = round2(Math.max(f.not + f.gar + f.file, f.frais)); f.workP = round2(Math.max(f.work, f.travaux));
+  f.cash = round2(f.apport + f.frais + f.travaux); f.total = round2(f.price + f.fraisP + f.workP); f.miss = round2(Math.max(0, f.total - f.cash - f.credit));
   return f;
 }
 const bienPre = a => !!a.date && a.date > todayKey();
+// 1.19.1 : crédit d'un bien pas encore acheté : compté à la date de l'acte
+const loanBien = L => L.asset ? liveAssets().find(a => a.id === L.asset) : null;
+const loanPending = L => { const a = loanBien(L); return !!a && bienPre(a) };
 // Paiement qui ressemble à l'achat d'un bien (« Dépôt de garantie », « Notaire », « Apport »…) : bien et type proposés
 function bienGuess(label) {
   const L = liveAssets(); if (!L.length || !label) return null; const f = fold(label);
@@ -5961,11 +6015,11 @@ function renderComptes() {
 // Crédits : capital restant dû, jauge du capital remboursé (avance à chaque mensualité cochée), taux d'endettement
 function renderLoans() {
   const box = $("c-loans"), L = S.budget.loans; box.hidden = !L.length; if (!L.length) return;
-  const sts = L.map(l => ({ l, st: loanState(l) })), rest = round2(sts.reduce((t, x) => t + x.st.rest, 0)), dr = debtRatio();
+  const sts = L.map(l => ({ l, st: loanState(l), pend: loanPending(l) })), rest = round2(sts.reduce((t, x) => t + (x.pend ? 0 : x.st.rest), 0)), dr = debtRatio();
   box.innerHTML = `<div class="clshead"><h2>Crédits</h2><span class="num small" style="font-weight:600">${fmtEUR(rest)}</span></div>
     ${dr.pct !== null && dr.monthly ? `<div class="small muted num">Endettement <b style="color:${dr.pct > 35 ? "var(--down)" : "var(--fg)"}">${dr.pct.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}\u00a0%</b> (repère 35\u00a0%) / ${fmtE0(dr.monthly)} par mois</div>` : ""}
-    <div>${sts.map(({ l, st }) => `<button type="button" class="env erow2" data-loan="${esc(l.id)}" style="--c:var(--c-sav)"><span class="etile">${ico(loanIcon(l))}</span>
-      <span class="en">${esc(l.name)}<small>${st.left ? `${fmtE0(st.rest)} / ${st.left} mens. / ${esc(fmtMonthYear(st.end))}` : "Remboursé"}</small></span>
+    <div>${sts.map(({ l, st, pend }) => `<button type="button" class="env erow2" data-loan="${esc(l.id)}" style="--c:var(--c-sav)"><span class="etile">${ico(loanIcon(l))}</span>
+      <span class="en">${esc(l.name)}<small>${pend ? `${fmtE0(+l.principal || 0)} / à l'acte le ${dmIso(loanBien(l).date)}` : st.left ? `${fmtE0(st.rest)} / ${st.left} mens. / ${esc(fmtMonthYear(st.end))}` : "Remboursé"}</small></span>
       <span class="er">${Math.round(st.pct)}\u00a0%</span><span class="bar"><i style="width:${st.pct}%;background:var(--c-sav)"></i></span></button>`).join("")}</div>`;
 }
 /* 1.18 : capacité d'emprunt (taux moyens relevés fin novembre 2026 : 3,7 % sur 20 ans, 3,8 % sur 25 ans) et fiche pour la banque */
@@ -6479,13 +6533,17 @@ $("s-provadd").addEventListener("click", () => openProv(null));
 /* ---------- 1.16 : fiche d'un bien ---------- */
 let bnEdit = null, bnType = "immo", bnValTouched = false;
 function renderBnType() { $("bn-type").innerHTML = BIEN_TYPES.map(t => `<button type="button" data-bt="${t.id}" aria-pressed="${t.id === bnType}">${esc(t.name)}</button>`).join("") }
+let bnNeuf = false;
+const bnFee = id => { const v = $(id).value.trim(); return v === "" ? null : Math.max(0, parseNum(v) || 0) };
 function bnDraft() {
   const cost = parseNum($("bn-cost").value), v = $("bn-value").value.trim(), rate = $("bn-rate").value.trim();
-  return { type: bnType, cost: Math.max(0, cost || 0), date: $("bn-date").value || todayKey(), value: v ? Math.max(0, parseNum(v)) : 0, valDate: v && bnValTouched ? todayKey() : (bnEdit && v ? (S.budget.assets.find(a => a.id === bnEdit)?.valDate || todayKey()) : ($("bn-date").value || todayKey())), rate: rate ? parseNum(rate) : 0 };
+  return { neuf: bnNeuf, fees: { not: bnFee("bn-fnot"), gar: bnFee("bn-fgar"), file: bnFee("bn-ffile"), work: bnFee("bn-fwork") }, type: bnType, cost: Math.max(0, cost || 0), date: $("bn-date").value || todayKey(), value: v ? Math.max(0, parseNum(v)) : 0, valDate: v && bnValTouched ? todayKey() : (bnEdit && v ? (S.budget.assets.find(a => a.id === bnEdit)?.valDate || todayKey()) : ($("bn-date").value || todayKey())), rate: rate ? parseNum(rate) : 0 };
 }
 // Valeur aujourd'hui pendant la saisie
 function renderBnNow() {
   const d = bnDraft(), v = bienValue(d), pv = round2(v - d.cost);
+  renderBnFees(d);
+  if (d.date > todayKey()) { $("bn-now").innerHTML = `<span>Achat le</span><b>${esc(dmIso(d.date))}</b>`; return }
   $("bn-now").innerHTML = d.cost || d.value ? `<span>Aujourd'hui</span><b>${fmtEUR(v)}</b>${d.cost ? `<small style="color:${pv >= 0 ? "var(--up)" : "var(--down)"}">${pv >= 0 ? "+" : "−"}${fmtEUR(Math.abs(pv))}</small>` : ""}` : "";
 }
 function openBien(id) {
@@ -6495,14 +6553,28 @@ function openBien(id) {
   $("bn-name").value = a?.name || ""; $("bn-cost").value = a && +a.cost ? fmtIn(a.cost) : ""; $("bn-date").value = a?.date || todayKey();
   $("bn-value").value = a && +a.value ? fmtIn(a.value) : ""; $("bn-rate").value = a ? (a.rate ? String(a.rate).replace(".", ",") : "") : String(bienType(bnType).rate || "").replace(".", ",");
   $("bn-err").textContent = ""; $("bn-del").hidden = !a; delete $("bn-del").dataset.confirm; $("bn-del").textContent = "Supprimer";
+  const F = a?.fees || {}, fv = (id, v) => { $(id).value = fNum(v) === null ? "" : fmtIn(v) }; bnNeuf = !!a?.neuf;
+  fv("bn-fnot", F.not); fv("bn-fgar", F.gar); fv("bn-ffile", F.file); fv("bn-fwork", F.work);
   renderBnNow(); renderBnFin(a); $("bn-sellform").hidden = true; $("bnsheet").hidden = false; if (!a) setTimeout(() => $("bn-name").focus(), 60);
 }
-// 1.19 : prix, frais, apport, crédit, contrôle ; paiements reliés (toucher : modifier)
+// 1.19.1 : frais d'achat (immobilier : notaire, garantie, dossier / courtier ; autre bien : frais), estimations en indication
+function renderBnFees(d) {
+  const imm = bnType === "immo", a = bnEdit && S.budget.assets.find(x => x.id === bnEdit), f = bienFin({ ...(a || {}), ...d, id: a?.id || "__draft" });
+  $("bn-neuf").hidden = !imm; $("bn-fnotbox").hidden = !imm; $("bn-fgarbox").hidden = !imm; $("bn-ffilel").textContent = imm ? "Dossier / courtier (€)" : "Frais (€)";
+  document.querySelectorAll("#bn-neuf [data-bnn]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.bnn === "1") === bnNeuf)));
+  $("bn-fnot").placeholder = imm ? "≈ " + fmtIn(Math.round((+d.cost || 0) * (bnNeuf ? .025 : .08))) : ""; $("bn-fgar").placeholder = imm ? "≈ " + fmtIn(f.est.gar ?? f.gar) : "";
+  if (a) renderBnFin({ ...a, ...d });
+}
+// 1.19 : prix, frais, apport, crédit, contrôle ; paiements reliés (toucher : modifier). 1.19.1 : coût total du projet
 function renderBnFin(a) {
   $("bn-fin").hidden = !a; $("bn-acts").hidden = !a; if (!a) return;
-  const f = bienFin(a), P = bienPays(a), row = (n, v, cls = "") => `<div class="bnr${cls}"><span>${n}</span><b class="num">${fmtEUR(v)}</b></div>`;
-  const ok = f.price > 0 && f.miss <= 0.5, chk = f.price > 0 ? (ok ? `<div class="bnchk ok">Apport + crédit = prix + frais ✓</div>` : `<div class="bnchk">Il manque <b class="num">${fmtEUR(f.miss)}</b></div>`) : "";
-  $("bn-fin").innerHTML = row("Prix", f.price) + (f.frais ? row("Frais", f.frais) : "") + row("Apport", f.cash) + row("Crédit", f.credit) + (f.travaux ? row("Travaux", f.travaux, " muted") : "") + chk
+  const f = bienFin(a), P = bienPays(a), row = (n, v, cls = "", est) => `<div class="bnr${cls}"><span>${n}</span><b class="num">${est ? "≈ " : ""}${fmtEUR(v)}</b></div>`;
+  const ok = f.price > 0 && f.miss <= 0.5, chk = f.price > 0 ? (ok ? `<div class="bnchk ok">Apport + crédit = coût total ✓</div>` : `<div class="bnchk">Il manque <b class="num">${fmtEUR(f.miss)}</b></div>`) : "";
+  const imm = a.type === "immo", pend = S.budget.loans.some(L => L.asset === a.id) && bienPre(a);
+  $("bn-fin").innerHTML = row("Prix", f.price) + (imm ? row("Notaire", f.not, "", "not" in f.est) + row("Garantie", f.gar, "", "gar" in f.est) + (f.file ? row("Dossier / courtier", f.file) : "") : (f.file ? row("Frais", f.file) : ""))
+    + (f.frais > f.not + f.gar + f.file + 0.005 ? row("Frais payés", f.frais) : "") + (f.workP ? row("Travaux", f.workP) : "")
+    + `<div class="bnr bntot"><span>Coût total du projet</span><b class="num">${fmtEUR(f.total)}</b></div>`
+    + row("Apport", f.cash) + row(pend ? "Crédit (à l'acte)" : "Crédit", f.credit) + chk
     + (P.length ? `<div class="bnpays">${P.map(p => `<button type="button" class="exp" data-bnp="${p.k}:${esc(p.o.id)}"><span class="d">${dmIso(p.o.date)}</span><span class="l"><b class="bw">${esc(p.o.label || BK_NAMES[p.bk])}</b><small>${BK_NAMES[p.bk]}</small></span><span class="num" style="font-weight:600">${fmtEUR(+p.o.amount || 0)}</span></button>`).join("")}</div>` : "");
 }
 $("bn-fin").addEventListener("click", e => {
@@ -6513,6 +6585,7 @@ $("bn-pay").addEventListener("click", () => { const id = bnEdit; closeBien(); op
 $("bn-loan").addEventListener("click", () => {
   const a = S.budget.assets.find(x => x.id === bnEdit); if (!a) return; const f = bienFin(a); closeBien(); openLoan(null);
   $("ln-name").value = "Crédit " + a.name; if (f.miss > 0.5) $("ln-principal").value = fmtIn(f.miss); $("ln-asset").value = a.id;
+  if (a.date && a.date > todayKey()) $("ln-start").value = ymd(addMonths(parseYmd(a.date), 1));
   lnType = a.type === "vehicule" ? "auto" : a.type === "immo" ? "immo" : "autre"; renderLnSegs(); renderLnCalc();
 });
 function renderBnSell() {
@@ -6544,6 +6617,7 @@ $("bn-sok").addEventListener("click", () => {
 const closeBien = () => { $("bnsheet").hidden = true; bnEdit = null };
 $("bnsheet").addEventListener("click", e => {
   if (e.target.closest("[data-bnclose]")) { closeBien(); return }
+  const nf = e.target.closest("[data-bnn]"); if (nf) { bnNeuf = nf.dataset.bnn === "1"; renderBnNow(); return }
   const t = e.target.closest("[data-bt]"); if (!t) return;
   const was = bnType; bnType = t.dataset.bt; renderBnType();
   if (!$("bn-rate").value.trim() || parseNum($("bn-rate").value) === bienType(was).rate) $("bn-rate").value = String(bienType(bnType).rate || "").replace(".", ",");
@@ -6556,6 +6630,7 @@ $("bnform").addEventListener("submit", e => {
   const d = bnDraft(); if (!d.cost && !d.value) { $("bn-err").textContent = "Prix d'achat ou valeur ?"; $("bn-cost").focus(); return }
   let a = bnEdit && S.budget.assets.find(x => x.id === bnEdit); if (!a) { a = { id: rid() }; S.budget.assets.push(a) }
   Object.assign(a, { name, ...d }); if (!d.value) { a.value = d.cost; a.valDate = d.date }
+  if (a.type !== "immo") { a.neuf = false; a.fees = { ...a.fees, not: null, gar: null } }
   closeBien(); commit(); toast("Bien enregistré.");
 });
 $("bn-del").addEventListener("click", e => {
@@ -6655,6 +6730,7 @@ $("lnform").addEventListener("submit", e => {
   Object.assign(L, { name: d.name, type: d.type, principal: d.principal, rate: d.rate, months: d.months, start: d.start, ins: d.ins, insMode: d.insMode, acct: d.acct, asset: d.asset });
   if (ch === "__new") { const st = loanState(L), c = { id: rid(), name: L.name, amount: st.monthly || 0, day: parseYmd(L.start).getDate() }; B.charges.push(c); ensureChargesEnv(); L.charge = c.id }
   else L.charge = ch;
+  { const c = L.charge && B.charges.find(x => x.id === L.charge); if (c) { if (L.start && L.start > todayKey()) c.from = L.start; else delete c.from } }   // 1.19.1 : mensualité à partir de la 1re échéance
   syncLoanCharge(L); closeLoan(); commit(); toast("Crédit enregistré.");
 });
 $("ln-del").addEventListener("click", e => {
@@ -8512,7 +8588,7 @@ function gswRows() {
   if (B.charges.length) {
     const cs = chargeStatus(cur);
     bu.push([], ["Charge", "Jour prévu", "Prévu", "Payée le", "Payé"]);
-    B.charges.forEach(ch => { const e = cs.paid[ch.id]; bu.push([ch.name, ch.day || "", round2(ch.amount), e ? e.date : "", e ? round2(+e.amount) : ""]) });
+    chargesOn(cur).forEach(ch => { const e = cs.paid[ch.id]; bu.push([ch.name, ch.day || "", round2(ch.amount), e ? e.date : "", e ? round2(+e.amount) : ""]) });
   }
   if (B.goals.length) {
     bu.push([], ["Objectif", "Pour le", "Visé", "Atteint", "Par cycle"]);
