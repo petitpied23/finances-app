@@ -1132,6 +1132,7 @@ details.aifold[open] > summary h2::after { transform: rotate(90deg) }
 @keyframes swL { from { transform: translateX(-28px); opacity: .4 } to { transform: none; opacity: 1 } }
 .wrap.sw-r { animation: swR .2s ease-out } .wrap.sw-l { animation: swL .2s ease-out }
 @media (prefers-reduced-motion: reduce) { .wrap.sw-r, .wrap.sw-l { animation: none } }
+.qsub { font-size: .78rem; font-weight: 600; color: var(--muted); margin: 10px 2px 6px; grid-column: 1 / -1 }
 </style>
 </head>
 <body>
@@ -1681,6 +1682,8 @@ details.aifold[open] > summary h2::after { transform: rotate(90deg) }
           <div class="qobj" id="q-trincrow" hidden><span>Vers le compte courant : compter en revenu</span><button type="button" class="switch" id="q-trinc" role="switch" aria-checked="false" aria-label="Compter en revenu"></button></div>
           <div class="qbal" id="q-baltr" hidden></div>
           <div class="qenvs" id="q-tos"></div>
+          <div class="qsub" id="q-bienhd" hidden>Mes biens</div>
+          <div class="qenvs" id="q-biens" hidden></div>
         </div>
         <div class="qpane" data-qp="pl">
           <div class="qfrom" id="q-pacc" role="group" aria-label="Compte"></div>
@@ -1774,7 +1777,7 @@ details.aifold[open] > summary h2::after { transform: rotate(90deg) }
     <label class="field"><span class="small muted">Nom</span><input id="bn-name" type="text" autocomplete="off" placeholder="Ex. Appartement Saran"></label>
     <div class="stats">
       <label class="stat"><span class="eyebrow">Prix d'achat (€)</span><input id="bn-cost" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
-      <label class="stat"><span class="eyebrow">Acheté le</span><input id="bn-date" type="date"></label>
+      <label class="stat"><span class="eyebrow">Date de l'acte</span><input id="bn-date" type="date"></label>
     </div>
     <div class="stats">
       <label class="stat"><span class="eyebrow">Valeur estimée (€)</span><input id="bn-value" type="text" inputmode="decimal" autocomplete="off" placeholder="Prix d'achat"></label>
@@ -1911,6 +1914,7 @@ details.aifold[open] > summary h2::after { transform: rotate(90deg) }
       <div class="field"><span class="small muted">Depuis</span><div class="igrid" id="g-from" role="group" aria-label="Compte de départ"></div></div>
       <div class="trarrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
       <div class="field"><span class="small muted">Vers</span><div class="igrid" id="g-to" role="group" aria-label="Compte d'arrivée"></div></div>
+      <div class="field" id="g-biensbox" hidden><span class="small muted">Mes biens</span><div class="igrid" id="g-biens" role="group" aria-label="Bien"></div></div>
       <div class="seg seg3 sm" id="f-trbk" role="group" aria-label="Type de paiement" hidden></div>
       <div class="notice" id="f-trnote"></div>
       <div class="qobj" id="f-trincrow" hidden data-more><span>Compter en revenu</span><button type="button" class="switch" id="f-trinc" role="switch" aria-checked="false" aria-label="Compter en revenu"></button></div>
@@ -2036,7 +2040,7 @@ details.aifold[open] > summary h2::after { transform: rotate(90deg) }
 
 <script>
 "use strict";
-const APP_VERSION = "1.19.1";
+const APP_VERSION = "1.19.2";
 const FB_VERSION = "10.12.2"; // SDK Firebase chargé depuis gstatic uniquement si la synchronisation est configurée
 const LS = { state: "fin.state", fb: "fin.firebase", dev: "fin.device", link: "fin.linked", lastSync: "fin.lastsync" };
 const CLASSES = [{ id: "stocks", c: "#2346d8" }, { id: "bonds", c: "#7a4fd0" }, { id: "gold", c: "#c99a0a" }, { id: "cash", c: "#138a5b" }];
@@ -4186,7 +4190,7 @@ function renderBien() {
   const tb = sheetKind === "tr" && String(trTo).startsWith("B:"); $("f-trbk").hidden = !tb; if (tb) $("f-trbk").innerHTML = bkSeg();
 }
 $("f-bien").addEventListener("change", () => { fBienTouched = true; renderBien(); fBal() });
-[$("f-bk"), $("f-trbk")].forEach(s => s.addEventListener("click", e => { const b = e.target.closest("[data-bk]"); if (b) { fBk = b.dataset.bk; renderBien() } }));
+[$("f-bk"), $("f-trbk")].forEach(s => s.addEventListener("click", e => { const b = e.target.closest("[data-bk]"); if (b) { fBk = b.dataset.bk; renderBien(); if (sheetKind === "tr") renderTrGrids() } }));
 $("f-label").addEventListener("input", () => {
   if (fBienTouched || sheetKind !== "exp" || editing) return; const g = bienGuess($("f-label").value);
   $("f-bien").value = g ? g.a.id : ""; if (g) { fBk = g.bk; $("f-bienbox").classList.add("keep") } renderBien();
@@ -4196,8 +4200,11 @@ function renderTrGrids() {
   const items = acctList().map(a => ({ ...a, solid: true }));
   $("g-from").innerHTML = gridHTML(items, trFrom);
   $("g-to").innerHTML = gridHTML(items.filter(a => a.id !== trFrom), trTo);
+  const LB = liveAssets().map(a => ({ id: "B:" + a.id, name: a.name, color: okColor(a.color) ? a.color : BIEN_COLOR, icon: bienIcon(a), solid: true }));
+  if (String(trTo).startsWith("B:") && !LB.some(x => x.id === trTo)) { const s = acctShow(trTo); if (s) LB.push({ ...s, solid: true }) }
+  $("g-biensbox").hidden = !LB.length; $("g-biens").innerHTML = gridHTML(LB, trTo);
   const t = { from: trFrom, to: trTo, amount: 1 }, env = envById(trEnv(t)), f = acctById(trFrom)?.name, to = acctById(trTo)?.name;
-  $("f-trnote").textContent = !trTo ? "Compte d'arrivée ?" : trFrom === "ccp" ? `Épargne du cycle${env ? " / " + env.name : ""}`
+  $("f-trnote").textContent = !trTo ? "Compte d'arrivée ?" : String(trTo).startsWith("B:") ? `${BK_NAMES[fBk] || "Apport"} / ${to || acctShow(trTo)?.name || ""} / patrimoine inchangé` : trFrom === "ccp" ? `Épargne du cycle${env ? " / " + env.name : ""}`
     : trTo === "ccp" ? (fTrInc ? "Revenu du cycle" : `Épargne reprise${env ? " / " + env.name : ""}`) : `${f} → ${to} / sans effet sur le budget`;
   $("f-trincrow").hidden = !(trTo === "ccp" && trFrom !== "ccp"); $("f-trinc").setAttribute("aria-checked", String(fTrInc));
   renderBien(); fBal();
@@ -4505,6 +4512,7 @@ $("f-label").addEventListener("change", () => { if (!$("f-to").dataset.touched) 
 $("g-cat").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; $("f-cat").value = b.dataset.v; $("g-cat").querySelectorAll(".gi").forEach(x => x.setAttribute("aria-pressed", String(x === b))); fillRefundEnv(b.dataset.v); renderFormCyc() });
 $("g-from").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; trFrom = b.dataset.v; if (trTo === trFrom) trTo = acctList().find(a => a.id !== trFrom)?.id || ""; renderTrGrids() });
 $("g-to").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; trTo = b.dataset.v; renderTrGrids() });
+$("g-biens").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; trTo = b.dataset.v; renderTrGrids() });
 $("sheet").addEventListener("click", e => { if (e.target.closest("[data-close]")) closeSheet() });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet() });
 $("expform").addEventListener("submit", e => {
@@ -4699,7 +4707,11 @@ function renderQPanes() {
   if (!acctList().some(a => a.id === qFromId)) qFromId = "ccp";
   $("q-from").innerHTML = acctList().map(a => accChip(a, qFromId, "data-qfrom")).join("");
   $("q-trincrow").hidden = qFromId === "ccp"; $("q-trinc").setAttribute("aria-checked", String(qTrInc));
-  const tos = qAll[2] ? acctListAll().filter(a => a.id !== qFromId) : topTos(qFromId);
+  const tos = (qAll[2] ? acctListAll().filter(a => a.id !== qFromId) : topTos(qFromId, 99)).filter(a => !String(a.id).startsWith("B:")).slice(0, qAll[2] ? 999 : 5);
+  // 1.19.2 : « Mes biens » toujours visibles sous les comptes : un toucher = apport (frais ou travaux : formulaire complet)
+  const LB = liveAssets(); $("q-bienhd").hidden = $("q-biens").hidden = !LB.length;
+  $("q-biens").innerHTML = LB.map(a => { const f = bienFin(a), col = okColor(a.color) ? a.color : BIEN_COLOR;
+    return `<button type="button" class="qenv" data-qbien="${esc(a.id)}" data-bk="apport" style="--c:${col}">${acctBadge(col, bienIcon(a))}<span class="qtl">${esc(a.name)}<small class="num">Apport${f.cash ? " / " + fmtE0(f.cash) + " versé" : ""}</small></span></button>` }).join("");
   $("q-tos").classList.toggle("all", qAll[2]);
   $("q-tos").innerHTML = tos.map(a => qTile("data-qto", a.id, a.name, a.icon, a.color, true).replace(/<span>([^<]*)<\/span><\/button>$/, (m, n) => acctNow(a.id) === null ? m : `<span class="qtl">${n}<small class="num" data-qtafter></small></span></button>`)).join("") + qMore(2);
   // 1.19 : Placement : comptes de placement (le dernier utilisé d'abord) ; gain, perte, versement, retrait, dividende, frais ; achat / vente : journal
@@ -4848,7 +4860,8 @@ $("qsheet").addEventListener("click", e => {
   const pa = e.target.closest("[data-qpacc]"); if (pa) { qPlAcc = pa.dataset.qpacc; renderQPanes(); return }
   const qbn = e.target.closest("[data-qbien]"); if (qbn) {
     const v = qNeedAmount(), a = S.budget.assets.find(x => x.id === qbn.dataset.qbien); if (!v || !a) return;
-    const snap = budgetSnap(), { date, cyc, label } = qCommon(), t = { id: rid(), amount: v, date, from: qAcc, to: "B:" + a.id, bk: qbn.dataset.bk, label, at: Date.now() }; if (cyc) t.cyc = cyc;
+    const from = qbn.closest("#q-biens") ? qFromId : qAcc;
+    const snap = budgetSnap(), { date, cyc, label } = qCommon(), t = { id: rid(), amount: v, date, from, to: "B:" + a.id, bk: qbn.dataset.bk, label, at: Date.now() }; if (cyc) t.cyc = cyc;
     S.budget.transfers.push(t); applyTransfer(t, 1); qDone(`${fmtEUR(v)} · ${BK_NAMES[t.bk]} · ${a.name}`, snap, cyc, date); return;
   }
   const po = e.target.closest("[data-qpop]"); if (po) { qSavePl(po.dataset.qpop); return }
@@ -6575,6 +6588,9 @@ function renderBnFin(a) {
     + (f.frais > f.not + f.gar + f.file + 0.005 ? row("Frais payés", f.frais) : "") + (f.workP ? row("Travaux", f.workP) : "")
     + `<div class="bnr bntot"><span>Coût total du projet</span><b class="num">${fmtEUR(f.total)}</b></div>`
     + row("Apport", f.cash) + row(pend ? "Crédit (à l'acte)" : "Crédit", f.credit) + chk
+    + (() => { const LL = S.budget.loans.filter(L => L.asset === a.id && !loanPending(L)); if (!LL.length) return "";
+        const cap = round2(LL.reduce((t, L) => t + Math.max(0, (+L.principal || 0) - loanState(L).rest), 0));
+        return `<div class="bnr bntot"><span>Capital remboursé</span><b class="num">${fmtEUR(cap)}</b></div>` + row("À toi (apport + capital)", round2(f.cash + cap)) })()
     + (P.length ? `<div class="bnpays">${P.map(p => `<button type="button" class="exp" data-bnp="${p.k}:${esc(p.o.id)}"><span class="d">${dmIso(p.o.date)}</span><span class="l"><b class="bw">${esc(p.o.label || BK_NAMES[p.bk])}</b><small>${BK_NAMES[p.bk]}</small></span><span class="num" style="font-weight:600">${fmtEUR(+p.o.amount || 0)}</span></button>`).join("")}</div>` : "");
 }
 $("bn-fin").addEventListener("click", e => {
