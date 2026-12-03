@@ -3,7 +3,7 @@
 Appli web installable pour gérer un budget par cycle de paie et suivre ses investissements, avec les mêmes données sur le téléphone et le PC.
 
 - **Budget** : cycle de paie ou mois calendaire (jour de paie réglable, avancé ou reculé si le jour tombe un week-end ou un jour férié, exceptions, primes et 13e mois), enveloppes, dépenses et entrées d'argent, reste par jour, comptes d'épargne et patrimoine.
-- **Calendrier** du cycle : paies, charges, échéances et rappels, avec le solde prévu du compte courant et son point le plus bas.
+- **Calendrier** : la semaine dans le bloc Charges de l'Accueil, le mois entier en la touchant (paies, charges à cocher, échéances, dépenses prévues, rappels), avec le solde prévu du compte courant et son point le plus bas.
 - **Provisions** : budgets annuels (entretien, assurances, cadeaux…) ou dépense unique pour une date (dépôt de garantie…), avec une cotisation à chaque cycle qui ne demande que ce qui manque, et une cagnotte qui paie les grosses dépenses sans toucher au montant par jour.
 - **Patrimoine** : liquidités, placements et biens (immobilier, véhicule…) nets des crédits, avec tableau d'amortissement, jauge des mensualités et simulateur de remboursement anticipé. **Achat d'un bien** : apport, frais et travaux reliés au bien, crédit relié, vente avec crédit soldé.
 - **Bilan** : revenus, dépenses et épargne sur 12 cycles, une année ou tout l'historique, avec le détail par enveloppe et par projet ; courbe du patrimoine depuis la première donnée et projection à 1–40 ans (placements réels ou simulés, plafonds, fiscalité, frais, événements, objectif, deux scénarios comparés).
@@ -296,10 +296,10 @@ Réglages → **Exporter** crée un fichier `.json`. Gardez-en une copie de temp
 - **Exceptions** : **Une fois** (ex. paie de décembre 2026 le 15 : le cycle d'avant finit le 14) ou **Chaque année** (ex. chaque décembre le 18, avancé ou reculé si besoin). Depuis l'Accueil, **Modifier** à côté des dates du cycle ouvre l'exception de ce cycle.
 - **Primes** (13e mois…) : nom, mois et montant, chaque année. La prime s'ajoute au revenu du cycle ; à son arrivée, l'Accueil demande **reçue ?** (**Oui**, ou un autre montant, 0 si elle n'est pas venue). **Budget du cycle** : elle augmente le disponible ; **Épargne** : elle s'ajoute à l'épargne à virer, le disponible ne change pas.
 
-**Calendrier (Accueil)**
-- Les jours du cycle avec des pastilles : paie (vert), charges (orange), échéances des provisions (violet), mensualités (bleu), rappels (jaune) ; jours fériés et week-ends en gris.
+**Calendrier (Accueil, bloc Charges ; le mois entier en touchant la semaine)**
+- Les jours avec des pastilles : paie (vert), charges (orange), échéances des provisions (violet), mensualités (bleu), rappels (jaune), dépenses prévues (rose) ; jours fériés et week-ends en gris.
 - Sur le cycle en cours, une barre de couleur sous chaque jour donne le **solde du compte courant** : réel les jours passés, puis prévu (montant par jour, charges et échéances déduits, épargne encore à virer comptée aujourd'hui). Vert, orange si bas, rouge sous zéro. En haut : **point bas** et sa date. Touchez un jour pour le solde prévu et ce qui passe.
-- **+ Rappel** : fin d'essai gratuit, fin de garantie ou autre, avec une alerte 7 jours avant.
+- Dans le calendrier du mois, toucher un jour : **+ Dépense prévue** ou **+ Rappel** (fin d'essai gratuit, fin de garantie ou autre), avec une alerte 7 jours avant sur l'Accueil.
 - **Charges** : coût de toutes les charges sur l'année, et **↑** quand une charge a coûté plus cher que la fois d'avant (aussi sur l'Accueil). Un solde du compte courant vieux de plus de 14 jours est signalé ; le toucher ouvre sa fiche.
 
 **Saisie plus rapide**
@@ -313,7 +313,7 @@ Réglages → **Exporter** crée un fichier `.json`. Gardez-en une copie de temp
 
 **Comprendre**
 - **Récap** à chaque paie (pendant 10 jours) : épargné par rapport à l'objectif, dépensé par rapport au cycle d'avant, enveloppes tenues et dépassées. En janvier et février, **Ton année** : revenus, dépenses, épargne et part des revenus, plus grosses enveloppes.
-- **Envies** (bloc Épargne & placements, **+ Envie**) : prix et délai de réflexion (aucun, 7 ou 30 jours) ; l'appli dit quand l'achat est possible sans toucher à l'objectif d'épargne (épargne au-delà du seuil de sécurité, plus l'épargne faite au-delà de l'objectif sur les 3 derniers cycles), ou ce qu'il manque. **Acheté** ouvre la dépense, payée depuis l'épargne hors objectif.
+- **Projets** (bloc Épargne & placements, **+ Projet** ; les envies d'avant la 1.20 sont converties) : une provision « une fois » avec son prix, une date ou un montant par cycle, et l'argent déjà de côté ; voir Nouveautés 1.20.
 - **On me doit** (Comptes) : les avances faites aux amis ; **Remboursé** enregistre l'entrée d'argent, déduite de l'enveloppe choisie.
 
 **Comptes et placements**
@@ -337,6 +337,20 @@ Réglages → **Exporter** crée un fichier `.json`. Gardez-en une copie de temp
 **Réglages et personnalisation**
 - Les Réglages sont une liste de rubriques ; chacune s'ouvre sur sa page (‹ Réglages pour revenir).
 - **Réglages › Personnalisation** : ordre des blocs de l'Accueil, ordre du menu, ordre des enveloppes, et blocs ou rubriques à masquer (👁). Rien ne change avant **Enregistrer** ; **Annuler** abandonne, **Réinitialiser** remet l'ordre d'origine (à enregistrer ensuite). Accueil et Réglages restent toujours dans le menu.
+
+**Nouveautés 1.20**
+- **Montant par jour corrigé** : un retrait de l'épargne vers le compte courant (ex. clôture d'un PEL) reste « à revirer » en entier, sans se compenser avec l'épargne déjà faite en plus de l'objectif ; le disponible ne gonfle plus pendant que l'argent transite. Le reste du jour ne dépasse jamais disponible ÷ jours restants, même après un gros virement dans la journée.
+- **Charges selon leurs vraies dates** : une charge compte dans le cycle autant de fois que sa date y tombe (0, 1 ou 2 fois, ex. paie de décembre avancée au 15). La page Charges indique « Pas ce cycle : … ».
+- **Accueil : Charges + calendrier** dans un seul bloc. Toucher la ligne des charges : les cases à cocher. Toucher la semaine : le **calendrier du mois**, avec le détail de chaque jour (solde prévu, charges à cocher, dépenses prévues, rappels).
+- **Dépenses prévues** : dans le calendrier du mois, un jour › « + Dépense prévue » (libellé, montant, compte). Réservée sur le disponible (compte courant), comptée dans le solde prévu, alerte sur l'Accueil 7 jours avant ; le jour venu, « Payée » l'enregistre.
+- **Rappels** (fin d'essai, de garantie) : depuis le détail d'un jour du calendrier du mois.
+- **Pastille Liq. / Plac.** en haut de l'Accueil (à la place de la date du cycle) ; la toucher ouvre le volet du patrimoine.
+- **Projets** (anciennes envies) : une provision « une fois » avec un prix, une date ou un montant par cycle, et l'argent déjà de côté (compte courant ou livret). « + Projet » dans Épargne & placements ; visibles dans Budget › Provisions et sur l'Accueil ; « Acheté » quand le projet est prêt. Les envies existantes sont converties. Comptes : « dont X € réservés » sur le livret qui garde la cagnotte.
+- **Camembert de Comptes** sans les biens par défaut ; « Avec les biens » pour le patrimoine entier.
+- **Glisser entre les pages du bas en suivant le doigt** : la page voisine arrive à côté ; on change de page au-delà d'un tiers de l'écran ou sur un geste rapide, sinon tout revient en place.
+- **Compte supprimé** : Comptes › Clôturés › « Ne plus compter » (ou dans la fiche du virement) ; « Compter à nouveau » pour revenir en arrière.
+- **Simulateur de crédit** : Capacité d'emprunt › **Mon projet** (ou « Simuler » dans la fiche d'un bien). Prix, frais, apport, montant emprunté (liés), durée, taux, assurance, revenus : tout se modifie. Mensualité, coût du crédit, endettement, reste à vivre, comparatif 15 / 20 / 25 ans, mensualité visée → montant empruntable, « Créer le crédit » (fiche du crédit préremplie).
+- **Trajectoire** : le crédit baisse au fil des mensualités (capital remboursé) ; la mensualité d'un crédit pas encore commencé est prise sur l'épargne du mois.
 
 **Nouveautés 1.19.2**
 - **Payer l'apport d'un bien** : + › **Virement**, choisissez le compte de départ (ex. Livret A), tapez le montant, puis touchez le bien dans **Mes biens** : c'est un apport. Frais (notaire, courtier) ou travaux : formulaire Virement (Détails), bien choisi dans **Mes biens** sous « Vers », puis Apport / Frais / Travaux.
@@ -364,7 +378,7 @@ Réglages → **Exporter** crée un fichier `.json`. Gardez-en une copie de temp
 
 ## Mettre à jour l'appli
 
-1. Dans GitHub : **Add file** → **Upload files** → déposez les fichiers modifiés (versions 1.2 à 1.17 : `index.html`, et `README.md` si vous voulez le guide à jour ; versions 1.18 à 1.19.2 : `index.html`, `manifest.webmanifest`, `sw.js` et `README.md` ; version 1.1 : `index.html`, `sw.js` et `README.md`) → **Commit changes**. GitHub remplace les anciens fichiers du même nom.
+1. Dans GitHub : **Add file** → **Upload files** → déposez les fichiers modifiés (versions 1.2 à 1.17 : `index.html`, et `README.md` si vous voulez le guide à jour ; versions 1.18 à 1.20 : `index.html`, `manifest.webmanifest`, `sw.js` et `README.md` ; version 1.1 : `index.html`, `sw.js` et `README.md`) → **Commit changes**. GitHub remplace les anciens fichiers du même nom.
 2. Attendez une minute, puis dans l'appli : **Réglages** → **Recharger l'appli**. La version affichée en bas des Réglages doit changer.
 3. Si vous changez aussi les icônes ou le manifeste, augmentez le numéro `CACHE` en haut de `sw.js` (`finances-v3`, etc.).
 
@@ -372,6 +386,7 @@ Vos données ne sont pas touchées par une mise à jour.
 
 ## Historique des versions
 
+- **1.20** : montant par jour corrigé (retrait de l'épargne à revirer, plafond du jour) ; charges comptées selon leurs vraies dates ; bloc Charges + calendrier et **calendrier du mois** (charges à cocher, **dépenses prévues**, rappels) ; pastille Liq. / Plac. ; **projets** (envies converties en provisions « une fois ») ; camembert sans les biens ; glisser en suivant le doigt ; « Ne plus compter » ; **simulateur de crédit** (Mon projet) ; crédit qui baisse dans la trajectoire.
 - **1.19.2** : partie **Mes biens** dans + › Virement (un toucher = apport) et sous « Vers » dans le formulaire Virement (Apport / Frais / Travaux) ; « Date de l'acte » dans la fiche d'un bien ; **capital remboursé** et **à toi** (apport + capital) dans la fiche une fois le crédit commencé.
 - **1.19.1** : **coût total du projet** dans la fiche d'un bien (prix, notaire estimé à 8 % dans l'ancien ou 2,5 % dans le neuf, garantie, dossier / courtier, travaux) ; crédit d'un bien pas encore acheté compté à la date de l'acte (« à l'acte le … ») ; mensualité à partir de la 1re échéance ; « Achat le … » avant l'achat ; la trajectoire fait entrer le bien et le crédit à la date de l'acte ; **glisser** à gauche ou à droite pour changer de page du bas, retour en glissant aussi depuis les Réglages.
 - **1.19** : **navigation** : barre du bas Accueil / Budget / Comptes / Bourse / Bilan, roue ⚙ pour les réglages, sous-onglets sur Budget, Comptes, Bourse et Bilan, Conjoncture dans Bourse, réglages en 4 groupes ; **Accueil en résumé** (enveloppes en alerte, 5 derniers mouvements, semaine du calendrier, blocs repliables, › vers la page détaillée) ; **Budget** en lignes courtes ; **Disponible** partagé en enveloppes / libre ; **provisions** une fois avec date, cotisation qui ne demande que ce qui manque ; **saisie** : volet Placement (gain, perte, versement, retrait, dividende, frais, achat, vente), soldes avant → après, champs rares derrière « Plus » ; **comptes** clôturés au lieu de supprimés, comptes supprimés renommables, gains et pertes modifiables, ajustement de solde dans l'historique ; **achat d'un bien** (apport, frais, travaux, crédit relié, contrôle, vente).
