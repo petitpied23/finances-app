@@ -1,6 +1,6 @@
 // Service worker : permet d'ouvrir l'appli sans réseau.
 // Pour publier une nouvelle version des icônes ou du manifeste, changez le numéro ci-dessous.
-const CACHE = "finances-v7";
+const CACHE = "finances-v8";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 // Bibliothèques externes gardées en cache (Firebase, polices, lecteur Excel). Les échanges avec la base Firestore ne passent pas par ici.
 const CDN = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|fonts\.googleapis\.com\/|fonts\.gstatic\.com\/|cdnjs\.cloudflare\.com\/)/;

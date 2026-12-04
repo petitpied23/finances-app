@@ -338,6 +338,14 @@ Réglages → **Exporter** crée un fichier `.json`. Gardez-en une copie de temp
 - Les Réglages sont une liste de rubriques ; chacune s'ouvre sur sa page (‹ Réglages pour revenir).
 - **Réglages › Personnalisation** : ordre des blocs de l'Accueil, ordre du menu, ordre des enveloppes, et blocs ou rubriques à masquer (👁). Rien ne change avant **Enregistrer** ; **Annuler** abandonne, **Réinitialiser** remet l'ordre d'origine (à enregistrer ensuite). Accueil et Réglages restent toujours dans le menu.
 
+**Nouveautés 1.21**
+- **Montant prévu « ce cycle seulement »** : Budget › une enveloppe › **Tous les cycles / Ce cycle seulement**. Un nouveau montant « tous les cycles » vaut à partir du cycle en cours : les cycles passés gardent leur montant. Dans l'onglet Budget du tableau Google, une colonne **Cycle** (« ce cycle », ou une date / AAAA-MM) fait de même ; vide = tous les cycles.
+- **Projet compté dans l'épargne** (interrupteur, activé par défaut) : la cotisation fait partie de l'objectif d'épargne du cycle (pas en plus) et le virement de cotisation vers le livret compte dans l'épargne du cycle ; plus de double retrait sur le disponible.
+- **Projet : cotisation à partir de ce cycle ou du prochain** ; « Prochain cycle » par défaut quand le projet est créé en cours de cycle. Les projets créés en cours de cycle avant la 1.21 passent au prochain cycle.
+- **Date de l'acte facultative** : sans date, un bien est « à venir » et vaut ce qui a déjà été versé (plus de date du jour par défaut).
+- **Reste libre** (Comptes) : pour chaque compte, solde − réservé (cagnottes des projets et provisions, reste à verser pour un bien en cours d'achat) − prévu (dépenses prévues du calendrier) ; en bas, les liquidités libres comparées au seuil de sécurité. Reste à verser pour un bien : apport à faire (coût total − crédit, ou apport choisi dans le simulateur) − déjà versé, sur le compte des derniers versements (sinon le plus gros livret).
+- **Plus de couleurs** au choix pour les enveloppes, les comptes et les catégories.
+
 **Nouveautés 1.20**
 - **Montant par jour corrigé** : un retrait de l'épargne vers le compte courant (ex. clôture d'un PEL) reste « à revirer » en entier, sans se compenser avec l'épargne déjà faite en plus de l'objectif ; le disponible ne gonfle plus pendant que l'argent transite. Le reste du jour ne dépasse jamais disponible ÷ jours restants, même après un gros virement dans la journée.
 - **Charges selon leurs vraies dates** : une charge compte dans le cycle autant de fois que sa date y tombe (0, 1 ou 2 fois, ex. paie de décembre avancée au 15). La page Charges indique « Pas ce cycle : … ».
@@ -378,7 +386,7 @@ Réglages → **Exporter** crée un fichier `.json`. Gardez-en une copie de temp
 
 ## Mettre à jour l'appli
 
-1. Dans GitHub : **Add file** → **Upload files** → déposez les fichiers modifiés (versions 1.2 à 1.17 : `index.html`, et `README.md` si vous voulez le guide à jour ; versions 1.18 à 1.20 : `index.html`, `manifest.webmanifest`, `sw.js` et `README.md` ; version 1.1 : `index.html`, `sw.js` et `README.md`) → **Commit changes**. GitHub remplace les anciens fichiers du même nom.
+1. Dans GitHub : **Add file** → **Upload files** → déposez les fichiers modifiés (versions 1.2 à 1.17 : `index.html`, et `README.md` si vous voulez le guide à jour ; versions 1.18 à 1.21 : `index.html`, `manifest.webmanifest`, `sw.js` et `README.md` ; version 1.1 : `index.html`, `sw.js` et `README.md`) → **Commit changes**. GitHub remplace les anciens fichiers du même nom.
 2. Attendez une minute, puis dans l'appli : **Réglages** → **Recharger l'appli**. La version affichée en bas des Réglages doit changer.
 3. Si vous changez aussi les icônes ou le manifeste, augmentez le numéro `CACHE` en haut de `sw.js` (`finances-v3`, etc.).
 
@@ -386,6 +394,7 @@ Vos données ne sont pas touchées par une mise à jour.
 
 ## Historique des versions
 
+- **1.21** : montant prévu **ce cycle seulement** (et colonne Cycle dans le tableau) ; **projet compté dans l'épargne** ; projet à partir du **prochain cycle** ; date de l'acte facultative ; **Reste libre** par compte ; plus de couleurs.
 - **1.20** : montant par jour corrigé (retrait de l'épargne à revirer, plafond du jour) ; charges comptées selon leurs vraies dates ; bloc Charges + calendrier et **calendrier du mois** (charges à cocher, **dépenses prévues**, rappels) ; pastille Liq. / Plac. ; **projets** (envies converties en provisions « une fois ») ; camembert sans les biens ; glisser en suivant le doigt ; « Ne plus compter » ; **simulateur de crédit** (Mon projet) ; crédit qui baisse dans la trajectoire.
 - **1.19.2** : partie **Mes biens** dans + › Virement (un toucher = apport) et sous « Vers » dans le formulaire Virement (Apport / Frais / Travaux) ; « Date de l'acte » dans la fiche d'un bien ; **capital remboursé** et **à toi** (apport + capital) dans la fiche une fois le crédit commencé.
 - **1.19.1** : **coût total du projet** dans la fiche d'un bien (prix, notaire estimé à 8 % dans l'ancien ou 2,5 % dans le neuf, garantie, dossier / courtier, travaux) ; crédit d'un bien pas encore acheté compté à la date de l'acte (« à l'acte le … ») ; mensualité à partir de la 1re échéance ; « Achat le … » avant l'achat ; la trajectoire fait entrer le bien et le crédit à la date de l'acte ; **glisser** à gauche ou à droite pour changer de page du bas, retour en glissant aussi depuis les Réglages.
