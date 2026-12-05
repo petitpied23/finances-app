@@ -338,6 +338,9 @@ Réglages → **Exporter** crée un fichier `.json`. Gardez-en une copie de temp
 - Les Réglages sont une liste de rubriques ; chacune s'ouvre sur sa page (‹ Réglages pour revenir).
 - **Réglages › Personnalisation** : ordre des blocs de l'Accueil, ordre du menu, ordre des enveloppes, et blocs ou rubriques à masquer (👁). Rien ne change avant **Enregistrer** ; **Annuler** abandonne, **Réinitialiser** remet l'ordre d'origine (à enregistrer ensuite). Accueil et Réglages restent toujours dans le menu.
 
+**Nouveautés 1.21.1**
+- **Provisions** (Budget › Provisions et Accueil) : à droite de chaque projet, ce qu'il reste à mettre de côté **par cycle** pour être prêt à la date (« 1 250 €/cycle », « dès 15/12 » quand la cotisation commence au prochain cycle) ; ✓ quand l'objectif est atteint. En tête : « X € ce cycle / Y € ensuite ».
+
 **Nouveautés 1.21**
 - **Montant prévu « ce cycle seulement »** : Budget › une enveloppe › **Tous les cycles / Ce cycle seulement**. Un nouveau montant « tous les cycles » vaut à partir du cycle en cours : les cycles passés gardent leur montant. Dans l'onglet Budget du tableau Google, une colonne **Cycle** (« ce cycle », ou une date / AAAA-MM) fait de même ; vide = tous les cycles.
 - **Projet compté dans l'épargne** (interrupteur, activé par défaut) : la cotisation fait partie de l'objectif d'épargne du cycle (pas en plus) et le virement de cotisation vers le livret compte dans l'épargne du cycle ; plus de double retrait sur le disponible.
@@ -386,7 +389,7 @@ Réglages → **Exporter** crée un fichier `.json`. Gardez-en une copie de temp
 
 ## Mettre à jour l'appli
 
-1. Dans GitHub : **Add file** → **Upload files** → déposez les fichiers modifiés (versions 1.2 à 1.17 : `index.html`, et `README.md` si vous voulez le guide à jour ; versions 1.18 à 1.21 : `index.html`, `manifest.webmanifest`, `sw.js` et `README.md` ; version 1.1 : `index.html`, `sw.js` et `README.md`) → **Commit changes**. GitHub remplace les anciens fichiers du même nom.
+1. Dans GitHub : **Add file** → **Upload files** → déposez les fichiers modifiés (versions 1.2 à 1.17 : `index.html`, et `README.md` si vous voulez le guide à jour ; versions 1.18 à 1.21.1 : `index.html`, `manifest.webmanifest`, `sw.js` et `README.md` ; version 1.1 : `index.html`, `sw.js` et `README.md`) → **Commit changes**. GitHub remplace les anciens fichiers du même nom.
 2. Attendez une minute, puis dans l'appli : **Réglages** → **Recharger l'appli**. La version affichée en bas des Réglages doit changer.
 3. Si vous changez aussi les icônes ou le manifeste, augmentez le numéro `CACHE` en haut de `sw.js` (`finances-v3`, etc.).
 
@@ -394,6 +397,7 @@ Vos données ne sont pas touchées par une mise à jour.
 
 ## Historique des versions
 
+- **1.21.1** : montant à mettre de côté par cycle pour chaque projet (Budget › Provisions, Accueil).
 - **1.21** : montant prévu **ce cycle seulement** (et colonne Cycle dans le tableau) ; **projet compté dans l'épargne** ; projet à partir du **prochain cycle** ; date de l'acte facultative ; **Reste libre** par compte ; plus de couleurs.
 - **1.20** : montant par jour corrigé (retrait de l'épargne à revirer, plafond du jour) ; charges comptées selon leurs vraies dates ; bloc Charges + calendrier et **calendrier du mois** (charges à cocher, **dépenses prévues**, rappels) ; pastille Liq. / Plac. ; **projets** (envies converties en provisions « une fois ») ; camembert sans les biens ; glisser en suivant le doigt ; « Ne plus compter » ; **simulateur de crédit** (Mon projet) ; crédit qui baisse dans la trajectoire.
 - **1.19.2** : partie **Mes biens** dans + › Virement (un toucher = apport) et sous « Vers » dans le formulaire Virement (Apport / Frais / Travaux) ; « Date de l'acte » dans la fiche d'un bien ; **capital remboursé** et **à toi** (apport + capital) dans la fiche une fois le crédit commencé.

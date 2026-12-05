@@ -1166,6 +1166,9 @@ details.aifold[open] > summary h2::after { transform: rotate(90deg) }
 .frtot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-weight: 600 }
 .frtot b { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap }
 .frtot small { font-weight: 500; color: var(--muted); font-size: .76rem }
+span.eamt { white-space: nowrap }
+#s-envs .en small { white-space: normal; overflow: visible; text-overflow: clip }
+.eamt small { font-size: .72rem; color: var(--muted); font-weight: 500; margin-left: 2px }
 </style>
 </head>
 <body>
@@ -2107,7 +2110,7 @@ details.aifold[open] > summary h2::after { transform: rotate(90deg) }
 
 <script>
 "use strict";
-const APP_VERSION = "1.21.0";
+const APP_VERSION = "1.21.1";
 const FB_VERSION = "10.12.2"; // SDK Firebase chargé depuis gstatic uniquement si la synchronisation est configurée
 const LS = { state: "fin.state", fb: "fin.firebase", dev: "fin.device", link: "fin.linked", lastSync: "fin.lastsync" };
 const CLASSES = [{ id: "stocks", c: "#2346d8" }, { id: "bonds", c: "#7a4fd0" }, { id: "gold", c: "#c99a0a" }, { id: "cash", c: "#138a5b" }];
@@ -3169,11 +3172,18 @@ function provWhen(e) {
   if (miss <= 0.005) return `${fmtEUR(c)} / cycle`;
   return `${fmtEUR(c)} / cycle / prête vers ${fmtMonthYear(ymd(shiftCycle(cycleOf(new Date()), Math.ceil(miss / c)).start))}`;
 }
+// 1.21.1 : montant à mettre de côté par cycle (paie) pour être prêt : ce cycle, ou dès le cycle où la cotisation commence
+function provNext(e) {
+  const cur = cycleOf(new Date());
+  if (!(e.cotFrom && e.cotFrom > ymd(cur.end))) return { v: round2(provCot(e)), from: null };
+  const c0 = cycleOf(parseYmd(e.cotFrom)); return { v: round2(cotFor(e, ymd(c0.start), Math.max(0, provBal(e)))), from: ymd(c0.start) };
+}
 // Version courte (ligne de l'Accueil)
 function provShort(e) {
-  if (provReady(e)) return "✓ prête"; if (e.due) return `le ${dmIso(e.due)}`;
-  const c = +e.cotFix || 0, miss = Math.max(0, (+e.goal || 0) - provBal(e)); if (!c) return "cotisation ?";
-  return `vers ${fmtMonthYear(ymd(shiftCycle(cycleOf(new Date()), Math.ceil(miss / c)).start))}`;
+  if (provReady(e)) return "✓ prête"; const n = provNext(e);
+  if (n.v > 0.005) return `${fmtE0(n.v)}/cycle${n.from ? " dès " + dmIso(n.from) : ""}`;
+  if (e.due) return `le ${dmIso(e.due)}`;
+  return +e.cotFix > 0 ? `${fmtE0(+e.cotFix)}/cycle` : "cotisation ?";
 }
 function setProvAnnual(e, annual) {
   e.annual = round2(Math.max(0, +annual || 0)); e.planned = provBase(e);
@@ -6900,7 +6910,7 @@ function renderProvs(f) {
   $("provlist").innerHTML = L.map(e => {
     const bal = provBal(e), ys = provYearSpent(e, y), an = +e.annual || 0, col = envColor(e), g = +e.goal || 0;
     const pct = e.once ? (g ? Math.min(100, Math.max(0, bal / g * 100)) : 0) : an ? Math.min(100, ys / an * 100) : (ys > 0 ? 100 : 0), over = e.once ? false : an > 0 ? ys > an + 0.005 : ys > 0.005;
-    const sub = e.once ? `${fmtE0(bal)} / ${fmtE0(g)} / ${provShort(e)}${e.save ? " / épargne" : ""}` : `dépensé ${fmtEUR(ys)} / ${fmtEUR(an)} en ${y}`;
+    const sub = e.once ? `${fmtE0(bal)} / ${fmtE0(g)} / ${provShort(e)}` : `dépensé ${fmtEUR(ys)} / ${fmtEUR(an)} en ${y}`;
     const acct = provAcctOf(e), due = acct && cur && provSince(e) <= ymd(c.end) ? provDueNow(e, c) : 0, short = provNextDues(e).find(d => d.short && d.date <= ymd(addDays(new Date(), 120)));
     return `<button type="button" class="env erow2 lsrow" data-prov="${esc(e.id)}" style="--c:${col}"><span class="etile">${ico(envIcon(e))}</span>
       <span class="en">${esc(e.name)}<small>${sub}</small></span>
@@ -7215,10 +7225,14 @@ function renderPlan() {
   const cur = subOf("plan"), kindOf = e => e.kind === "prov" ? "prov" : e.kind === "save" ? "save" : "env";
   const rowHtml = e => {
     const avg = A.avg(e.id), r = roundBudget(avg), save = e.kind === "save", prov = e.kind === "prov", isCh = e.id === b.chargesEnv && b.charges.length > 0, open = planOpen === e.id;
-    const sub = prov ? (e.once ? `${fmtEUR(+e.goal || 0)} ${provWhen(e)}${provReady(e) ? " ✓" : provPaid(e) ? " / payée" : ""}` : `${fmtEUR(+e.annual || 0)} / an / cagnotte ${fmtEUR(provBal(e))}`)
+    const pn = prov ? provNext(e) : null;
+    const pW = () => { const g = fmtE0(+e.goal || 0); if (provReady(e)) return `${g} / ✓ prête`; if (provPaid(e)) return `${g} / payée`;
+      if (e.due) return `${g} le ${dmIso(e.due)}${pn.from && pn.v > 0.005 ? " / dès " + dmIso(pn.from) : ""}`;
+      const c = +e.cotFix || 0, miss = Math.max(0, (+e.goal || 0) - provBal(e)); return c ? `${g} / prête vers ${fmtMonthYear(ymd(shiftCycle(cycleOf(new Date()), Math.ceil(miss / c) - (pn.from ? 0 : 1)).start))}` : `${g} / cotisation ?` };
+    const sub = prov ? (e.once ? pW() : `${fmtEUR(+e.annual || 0)} / an / cagnotte ${fmtEUR(provBal(e))}`)
       : isCh ? "somme des charges" : [e.pcyc && e.pcyc[cycleOf(new Date()).key] !== undefined ? `ce cycle ${fmtEUR(e.pcyc[cycleOf(new Date()).key])} / habituel ${fmtEUR(+e.planned || 0)}` : "", A.n ? `moy. ${fmtEUR(avg)}` : ""].filter(Boolean).join(" / ");
     const ccur = cycleOf(new Date()), only = !prov && !isCh && (planOnly[e.id] ?? (e.pcyc && e.pcyc[ccur.key] !== undefined));
-    const amt = prov ? `<span class="eamt num">${fmtEUR(provCot(e))}</span>`
+    const amt = prov ? (e.once && provReady(e) ? `<span class="eamt num" style="color:var(--up)">✓</span>` : `<span class="eamt num">${fmtE0(pn.v)}<small>/cycle</small></span>`)
       : `<input class="n eamt" data-ek="planned" type="text" inputmode="decimal" value="${fmtIn(only ? plannedFor(e, ccur) : e.planned)}" placeholder="0" aria-label="Prévu pour ${esc(e.name)}"${isCh ? " readonly" : ""}>`;
     const use = !prov && A.n && avg > 0 && !isCh && r !== (+e.planned || 0) ? `<button class="btn" type="button" data-euse="${r}">Mettre ${fmtEUR(r)}</button>` : "";
     const panel = !open ? "" : `<div class="epanel">${prov || isCh ? "" : `<div class="seg sm epm" role="group" aria-label="Le montant vaut pour"><button type="button" data-epm="all" aria-pressed="${!only}">Tous les cycles</button><button type="button" data-epm="cycle" aria-pressed="${!!only}">Ce cycle seulement</button></div>`}
@@ -7248,7 +7262,9 @@ function updatePlanTotals() {
   $("p-free").textContent = fmtEUR(free); $("p-free").style.color = free < -0.005 ? "var(--down)" : "";
   $("p-freenote").textContent = !inc ? "revenu à indiquer" : free < -0.005 ? "⚠ au-dessus du revenu" : free > 0.005 ? "à répartir" : "✓ tout réparti";
   const cur = subOf("plan"), grp = cur === "prov" ? provPlanned() : cur === "save" ? save : spendPlanned();
-  $("s-envtotal").textContent = fmtEUR(grp) + (cur === "prov" ? " / cycle" : "");
+  if (cur === "prov") { const P = provList().filter(e => !provPaid(e)), now = round2(P.reduce((t, e) => t + provCot(e), 0)), nx = round2(P.reduce((t, e) => t + provNext(e).v, 0));
+    $("s-envtotal").textContent = Math.abs(nx - now) > 0.005 ? `${fmtE0(now)} ce cycle / ${fmtE0(nx)} ensuite` : `${fmtE0(now)} / cycle` }
+  else $("s-envtotal").textContent = fmtEUR(grp);
   $("p-unv").textContent = fmtEUR(free); $("p-unbar").classList.toggle("neg", free < -0.005); $("p-unbar").hidden = !inc;
 }
 const updateEnvTotal = updatePlanTotals;
