@@ -463,7 +463,7 @@ html, body { overflow-x: clip }
 .prow .ctl button:disabled { opacity: .3 }
 .prow .ctl button[aria-pressed="false"] { color: var(--muted) }
 .prow .lock { font-size: .72rem; color: var(--muted); width: 42px; text-align: center }
-.perso-bar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 3; box-shadow: 0 6px 20px rgb(0 0 0 / .14); justify-content: stretch }
+.perso-bar { position: sticky; bottom: calc(var(--tabh, env(safe-area-inset-bottom, 0px)) + 10px); z-index: 3; box-shadow: 0 6px 20px rgb(0 0 0 / .14); justify-content: stretch }
 .perso-bar .btn { flex: 1 1 0 }
 .pz-dirty { font-size: .82rem; font-weight: 600; color: var(--warn) }
 /* Répartition des dépenses (Bilan) */
@@ -2110,7 +2110,7 @@ span.eamt { white-space: nowrap }
 
 <script>
 "use strict";
-const APP_VERSION = "1.21.1";
+const APP_VERSION = "1.21.2";
 const FB_VERSION = "10.12.2"; // SDK Firebase chargé depuis gstatic uniquement si la synchronisation est configurée
 const LS = { state: "fin.state", fb: "fin.firebase", dev: "fin.device", link: "fin.linked", lastSync: "fin.lastsync" };
 const CLASSES = [{ id: "stocks", c: "#2346d8" }, { id: "bonds", c: "#7a4fd0" }, { id: "gold", c: "#c99a0a" }, { id: "cash", c: "#138a5b" }];
@@ -4524,6 +4524,8 @@ function renderFormCyc() {
   if (formCyc && !keys.some(c => c.key === formCyc)) { const X = cycleByKey(formCyc); html += opt(X, "Cycle du " + fmtDay(X.start)) }
   $("f-cyc").innerHTML = html; $("f-cyc").value = formCyc || C.key;
 }
+// 1.21.2 : catégorie de remboursement (proche, achat, mutuelle…) : on choisit l'enveloppe à déduire
+const isRefundCat = c => !!c && (["proche", "rembachat", "mutuelle"].includes(c.id) || /rembours/.test(fold(c.name || "")));
 function fillRefundEnv(catId, value) {
   const cat = incCat(catId), v = value !== undefined ? value : (cat?.env && envById(cat.env) ? cat.env : "");
   $("f-renv").innerHTML = `<option value="">Aucune : argent en plus</option>` + S.budget.envelopes.map(e => `<option value="${esc(e.id)}">Déduire de « ${esc(e.name)} »</option>`).join("");
@@ -4614,7 +4616,7 @@ $("f-amount").addEventListener("input", () => { fitAmt(); renderCur(); fBal() })
 // 1.19 : champs rares derrière « Plus » ; un champ déjà rempli reste visible
 function fMoreKeep() {
   const k = (el, on) => { if (on) el?.classList.add("keep") };
-  k($("f-cur"), fCur !== "EUR"); k($("f-tagbox"), !!$("f-tag").value.trim()); k($("f-renv").closest("[data-more]"), !!$("f-renv").value);
+  k($("f-cur"), fCur !== "EUR"); k($("f-tagbox"), !!$("f-tag").value.trim()); k($("f-renv").closest("[data-more]"), !!$("f-renv").value || isRefundCat(incCat($("f-cat").value)));
   k($("f-trincrow"), fTrInc); k($("f-objrow"), !fObj); k($("f-bienbox"), !!$("f-bien").value);
   const any = [...$("expform").querySelectorAll("[data-more]")].some(x => !x.classList.contains("keep") && !x.hidden && !x.closest("[hidden]"));
   $("f-more").hidden = !any;
@@ -4780,7 +4782,7 @@ $("g-env").addEventListener("click", e => { const b = e.target.closest("[data-v]
   const pe = envById(b.dataset.v); if (pe?.kind === "prov" && provAcctOf(pe) && fAcct === "ccp") fAcct = provAcctOf(pe); renderAccChips() });
 $("f-to").addEventListener("change", () => { $("f-to").dataset.touched = "1" });
 $("f-label").addEventListener("change", () => { if (!$("f-to").dataset.touched) syncSaveTo() });
-$("g-cat").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; $("f-cat").value = b.dataset.v; $("g-cat").querySelectorAll(".gi").forEach(x => x.setAttribute("aria-pressed", String(x === b))); fillRefundEnv(b.dataset.v); renderFormCyc() });
+$("g-cat").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; $("f-cat").value = b.dataset.v; $("g-cat").querySelectorAll(".gi").forEach(x => x.setAttribute("aria-pressed", String(x === b))); fillRefundEnv(b.dataset.v); renderFormCyc(); fMoreKeep() });
 $("g-from").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; trFrom = b.dataset.v; if (trTo === trFrom) trTo = acctList().find(a => a.id !== trFrom)?.id || ""; renderTrGrids() });
 $("g-to").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; trTo = b.dataset.v; renderTrGrids() });
 $("f-troff").addEventListener("click", () => { if (!editing || sheetKind !== "tr") return; const snap = budgetSnap(), o = S.budget.transfers.find(x => x.id === editing); closeSheet(); ignoreMov("tr", o); commit(); toastUndo("Ne compte plus", snap) });
@@ -4897,7 +4899,7 @@ $("toast").addEventListener("click", e => {
    On passe de l'un à l'autre en glissant (le volet suit le doigt) ou avec les onglets du bas. Date et libellé en haut ; « Détails » ouvre
    le formulaire complet déjà rempli. Depuis un autre cycle que celui en cours, le mouvement compte dans ce cycle (étiquette « Cycle du … »). */
 let qGuess = null, qGuessT = null, qCurOrig = null, qTag = null;
-let qAmt = "", qIdx = 0, qAll = [false, false, false, false], qPlAcc = "", qAcc = "ccp", qObj = true, qFromId = "ccp", qCyc = "", qSal = false, qSwallow = false, qSwT = null;
+let qAmt = "", qIdx = 0, qAll = [false, false, false, false], qPlAcc = "", qAcc = "ccp", qObj = true, qFromId = "ccp", qCyc = "", qSal = false, qRef = null, qSwallow = false, qSwT = null;
 const QK = ["exp", "inc", "tr", "pl"];
 // 1.18 : enveloppe devinée d'après le libellé (les dépenses passées au libellé proche, les plus récentes comptent plus)
 const GUESS_STOP = new Set(["les", "des", "pour", "avec", "chez", "une", "aux", "sur", "par", "du", "de", "la", "le"]);
@@ -4975,8 +4977,11 @@ function renderQPanes() {
   $("q-envs").innerHTML = (qb ? `<button type="button" class="qenv qguess" data-qbien="${esc(qb.a.id)}" data-bk="${qb.bk}" style="--c:${okColor(qb.a.color) ? qb.a.color : BIEN_COLOR}">${acctBadge(okColor(qb.a.color) ? qb.a.color : BIEN_COLOR, bienIcon(qb.a))}<span class="qtl">${esc(qb.a.name)}<small>${BK_NAMES[qb.bk]}</small></span></button>` : "") + envs.map(e => qTile("data-qenv", e.id, e.name, envIcon(e), envColor(e)).replace('class="qenv"', `class="qenv${e.id === qGuess ? " qguess" : ""}"`)).join("") + qMore(0);
   // Entrée : catégories (Salaire en tête) ; pour un salaire sans cycle choisi, on demande le cycle
   const C = cycleOf(parseYmd(qDate())), N = shiftCycle(C, 1);
-  $("q-cats").classList.toggle("all", qAll[1] && !qSal);
-  $("q-cats").innerHTML = qSal
+  $("q-cats").classList.toggle("all", qAll[1] && !qSal && !qRef);
+  const rc = qRef && incCat(qRef), lastRef = rc && [...S.budget.incomes].filter(i => i.cat === rc.id && envById(i.env)).sort((x, y) => (y.at || 0) - (x.at || 0))[0]?.env;
+  const refEnvs = rc ? [...new Set([guessEnv($("q-label").value), lastRef, ...topEnvs(8).map(e => e.id)].filter(id => id && envById(id) && envById(id).kind !== "save" && envById(id).kind !== "prov"))].slice(0, 5).map(envById) : [];
+  $("q-cats").innerHTML = rc ? refEnvs.map(e => qTile("data-qref", e.id, e.name, envIcon(e), envColor(e))).join("") + `<button type="button" class="qenv" data-qref="" style="--c:var(--c-rev)"><span class="eic">${ico("euro")}</span><span>Aucune<small>argent en plus</small></span></button>`
+    : qSal
     ? `<button type="button" class="qenv" data-qsal="${C.key}" style="--c:var(--c-rev)"><span class="eic">${ico("briefcase")}</span><span>Ce cycle<small>${esc(fmtDay(C.start))}</small></span></button><button type="button" class="qenv" data-qsal="${N.key}" style="--c:var(--c-rev)"><span class="eic">${ico("calendar")}</span><span>Cycle suivant<small>${esc(fmtDay(N.start))}</small></span></button>`
     : (qAll[1] ? S.budget.incomeCats : topCats(4)).map(c => qTile("data-qcat", c.id, c.name, catIcon(c), "var(--c-rev)")).join("") + qMore(1);
   // Virement : compte de départ, comptes / biens / crédits d'arrivée
@@ -4995,7 +5000,7 @@ function renderQPanes() {
   $("q-pacc").innerHTML = PA.map(a => accChip(a, qPlAcc, "data-qpacc")).join("");
   $("q-pops").innerHTML = PA.length ? plOps(qPlAcc).map(([op, n, ic, c]) => `<button type="button" class="qenv" data-qpop="${op}" style="--c:${c}"><span class="eic">${ico(ic)}</span><span class="qtl">${n}<small class="num" data-qpafter="${op}"></small></span></button>`).join("")
     : `<div class="notice" style="grid-column:1/-1">Aucun compte de placement</div><button type="button" class="qenv more" data-qpnew><span class="eic" style="--c:var(--muted)">${ico("dots")}</span><span>Compte</span></button>`;
-  $("q-pad").hidden = !!qAll[qIdx] && !(qIdx === 1 && qSal);
+  $("q-pad").hidden = !!qAll[qIdx] && !(qIdx === 1 && (qSal || qRef));
   qBals(); qFit();
 }
 // 1.19 : solde d'un compte maintenant (null si inconnu)
@@ -5061,7 +5066,7 @@ function qGo(i, anim = true) {
   qFit();
 }
 function openQ(kind = "exp") {
-  roEnd(); qAmt = ""; qAll = [false, false, false, false]; qPlAcc = ""; qSal = false; qAcc = "ccp"; qObj = true; qFromId = "ccp"; qCurOrig = null; qTag = null;
+  roEnd(); qAmt = ""; qAll = [false, false, false, false]; qPlAcc = ""; qSal = false; qRef = null; qAcc = "ccp"; qObj = true; qFromId = "ccp"; qCurOrig = null; qTag = null;
   qCyc = targetCycle(); $("q-date").value = todayKey(); $("q-label").value = "";
   renderQ(); renderQMeta(); $("qsheet").hidden = false; renderQPanes(); qGo(Math.max(0, QK.indexOf(kind)), false);
 }
@@ -5103,15 +5108,16 @@ function qSave(envId) {
   S.budget.expenses.push(x); lastEnv = e.id;
   qDone(`${fmtEUR(v)} · ${e.name}${acc !== "ccp" ? " · " + (acctById(acc)?.name || "") : ""}${cycTxt(cyc)}`, snap, cyc, date);
 }
-function qSaveInc(catId, cycKey) {
+function qSaveInc(catId, cycKey, envId) {
   const v = qNeedAmount(), c = incCat(catId); if (!v || !c) return;
+  if (envId === undefined && isRefundCat(c) && !(c.env && envById(c.env))) { qRef = c.id; renderQPanes(); return }   // 1.21.2 : déduire de quelle enveloppe ?
   // Salaire : on demande à quel cycle il revient (sauf saisie depuis un autre cycle)
   if (c.id === "salaire" && cycKey === undefined && !qCyc) { qSal = true; renderQPanes(); return }
   const snap = budgetSnap(), q = qCommon(), cyc = cycKey !== undefined ? (cycKey !== cycleOf(parseYmd(q.date)).key ? cycKey : "") : q.cyc;
-  const it = { id: rid(), amount: v, date: q.date, cat: c.id, env: c.env && envById(c.env) ? c.env : "", label: q.label, at: Date.now() };
+  const it = { id: rid(), amount: v, date: q.date, cat: c.id, env: envId !== undefined ? (envById(envId) ? envId : "") : c.env && envById(c.env) ? c.env : "", label: q.label, at: Date.now() };
   if (cyc) it.cyc = cyc;
-  S.budget.incomes.push(it); lastCat = c.id; qSal = false;
-  qDone(`+${fmtEUR(v)} · ${c.name}${cycTxt(cyc)}`, snap, cyc, q.date);
+  S.budget.incomes.push(it); lastCat = c.id; qSal = false; qRef = null;
+  qDone(`+${fmtEUR(v)} · ${c.name}${it.env ? " / " + (envById(it.env)?.name || "") : ""}${cycTxt(cyc)}`, snap, cyc, q.date);
 }
 let qTrInc = false;
 $("q-trinc").addEventListener("click", e => { e.stopPropagation(); qTrInc = !qTrInc; $("q-trinc").setAttribute("aria-checked", String(qTrInc)) });
@@ -5129,7 +5135,7 @@ $("qsheet").addEventListener("click", e => {
   if (e.target.closest("[data-qclose]")) { closeQ(); return }
   const k = e.target.closest("[data-qk]"); if (k) { qKey(k.dataset.qk); return }
   if (e.target.closest("[data-qdetails]")) { qFull(); return }
-  const t = e.target.closest("[data-qt]"); if (t) { qSal = false; renderQPanes(); qGo(+t.dataset.qt); return }
+  const t = e.target.closest("[data-qt]"); if (t) { qSal = false; qRef = null; renderQPanes(); qGo(+t.dataset.qt); return }
   const all = e.target.closest("[data-qall]"); if (all) { const i = +all.dataset.qall; qAll[i] = !qAll[i]; renderQPanes(); qGo(qIdx); return }
   const ac = e.target.closest("[data-qacc]"); if (ac) { qAcc = ac.dataset.qacc; renderQPanes(); return }
   const fr = e.target.closest("[data-qfrom]"); if (fr) { qFromId = fr.dataset.qfrom; renderQPanes(); return }
@@ -5145,6 +5151,7 @@ $("qsheet").addEventListener("click", e => {
   if (e.target.closest("#q-obj")) { qObj = !qObj; $("q-obj").setAttribute("aria-checked", String(qObj)); return }
   if (e.target.closest("#q-cyc")) { qCyc = ""; renderQMeta(); return }
   const sal = e.target.closest("[data-qsal]"); if (sal) { qSaveInc("salaire", sal.dataset.qsal); return }
+  const rf = e.target.closest("[data-qref]"); if (rf && qRef) { qSaveInc(qRef, undefined, rf.dataset.qref); return }
   const b = e.target.closest("[data-qenv]"); if (b) { qSave(b.dataset.qenv); return }
   const c = e.target.closest("[data-qcat]"); if (c) { qSaveInc(c.dataset.qcat); return }
   const to = e.target.closest("[data-qto]"); if (to) qSaveTr(to.dataset.qto);
@@ -5199,7 +5206,7 @@ $("q-label").addEventListener("keydown", e => {
     qSwallow = true; clearTimeout(qSwT); qSwT = setTimeout(() => { qSwallow = false }, 350);
     if (mode === "down") { if (dy > 90) { card.style.transform = ""; closeQ(); return } card.style.transition = "transform .2s ease"; card.style.transform = ""; return }
     const j = Math.max(0, Math.min(QK.length - 1, Math.abs(dx) > Math.min(70, w * .22) ? qIdx + (dx < 0 ? 1 : -1) : qIdx));
-    if (j !== qIdx) { qSal = false; haptic(8) } qGo(j);
+    if (j !== qIdx) { qSal = false; qRef = null; haptic(8) } qGo(j);
   };
   card.addEventListener("touchend", end); card.addEventListener("touchcancel", () => { g = null; card.style.transform = ""; qGo(qIdx) });
 }
@@ -6566,14 +6573,16 @@ function openAcct(id) {
   $("a-kind").innerHTML = NATURES.filter(n => n.id !== "courant").map(n => `<option value="${n.id}">${esc(n.name)}</option>`).join("");
   $("a-name").value = a?.name || "";
   // solde à la date affichée (les mouvements saisis après cette date s'y ajoutent à l'enregistrement)
-  $("a-bal").value = isCcp ? (S.budget.ccp ? fmtIn(S.budget.ccp.balance) : "") : (a ? fmtIn(round2(a.balance - trNetAfter(a.id, a.date || "0000"))) : "");
-  $("a-date").value = isCcp ? (S.budget.ccp?.date || ymd(new Date())) : (a?.date || ymd(new Date()));
+  // 1.21.2 : compte (hors compte courant) : valeur d'aujourd'hui, mouvements compris, à la date du jour
+  $("a-bal").value = isCcp ? (S.budget.ccp ? fmtIn(S.budget.ccp.balance) : "") : (a ? fmtIn(round2(a.balance - trNetAfter(a.id, todayKey()))) : "");
+  $("a-date").value = isCcp ? (S.budget.ccp?.date || ymd(new Date())) : ymd(new Date());
+  acBalTyped = false;
   $("a-goal").value = a && +a.goal ? fmtIn(a.goal) : "";
   $("a-kind").value = a?.kind || "epargne";
   acColor = isCcp ? S.budget.ccpLook.color : a ? a.color : KIND_COLOR.epargne;
   acIcon = isCcp ? S.budget.ccpLook.icon : a ? a.icon : KIND_ICON.epargne;
   acHold = holdOf(a).filter(h => h.qty > 1e-9).map(h => ({ ...h }));
-  if (a && isLive(a)) { $("a-bal").value = fmtIn(round2(acctTotal(a) - trNetAfter(a.id, a.date || "0000"))); $("a-ballabel").textContent = "Valeur totale (€)" }
+  if (a && isLive(a)) { $("a-bal").value = fmtIn(round2(acctTotal(a) - trNetAfter(a.id, todayKey()))); $("a-ballabel").textContent = "Valeur totale (€)" }
   renderAcHold();
   const cc = isCcp && ccpEstimate();
   $("a-note").textContent = isCcp ? (cc ? `Estimé : ${fmtEUR(cc.value)} / +${fmtEUR(cc.inc)} entrées / −${fmtEUR(cc.out)} sorties` : "Solde affiché par la banque") : "";
@@ -6583,7 +6592,7 @@ function openAcct(id) {
 }
 const closeAcct = () => { $("acsheet").hidden = true; acEdit = null };
 // 1.19 : solde changé à la main : l'écart va dans l'historique (ajustement, gain / perte, intérêts ou frais)
-let acAdjK = "adj";
+let acAdjK = "adj", acBalTyped = false;
 function acAdjDiff() {
   const a = acEdit && acEdit !== "ccp" ? S.budget.savings.find(x => x.id === acEdit) : null; if (!a || isLive(a) || acHold.some(r => r.sym && r.qty > 0)) return 0;
   const bal = toNum($("a-bal").value), date = $("a-date").value || ymd(new Date()); if (!$("a-bal").value.trim() || !isFinite(bal)) return 0;
@@ -6596,7 +6605,13 @@ function renderAcAdj() {
   $("a-adjv").textContent = (d > 0 ? "+" : "−") + fmtEUR(Math.abs(d));
   $("a-adjk").innerHTML = K.map(([k, n]) => `<button type="button" data-adjk="${k}" aria-pressed="${k === acAdjK}">${n}</button>`).join("");
 }
-$("a-bal").addEventListener("input", renderAcAdj); $("a-date").addEventListener("change", renderAcAdj);
+$("a-bal").addEventListener("input", () => { acBalTyped = true; renderAcAdj() });
+// Autre date choisie, solde pas encore retouché : le champ montre la valeur à cette date
+$("a-date").addEventListener("change", () => {
+  const a = acEdit && acEdit !== "ccp" ? S.budget.savings.find(x => x.id === acEdit) : null, d = $("a-date").value;
+  if (a && !acBalTyped && /^\d{4}-\d{2}-\d{2}$/.test(d)) $("a-bal").value = fmtIn(round2((isLive(a) ? acctTotal(a) : +a.balance || 0) - trNetAfter(a.id, d)));
+  renderAcAdj();
+});
 $("a-adjk").addEventListener("click", e => { const b = e.target.closest("[data-adjk]"); if (b) { acAdjK = b.dataset.adjk; renderAcAdj() } });
 const isPlacement = a => ["titres", "crypto"].includes(a.kind) || acctLevel(a) === "plac";
 let plSign = 1;
@@ -6708,7 +6723,9 @@ $("a-kind").addEventListener("change", () => renderAcHold());
 $("a-kind").addEventListener("change", e => { if (!acEdit) { acIcon = KIND_ICON[e.target.value] || acIcon; acColor = KIND_COLOR[e.target.value] || acColor; renderAcPickers() } if (!acLevelSet) { acLevel = LEVEL_DEF[e.target.value] || "liq"; renderAcLevel() } });
 $("acform").addEventListener("submit", e => {
   e.preventDefault();
-  const isCcp = acEdit === "ccp", bal = toNum($("a-bal").value), date = $("a-date").value || ymd(new Date());
+  const isCcp = acEdit === "ccp"; let bal = toNum($("a-bal").value), date = $("a-date").value || ymd(new Date());
+  // 1.21.2 : solde ni retouché ni daté autrement : on garde le dernier relevé (sa date et son montant)
+  if (!isCcp) { const a0 = acEdit && S.budget.savings.find(x => x.id === acEdit); if (a0 && a0.date && !acBalTyped && date === todayKey()) { date = a0.date; bal = round2((isLive(a0) ? acctTotal(a0) : +a0.balance || 0) - trNetAfter(a0.id, a0.date)) } }
   if (isCcp) {
     if ($("a-bal").value.trim() && !isFinite(bal)) { $("a-err").textContent = "Solde illisible."; return }
     if (isFinite(bal)) S.budget.ccp = { balance: round2(bal), date, at: Date.now() };
@@ -6716,6 +6733,11 @@ $("acform").addEventListener("submit", e => {
   } else {
     const name = $("a-name").value.trim(); if (!name) { $("a-err").textContent = "Donnez un nom au compte."; $("a-name").focus(); return }
     let a = acEdit && S.budget.savings.find(x => x.id === acEdit);
+    if (a && a.date && !acBalTyped && !isLive(a) && !acHold.some(r => r.sym && r.qty > 0) && isFinite(bal) && Math.abs(round2(bal + trNetAfter(a.id, date)) - (+a.balance || 0)) < 0.005) {
+      // solde inchangé : seulement le nom, la couleur, l'objectif… (la date du dernier relevé reste)
+      Object.assign(a, { name, goal: Math.max(0, parseNum($("a-goal").value)), kind: $("a-kind").value, color: acColor, icon: acIcon }); if (acLevelSet) a.level = acLevel;
+      closeAcct(); commit(); toast("Compte enregistré."); return;
+    }
     if (!a) { a = { id: rid() }; S.budget.savings.push(a) }
     else if (a.date && date > a.date && !isLive(a)) { const old = round2((+a.balance || 0) - trNetAfter(a.id, a.date)); a.bhist = [...(a.bhist || []).filter(x => x.d !== a.date), { d: a.date, v: old }].sort((x, y) => x.d.localeCompare(y.d)).slice(-60) }
     const rows = acHold.filter(h => h.sym && h.qty > 0), wasLive = isLive(a);
@@ -8693,7 +8715,7 @@ async function gsFetch(auto) {
     const id = sheetIdOf(S.gs.sheet);
     const meta = await gsGet(id + "?fields=sheets.properties.title");
     const titles = (meta.sheets || []).map(x => x.properties.title), find = re => titles.find(t => re.test(fold(t)));
-    const want = [["mv", find(/^mouvements?/), "A1:L3000"], ["bu", find(/^budget/), "A1:C300"], ["pf", find(/^portefeuille/), "A1:G300"], ["so", find(/^soldes?/), "A1:G100"], ["tx", find(/^(transactions?|operations?)( |$)/), "A1:L3000"], ["cr", find(/^credits?( |$)/), "A1:J50"]].filter(x => x[1]);
+    const want = [["mv", find(/^mouvements?/), "A1:L3000"], ["bu", find(/^budget/), "A1:D300"], ["pf", find(/^portefeuille/), "A1:G300"], ["so", find(/^soldes?/), "A1:G100"], ["tx", find(/^(transactions?|operations?)( |$)/), "A1:L3000"], ["cr", find(/^credits?( |$)/), "A1:J50"]].filter(x => x[1]);
     if (!want.length) throw new Error("Aucun onglet « Mouvements », « Budget », « Portefeuille », « Soldes » ou « Transactions » dans ce tableau.");
     const q = want.map(([, t, r]) => "ranges=" + encodeURIComponent(`'${t.replace(/'/g, "''")}'!${r}`)).join("&");
     const data = await gsGet(id + "/values:batchGet?" + q + "&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING");
@@ -8899,7 +8921,9 @@ function gsApply(v) {
   const snap = () => JSON.stringify([S.budget, S.invest.portfolio, S.invest.tx, S.invest.freeCash, S.gs]), before = snap();
   gsMovements(v.mv || [], res);
   res.loans = applyLoanRows(gsLoanRows(v.cr || []));
-  const bRows = gsBudgetRows(v.bu || []), bh = bRows.length ? hashStr(JSON.stringify(bRows.map(r => [fold(r.name), r.amount, r.kind]))) : "";
+  const bRows = gsBudgetRows(v.bu || []), bh = bRows.length ? hashStr(JSON.stringify(bRows.map(r => [fold(r.name), r.amount, r.kind, r.cyc || ""]))) : "";
+  // 1.21.2 : empreinte avec le cycle ; onglet inchangé depuis la dernière lecture (ancienne empreinte) et sans cycle : rien à appliquer
+  if (bRows.length && bh !== S.gs.budgetHash && !bRows.some(r => r.cyc) && S.gs.budgetHash === hashStr(JSON.stringify(bRows.map(r => [fold(r.name), r.amount, r.kind])))) S.gs.budgetHash = bh;
   gsPending = null;
   if (bRows.length && bh !== S.gs.budgetHash) {
     if (!budgetDiffers(bRows)) S.gs.budgetHash = bh;
