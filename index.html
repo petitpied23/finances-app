@@ -950,6 +950,11 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left }
 .calday .ev i { width: 8px; height: 8px; border-radius: 99px; background: var(--c) }
 .calday .ev .del { border: 0; background: none; color: var(--muted); font-size: .95rem; min-height: 28px }
 .chup { color: var(--warn); font-weight: 600; white-space: nowrap }
+/* 1.22 : charges annuelles */
+.chy { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: .68rem; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); vertical-align: 1px; white-space: nowrap }
+.chg.chout .cbox { visibility: hidden }
+.chgtot { margin-top: 8px; line-height: 1.5 }
+.stat select { width: 100% }
 .recap { display: flex; flex-direction: column; gap: 10px; background: color-mix(in srgb, var(--c-sav) 10%, var(--surface)) }
 .recap .rt { display: flex; justify-content: space-between; align-items: center; gap: 10px }
 .recap .rt b { font-size: 1.02rem }
@@ -2026,8 +2031,10 @@ span.eamt { white-space: nowrap }
   <form class="sheetcard" id="chform" novalidate>
     <h2 id="chtitle">Charge</h2>
     <label class="field" id="ch-namebox"><span class="small muted">Nom</span><input id="ch-name" type="text" autocomplete="off" placeholder="Ex. Loyer"></label>
+    <div class="seg" id="ch-freq" role="group" aria-label="Fréquence"><button type="button" data-chf="m" aria-pressed="true">Chaque mois</button><button type="button" data-chf="y" aria-pressed="false">Chaque année</button></div>
     <div class="stats">
-      <label class="stat"><span class="eyebrow">Montant (€)</span><input id="ch-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+      <label class="stat" id="ch-amtbox"><span class="eyebrow">Montant (€)</span><input id="ch-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+      <label class="stat" id="ch-monthbox" hidden><span class="eyebrow">Mois</span><select id="ch-month"><option value="1">janvier</option><option value="2">février</option><option value="3">mars</option><option value="4">avril</option><option value="5">mai</option><option value="6">juin</option><option value="7">juillet</option><option value="8">août</option><option value="9">septembre</option><option value="10">octobre</option><option value="11">novembre</option><option value="12">décembre</option></select></label>
       <label class="stat" id="ch-daybox"><span class="eyebrow">Jour prévu</span><input id="ch-day" type="number" min="1" max="31" inputmode="numeric" placeholder="—"></label>
       <label class="stat" id="ch-datebox"><span class="eyebrow">Payée le</span><input id="ch-date" type="date"></label>
     </div>
@@ -2110,7 +2117,7 @@ span.eamt { white-space: nowrap }
 
 <script>
 "use strict";
-const APP_VERSION = "1.21.2";
+const APP_VERSION = "1.22";
 const FB_VERSION = "10.12.2"; // SDK Firebase chargé depuis gstatic uniquement si la synchronisation est configurée
 const LS = { state: "fin.state", fb: "fin.firebase", dev: "fin.device", link: "fin.linked", lastSync: "fin.lastsync" };
 const CLASSES = [{ id: "stocks", c: "#2346d8" }, { id: "bonds", c: "#7a4fd0" }, { id: "gold", c: "#c99a0a" }, { id: "cash", c: "#138a5b" }];
@@ -2595,7 +2602,7 @@ function normalize(s) {
   if (!b.ccp || typeof b.ccp !== "object" || !b.ccp.date) b.ccp = null;
   if (!Array.isArray(b.transfers)) b.transfers = [];                  // { id, date, amount, from, to, label, at } : virements entre comptes
   if (!Array.isArray(b.charges)) b.charges = [];
-  b.charges = b.charges.filter(c => c && c.id).map(c => ({ ...c, name: String(c.name || "Charge"), amount: round2(Math.max(0, +c.amount || 0)), day: Math.min(31, Math.max(0, Math.round(+c.day) || 0)), ...(/^\d{4}-\d{2}-\d{2}$/.test(c.from || "") ? { from: c.from } : {}) })).map(c => { if (!c.from) delete c.from; return c });
+  b.charges = b.charges.filter(c => c && c.id).map(c => ({ ...c, name: String(c.name || "Charge"), amount: round2(Math.max(0, +c.amount || 0)), day: Math.min(31, Math.max(0, Math.round(+c.day) || 0)), ...(/^\d{4}-\d{2}-\d{2}$/.test(c.from || "") ? { from: c.from } : {}) })).map(c => { if (!c.from) delete c.from; if (c.freq === "y") c.month = Math.min(12, Math.max(1, Math.round(+c.month) || 1)); else { delete c.freq; delete c.month } return c });
   if (!Array.isArray(b.goals)) b.goals = [];
   // 1.16 : biens, crédits, objectif d'épargne fixe, seuil de sécurité ; catégorie « Salaire » (paie, éventuellement reçue en avance)
   if (!Array.isArray(b.assets)) b.assets = [];
@@ -2612,7 +2619,7 @@ function normalize(s) {
     else { const id = b.envelopes.some(e => e.id === "charges") ? "charges-" + b.envelopes.length : "charges"; b.envelopes.unshift({ id, name: "Charges", planned: 0, kind: "spend", icon: "repeat", color: ENV_COLORS[b.envelopes.length % ENV_COLORS.length] }); b.chargesEnv = id }
   }
   const chEnv = b.envelopes.find(e => e.id === b.chargesEnv);
-  if (chEnv && b.charges.length) chEnv.planned = round2(b.charges.filter(c => chOn(c)).reduce((t, c) => t + c.amount, 0));
+  if (chEnv && b.charges.length) chEnv.planned = round2(b.charges.filter(c => chOn(c) && c.freq !== "y").reduce((t, c) => t + c.amount, 0));   // 1.22 : charges mensuelles ; les annuelles s'ajoutent dans leur cycle
   b.ccpLook = { color: KIND_COLOR.courant, icon: "cash", ...(b.ccpLook && typeof b.ccpLook === "object" ? b.ccpLook : {}) };
   b.savings.forEach(a => { if (!NATURES.some(n => n.id === a.kind) || a.kind === "courant") a.kind = guessKind(a.name) === "courant" ? "epargne" : guessKind(a.name); if (!okColor(a.color)) a.color = KIND_COLOR[a.kind]; if (!ICONS[a.icon]) a.icon = KIND_ICON[a.kind] });   // { balance, date: "AAAA-MM-JJ", at } : dernier solde réel du compte courant
   b.payday = Math.min(31, Math.max(1, Math.round(+b.payday) || 25));
@@ -2654,7 +2661,7 @@ function commit(rerender = true) {
 // Tant qu'il y a des charges, le prévu de leur enveloppe est leur somme
 function syncChargesPlanned() {
   const b = S.budget, e = b.envelopes.find(x => x.id === b.chargesEnv);
-  if (e && b.charges.length) e.planned = round2(b.charges.filter(c => chOn(c)).reduce((t, c) => t + (+c.amount || 0), 0));
+  if (e && b.charges.length) e.planned = round2(b.charges.filter(c => chOn(c) && c.freq !== "y").reduce((t, c) => t + (+c.amount || 0), 0));
 }
 // Données reçues d'un autre appareil : on les applique sans les renvoyer.
 let renderLater = false;
@@ -3115,7 +3122,12 @@ function shiftPeriod(dir) {
 }
 // 1.21 : montant prévu par cycle. e.planned = montant habituel (cycle en cours et suivants) ; e.phist = [{ k: clé du cycle, v }] : les cycles
 // d'avant un changement gardent leur montant ; e.pcyc = { clé: montant } : « ce cycle seulement »
+// 1.22 : enveloppe Charges : + les charges annuelles qui tombent dans le cycle
 function plannedFor(e, C) {
+  const v = plannedBase(e, C);
+  return e && C && C.start && C.end && e.id === S.budget.chargesEnv && S.budget.charges.length ? round2(v + chYearIn(C)) : v;
+}
+function plannedBase(e, C) {
   if (!e) return 0; if (e.kind === "prov" || !C?.key) return +e.planned || 0;
   const k = C.key; if (e.pcyc && e.pcyc[k] !== undefined) return +e.pcyc[k] || 0;
   const H = e.phist; if (H && H.length && k < H[H.length - 1].k) { let v = +H[0].v || 0; H.forEach(x => { if (x.k <= k) v = +x.v || 0 }); return v }
@@ -3848,10 +3860,12 @@ function updateSummary(pi = periodInfo()) {
   $("b-outbar").style.width = fill(s.spend, s.outTarget) + "%"; $("b-outbar").className = full ? "over" : "t-exp";
   $("b-savbar").style.width = fill(st.saved, s.savTarget) + "%";
   // Compte courant (solde réel le plus récent + mouvements depuis) et ce qui y est déjà réservé ce cycle
-  const cc = ccpEstimate(), toSave = cyc && s.cur ? s.toSave || 0 : 0, chLeft = cyc && s.cur ? s.chLeft || 0 : 0, res = cyc && s.cur ? s.res || 0 : 0, pvR = cyc && s.cur ? (s.prov || 0) + (s.provDue || 0) : 0;
-  $("b-ccp").classList.remove("warn");
+  // 1.22 : seulement le nom et le montant ; solde relevé il y a plus de 14 jours : montant en orange (un toucher ouvre la fiche pour le mettre à jour)
+  const cc = ccpEstimate(), stale = !!cc && dayDiff(parseYmd(S.budget.ccp.date), new Date()) > 14;
+  $("b-ccp").classList.toggle("warn", stale && cc.value >= 0);
+  $("b-ccp").title = stale ? `Solde du ${dmIso(S.budget.ccp.date)} à mettre à jour` : "";
   $("b-ccp").innerHTML = cc
-    ? `<span><span class="small muted">Compte courant</span><small>${[dayDiff(parseYmd(S.budget.ccp.date), new Date()) > 14 ? `<span style="color:var(--warn)">solde du ${dmIso(S.budget.ccp.date)} à mettre à jour</span>` : "", toSave > 0.005 ? `${fmtEUR(toSave)} à virer` : "", chLeft > 0.005 ? `${fmtEUR(chLeft)} de charges à passer` : "", res > 0.005 ? `${fmtEUR(res)} pour le cycle suivant` : "", pvR > 0.005 ? `${fmtEUR(pvR)} de provisions` : ""].filter(Boolean).join(" / ")}</small></span><b${cc.value < 0 ? ' style="color:var(--down)"' : ""}>${fmtEUR(cc.value)}</b>`
+    ? `<span class="small muted">Compte courant</span><b${cc.value < 0 ? ' style="color:var(--down)"' : ""}>${fmtEUR(cc.value)}</b>`
     : `<span><span class="small muted">Compte courant</span><small>Solde à indiquer</small></span><b style="font-family:var(--body);font-size:.85rem;color:var(--accent)">Ajouter ›</b>`;
   $("b-out").textContent = fmtEUR(s.spend); $("b-outnote").textContent = s.outNote; $("b-revnote").hidden = !s.revNote; $("b-outnote").hidden = !s.outNote; $("b-savenote").hidden = !s.savedNote;
   $("b-saved").textContent = fmtEUR(st.saved); $("b-savenote").innerHTML = s.savedNote;
@@ -3907,7 +3921,21 @@ function chargeDay(ch) {
   S.budget.expenses.forEach(e => { if ((e.charge === ch.id || (n.length >= 3 && e.env === envId && fold(e.label).includes(n))) && e.date > best) best = e.date });
   return best ? +best.slice(8, 10) : 0;
 }
+// 1.22 : charge annuelle (freq "y", month 1-12, day) : seulement dans le cycle qui contient sa date (29/02 → 28/02 hors année bissextile)
+const chYearly = ch => !!ch && ch.freq === "y";
+function chargeDuesY(ch, c) {
+  const d = chargeDay(ch), m = Math.min(12, Math.max(1, +ch.month || 1)) - 1; if (!d) return [];
+  const s = midnight(c.start), out = [];
+  for (let y = s.getFullYear(); y <= c.end.getFullYear(); y++) { const x = new Date(y, m, Math.min(d, new Date(y, m + 1, 0).getDate())); if (x >= s && x <= c.end && (!ch.from || ymd(x) >= ch.from)) out.push(x) }
+  return out;
+}
+// Montant d'une charge ramené au mois (annuelle ÷ 12) ; date « 15 déc. » d'une annuelle
+const chMonthly = ch => chYearly(ch) ? (+ch.amount || 0) / 12 : (+ch.amount || 0);
+const chYDate = ch => fmtDay(new Date(2000, Math.min(12, Math.max(1, +ch.month || 1)) - 1, Math.max(1, chargeDay(ch) || 1)));
+// Charges annuelles qui tombent dans le cycle (ajoutées au prévu de l'enveloppe Charges de ce cycle)
+const chYearIn = C => round2(S.budget.charges.filter(ch => chYearly(ch) && chOn(ch, ymd(C.end))).reduce((t, ch) => t + (+ch.amount || 0) * chargeDuesY(ch, C).length, 0));
 function chargeDue(ch, c) {
+  if (chYearly(ch)) return chargeDuesY(ch, c)[0] || null;
   const d = chargeDay(ch); if (!d) return null;
   for (let k = 0; k < 2; k++) {
     const y = c.start.getFullYear(), m = c.start.getMonth() + k, x = new Date(y, m, Math.min(d, new Date(y, m + 1, 0).getDate()));
@@ -3920,6 +3948,7 @@ function chargeDue(ch, c) {
 const chBase = id => String(id || "").split("#")[0];
 const chOf = o => S.budget.charges.find(x => x.id === (o.base || o.id)) || o;
 function chargeDues(ch, c) {
+  if (chYearly(ch)) return chargeDuesY(ch, c);
   const d = chargeDay(ch); if (!d) return [null];
   const s = midnight(c.start), out = [];
   for (let k = 0; k < 3; k++) { const y = s.getFullYear(), m = s.getMonth() + k, x = new Date(y, m, Math.min(d, new Date(y, m + 1, 0).getDate())); if (x >= s && x <= c.end && (!ch.from || ymd(x) >= ch.from)) out.push(x) }
@@ -3956,7 +3985,10 @@ function renderCharges() {
 function openCharge(mode, id) {
   const B = S.budget, ch = id ? B.charges.find(x => x.id === chBase(id)) : null; if (mode === "check" && !ch) return;
   const c = viewCycle, cs = ch ? chargeStatus(c) : null, e = cs ? cs.paid[id] : null, occ = cs?.occs.find(o => o.id === id), check = mode === "check";
-  chEdit = { mode, id: ch?.id || null, occ: id, exp: e?.id || null };
+  chEdit = { mode, id: ch?.id || null, occ: id, exp: e?.id || null, freq: ch?.freq === "y" ? "y" : "m" };
+  // 1.22 : fréquence (pas pour une mensualité de crédit) ; mois d'une charge annuelle
+  const isLoanCh = !!ch && S.budget.loans.some(l => l.charge === ch.id);
+  $("ch-freq").hidden = check || isLoanCh; $("ch-month").value = String(ch?.month || new Date().getMonth() + 1); chFreqShow();
   $("chtitle").textContent = check ? ch.name : ch ? "Modifier la charge" : "Nouvelle charge";
   $("ch-namebox").hidden = check; $("ch-daybox").hidden = check; $("ch-datebox").hidden = !check;
   $("ch-name").value = ch?.name || "";
@@ -3970,6 +4002,14 @@ function openCharge(mode, id) {
   setTimeout(() => { const f = check || ch ? $("ch-amount") : $("ch-name"); f.focus(); if (check) f.select?.() }, 60);
 }
 const closeCharge = () => { $("chsheet").hidden = true; chEdit = null };
+// 1.22 : Chaque mois / Chaque année (mois + jour)
+function chFreqShow() {
+  const t = chEdit, y = !!t && t.mode !== "check" && t.freq === "y";
+  $("ch-freq").querySelectorAll("[data-chf]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.chf === (y ? "y" : "m"))));
+  $("ch-monthbox").hidden = !y; $("ch-amtbox").style.gridColumn = y ? "1 / -1" : "";
+  $("ch-daybox").querySelector(".eyebrow").textContent = y ? "Jour" : "Jour prévu";
+}
+$("ch-freq").addEventListener("click", e => { const b = e.target.closest("[data-chf]"); if (!b || !chEdit) return; chEdit.freq = b.dataset.chf; chFreqShow() });
 $("chsheet").addEventListener("click", e => { if (e.target.closest("[data-chclose]")) closeCharge() });
 $("chform").addEventListener("submit", e => {
   e.preventDefault(); const B = S.budget, t = chEdit; if (!t) return;
@@ -3987,7 +4027,11 @@ $("chform").addEventListener("submit", e => {
   }
   const name = $("ch-name").value.trim(); if (!name) { $("ch-err").textContent = "Nom ?"; $("ch-name").focus(); return }
   const day = Math.min(31, Math.max(0, Math.round(+$("ch-day").value) || 0)), ch = t.id && B.charges.find(x => x.id === t.id);
-  if (ch) Object.assign(ch, { name, amount: Math.max(0, amount), day }); else B.charges.push({ id: rid(), name, amount: Math.max(0, amount), day });
+  const yearly = t.freq === "y" && !$("ch-freq").hidden, month = Math.min(12, Math.max(1, Math.round(+$("ch-month").value) || 1));
+  if (yearly && !day) { $("ch-err").textContent = "Jour ?"; $("ch-day").focus(); return }
+  const F = yearly ? { freq: "y", month } : {};
+  if (ch) { Object.assign(ch, { name, amount: Math.max(0, amount), day }, F); if (!yearly) { delete ch.freq; delete ch.month } }
+  else B.charges.push({ id: rid(), name, amount: Math.max(0, amount), day, ...F });
   ensureChargesEnv(); closeCharge(); commit(); toast(ch ? "Charge modifiée" : "Charge ajoutée");
 });
 $("ch-del").addEventListener("click", e => {
@@ -4085,14 +4129,17 @@ function renderEnv() {
     const rows = todo.map(ch => {
       const d = due(ch), late = d && d < today;
       return `<div class="chg${late ? " late" : ""}" data-ch="${esc(ch.id)}"><button type="button" class="cbox" data-chk aria-pressed="false" aria-label="${esc(ch.name)} : à cocher">✓</button>
-        <button type="button" class="cmain" data-chedit><b>${esc(ch.name)}</b><small${late ? ' style="color:var(--warn)"' : ""}>${d ? `${+ch.day ? "le" : "vers le"} ${dmDate(d)}${late ? " / en retard" : ""}` : "à payer"}${chargeRise(chOf(ch)) ? ` <span class="chup">↑ ${fmtEUR(chargeRise(chOf(ch)))}</span>` : ""}</small></button><span class="num">${fmtEUR(ch.amount)}</span></div>`;
+        <button type="button" class="cmain" data-chedit><b>${esc(ch.name)}${chYearly(ch) ? '<span class="chy">annuelle</span>' : ""}</b><small${late ? ' style="color:var(--warn)"' : ""}>${d ? `${+ch.day ? "le" : "vers le"} ${fmtDay(d)}${late ? " / en retard" : ""}` : "à payer"}${chargeRise(chOf(ch)) ? ` <span class="chup">↑ ${fmtEUR(chargeRise(chOf(ch)))}</span>` : ""}</small></button><span class="num">${fmtEUR(ch.amount)}</span></div>`;
     }).join("");
     chBox.innerHTML = `<div class="clshead"><h2>${cur ? "À passer d'ici la paie" : c.end < today ? "Non cochées" : "À passer"}</h2>${todo.length ? `<span class="num small" style="font-weight:600">${fmtEUR(left)}</span>` : ""}</div>
-      <div class="small muted">${fmtDay(c.start)} → ${fmtDay(c.end)}${s.occs.length ? ` / ${s.count}/${s.occs.length} cochées / <span class="nw">${fmtE0(B.charges.filter(ch => chOn(ch)).reduce((t, ch) => t + (+ch.amount || 0), 0) * 12)} par an</span>` : ""}</div>
+      <div class="small muted">${fmtDay(c.start)} → ${fmtDay(c.end)}${s.occs.length ? ` / ${s.count}/${s.occs.length} cochées` : ""}</div>
       ${(() => { const R = B.charges.map(ch => [ch, chargeRise(ch)]).filter(x => x[1]); return R.length ? `<div class="small" style="margin-top:4px">${R.map(([ch, v]) => `<span class="chup">↑ ${esc(ch.name)} +${fmtEUR(v)}</span>`).join(" ")}</div>` : "" })()}
       ${rows ? `<div style="margin-top:6px">${rows}</div>` : `<div class="notice" style="padding:12px 0 4px">${B.charges.length ? "✓ Tout est passé" : "Aucune charge"}</div>`}
-      ${(() => { const out = chargesOn(c).filter(ch => !s.occs.some(o => o.base === ch.id)); return out.length ? `<div class="small muted">Pas ce cycle : ${out.map(ch => `${esc(ch.name)} (le ${chargeDay(ch)})`).join(", ")}</div>` : "" })()}
+      ${(() => { const out = chargesOn(c).filter(ch => !chYearly(ch) && !s.occs.some(o => o.base === ch.id)); return out.length ? `<div class="small muted">Pas ce cycle : ${out.map(ch => `${esc(ch.name)} (le ${chargeDay(ch)})`).join(", ")}</div>` : "" })()}
+      ${(() => { const Y = chargesOn(c).filter(ch => chYearly(ch) && !s.occs.some(o => o.base === ch.id)).sort((x, y) => (+x.month || 0) - (+y.month || 0) || chargeDay(x) - chargeDay(y)); return Y.length ? `<div style="margin-top:6px">${Y.map(ch => `<div class="chg chout" data-ch="${esc(ch.id)}"><span class="cbox" aria-hidden="true"></span><button type="button" class="cmain" data-chedit><b>${esc(ch.name)}<span class="chy">annuelle</span></b><small>le ${chYDate(ch)}</small></button><span class="num">${fmtEUR(ch.amount)}</span></div>`).join("")}</div>` : "" })()}
       ${B.charges.filter(ch => !chOn(ch, ymd(c.end))).map(ch => `<div class="small muted">${esc(ch.name)} <span class="nw">${fmtEUR(ch.amount)}</span> à partir du ${dmIso(ch.from)}</div>`).join("")}
+      ${(() => { const on = B.charges.filter(ch => chOn(ch)), m = round2(on.filter(ch => !chYearly(ch)).reduce((t, ch) => t + (+ch.amount || 0), 0)), y = round2(on.filter(chYearly).reduce((t, ch) => t + (+ch.amount || 0), 0) / 12);
+        return on.length ? `<div class="small muted num chgtot">${y > 0.004 ? `Mensuelles ${fmtEUR(m)} / annuelles ${fmtEUR(y)} par mois / <b style="color:var(--fg)">vrai coût ${fmtEUR(round2(m + y))} par mois</b>` : `<b style="color:var(--fg)">${fmtEUR(m)} par mois</b>`}</div>` : "" })()}
       <div class="chgfoot"><button type="button" class="linkbtn" data-chadd>+ Ajouter une charge</button></div>`;
   }
 
@@ -6370,7 +6417,7 @@ function bwDefaults() {
 const bwP = () => { const b = S.budget.borrow || {}, d = bwDefaults(); return { years: [15, 20, 25, 30].includes(+b.years) ? +b.years : 25, inc: b.inc > 0 ? +b.inc : d.inc, app: b.app >= 0 && b.app !== null && b.app !== undefined && b.app !== "" ? +b.app : d.app, rate: b.rate > 0 ? +b.rate : null, ins: b.ins >= 0 && b.ins !== null && b.ins !== undefined && b.ins !== "" ? +b.ins : 0.3, max: b.max > 0 ? +b.max : 35, not: b.not >= 0 && b.not !== null && b.not !== undefined && b.not !== "" ? +b.not : 7.5 } };
 function bwCalc(P = bwP()) {
   const rate = P.rate ?? BW_RATES[P.years], n = P.years * 12, r = rate / 1200, dr = debtRatio(), loanCh = new Set(S.budget.loans.map(l => l.charge));
-  const fixed = round2(S.budget.charges.filter(c => !loanCh.has(c.id)).reduce((t, c) => t + (+c.amount || 0), 0));
+  const fixed = round2(S.budget.charges.filter(c => !loanCh.has(c.id)).reduce((t, c) => t + chMonthly(c), 0));
   const mMax = Math.max(0, P.inc * P.max / 100 - dr.monthly), k = (r ? r / (1 - Math.pow(1 + r, -n)) : 1 / n) + P.ins / 1200;
   const loan = k > 0 ? Math.floor(mMax / k / 100) * 100 : 0, price = Math.floor((loan + P.app) / (1 + P.not / 100) / 100) * 100;
   return { ...P, rate, mMax: round2(mMax), loan, price, fixed, debts: dr.monthly, rav: round2(P.inc - fixed - dr.monthly - mMax), cost: round2(mMax * n - loan) };
@@ -6402,7 +6449,7 @@ function bwMens(loan, rate, years, ins) {
 }
 function bwProjCalc(P = bwProjP()) {
   const others = S.budget.loans.filter(L => !P.asset || L.asset !== P.asset.id).reduce((t, L) => { const st = loanState(L); return t + (st.left ? st.monthly : 0) }, 0);
-  const loanCh = new Set(S.budget.loans.map(l => l.charge)), fixed = round2(S.budget.charges.filter(c => !loanCh.has(c.id)).reduce((t, c) => t + (+c.amount || 0), 0));
+  const loanCh = new Set(S.budget.loans.map(l => l.charge)), fixed = round2(S.budget.charges.filter(c => !loanCh.has(c.id)).reduce((t, c) => t + chMonthly(c), 0));
   const one = y => { const x = bwMens(P.loan, bwRate(P, y), y, P.ins); return { y, ...x, pct: P.inc > 0 ? (others + x.m) / P.inc * 100 : null } };
   const cur = one(P.years), k = bwMens(1, bwRate(P, P.years), P.years, P.ins).k;
   return { ...P, ...cur, rateUsed: bwRate(P, P.years), others: round2(others), rav: round2(P.inc - fixed - others - cur.m), cmp: [15, 20, 25].map(one), tgtLoan: P.target > 0 && k > 0 ? Math.floor(P.target / k / 100) * 100 : 0 };
@@ -7252,7 +7299,7 @@ function renderPlan() {
       if (e.due) return `${g} le ${dmIso(e.due)}${pn.from && pn.v > 0.005 ? " / dès " + dmIso(pn.from) : ""}`;
       const c = +e.cotFix || 0, miss = Math.max(0, (+e.goal || 0) - provBal(e)); return c ? `${g} / prête vers ${fmtMonthYear(ymd(shiftCycle(cycleOf(new Date()), Math.ceil(miss / c) - (pn.from ? 0 : 1)).start))}` : `${g} / cotisation ?` };
     const sub = prov ? (e.once ? pW() : `${fmtEUR(+e.annual || 0)} / an / cagnotte ${fmtEUR(provBal(e))}`)
-      : isCh ? "somme des charges" : [e.pcyc && e.pcyc[cycleOf(new Date()).key] !== undefined ? `ce cycle ${fmtEUR(e.pcyc[cycleOf(new Date()).key])} / habituel ${fmtEUR(+e.planned || 0)}` : "", A.n ? `moy. ${fmtEUR(avg)}` : ""].filter(Boolean).join(" / ");
+      : isCh ? (() => { const y = b.charges.filter(c => chYearly(c) && chOn(c)).reduce((t, c) => t + (+c.amount || 0), 0); return y > 0.004 ? `charges mensuelles / annuelles ${fmtE0(y)} par an à part` : "somme des charges" })() : [e.pcyc && e.pcyc[cycleOf(new Date()).key] !== undefined ? `ce cycle ${fmtEUR(e.pcyc[cycleOf(new Date()).key])} / habituel ${fmtEUR(+e.planned || 0)}` : "", A.n ? `moy. ${fmtEUR(avg)}` : ""].filter(Boolean).join(" / ");
     const ccur = cycleOf(new Date()), only = !prov && !isCh && (planOnly[e.id] ?? (e.pcyc && e.pcyc[ccur.key] !== undefined));
     const amt = prov ? (e.once && provReady(e) ? `<span class="eamt num" style="color:var(--up)">✓</span>` : `<span class="eamt num">${fmtE0(pn.v)}<small>/cycle</small></span>`)
       : `<input class="n eamt" data-ek="planned" type="text" inputmode="decimal" value="${fmtIn(only ? plannedFor(e, ccur) : e.planned)}" placeholder="0" aria-label="Prévu pour ${esc(e.name)}"${isCh ? " readonly" : ""}>`;
@@ -7392,7 +7439,7 @@ function aiSummary() {
   L.push("## Enveloppes (prévu par cycle / dépensé ce cycle / moyenne des 3 derniers cycles)");
   B.envelopes.filter(e => e.kind !== "prov").forEach(e => L.push(`- ${e.name}${e.kind === "save" ? " (épargne)" : ""} : ${aiE(+e.planned || 0)} / ${aiE((st.spentBy[e.id] || 0) - (st.refundBy[e.id] || 0))} / ${aiE(avg(e.id))}`));
   const P = provList(); if (P.length) { L.push("", "## Provisions (budget annuel / cagnotte)"); P.forEach(e => L.push(`- ${e.name} : ${aiE(e.annual)} par an / ${aiE(provBal(e))}`)) }
-  if (B.charges.length) { L.push("", "## Charges fixes"); B.charges.forEach(c => L.push(`- ${c.name} : ${aiE(c.amount)}${+c.day ? ` le ${c.day}` : ""}`)) }
+  if (B.charges.length) { L.push("", "## Charges fixes"); B.charges.forEach(c => L.push(`- ${c.name} : ${aiE(c.amount)}${chYearly(c) ? ` chaque année le ${chYDate(c)}` : +c.day ? ` le ${c.day}` : ""}`)) }
   L.push("", "## Comptes"); acctValues().forEach(a => L.push(`- ${a.name} : ${aiE(a.value)}`));
   if (B.goals.length) { L.push("", "## Objectifs"); B.goals.forEach(g => L.push(`- ${g.name} : ${aiE(goalProgress(g))} / ${aiE(g.target)}${g.due ? ` pour le ${g.due}` : ""}`)) }
   if (B.loans.length) { L.push("", "## Crédits"); B.loans.forEach(l => { const x = loanState(l); L.push(`- ${l.name} : reste ${aiE(x.rest)}, ${aiE(x.monthly)} par mois`) }) }
@@ -9049,8 +9096,11 @@ function gswRows() {
   }
   if (B.charges.length) {
     const cs = chargeStatus(cur);
-    bu.push([], ["Charge", "Jour prévu", "Prévu", "Payée le", "Payé"]);
-    cs.occs.forEach(o => { const e = cs.paid[o.id]; bu.push([o.name, o.due ? ymd(o.due) : o.day || "", round2(o.amount), e ? e.date : "", e ? round2(+e.amount) : ""]) });
+    bu.push([], ["Charge", "Jour prévu", "Prévu", "Payée le", "Payé", "Fréquence"]);
+    cs.occs.forEach(o => { const e = cs.paid[o.id]; bu.push([o.name, o.due ? ymd(o.due) : o.day || "", round2(o.amount), e ? e.date : "", e ? round2(+e.amount) : "", chYearly(o) ? "Chaque année" : "Chaque mois"]) });
+    // 1.22 : charges annuelles (date, montant, ramené au mois)
+    const Y = B.charges.filter(chYearly);
+    if (Y.length) { bu.push([], ["Charge annuelle", "Date", "Montant", "Par mois", "Fréquence"]); Y.forEach(c => bu.push([c.name, chYDate(c), round2(+c.amount || 0), round2(chMonthly(c)), "Chaque année"])) }
   }
   if (B.goals.length) {
     bu.push([], ["Objectif", "Pour le", "Visé", "Atteint", "Par cycle"]);

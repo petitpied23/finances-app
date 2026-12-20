@@ -338,6 +338,13 @@ Réglages → **Exporter** crée un fichier `.json`. Gardez-en une copie de temp
 - Les Réglages sont une liste de rubriques ; chacune s'ouvre sur sa page (‹ Réglages pour revenir).
 - **Réglages › Personnalisation** : ordre des blocs de l'Accueil, ordre du menu, ordre des enveloppes, et blocs ou rubriques à masquer (👁). Rien ne change avant **Enregistrer** ; **Annuler** abandonne, **Réinitialiser** remet l'ordre d'origine (à enregistrer ensuite). Accueil et Réglages restent toujours dans le menu.
 
+**Nouveautés 1.22**
+- **Charges annuelles** : dans la fiche d'une charge, **Chaque mois** (par défaut) ou **Chaque année** avec le mois et le jour. Une charge annuelle ne compte que dans le cycle qui contient sa date : elle y est réservée dans le disponible, se coche comme les autres et s'ajoute au « Prévu » de l'enveloppe Charges de ce cycle (le 29 février tombe le 28 les autres années).
+- **Page Charges** : date de chaque charge (« 15 déc. »), badge « annuelle », annuelles des autres cycles listées avec leur date ; en bas, total mensuel, annuelles ramenées au mois et vrai coût par mois.
+- **Onglet « Appli · Budget »** du tableau : colonne Fréquence, et liste des charges annuelles (date, montant, par mois).
+- **Accueil** : la ligne « Compte courant » ne montre que le montant ; il passe en orange quand le solde date de plus de 14 jours (un toucher pour le mettre à jour).
+- Les charges mensuelles déjà saisies ne changent pas.
+
 **Nouveautés 1.21.2**
 - **Remboursement d'un proche** (ou d'un achat, de la mutuelle) : dans + › Entrée, toucher la catégorie demande « Déduire de » : les enveloppes (devinée d'après le libellé ou dernière utilisée en premier) ou « Aucune : argent en plus ». Dans le formulaire complet, « Effet sur le budget » est affiché directement.
 - **Solde d'un compte** : la fiche montre la valeur d'aujourd'hui, mouvements compris, à la date du jour ; taper le vrai solde donne le bon montant (l'écart va dans l'historique : ajustement, gain / perte…). Choisir une autre date affiche la valeur à cette date.
@@ -395,7 +402,7 @@ Réglages → **Exporter** crée un fichier `.json`. Gardez-en une copie de temp
 
 ## Mettre à jour l'appli
 
-1. Dans GitHub : **Add file** → **Upload files** → déposez les fichiers modifiés (versions 1.2 à 1.17 : `index.html`, et `README.md` si vous voulez le guide à jour ; versions 1.18 à 1.21.2 : `index.html`, `manifest.webmanifest`, `sw.js` et `README.md` ; version 1.1 : `index.html`, `sw.js` et `README.md`) → **Commit changes**. GitHub remplace les anciens fichiers du même nom.
+1. Dans GitHub : **Add file** → **Upload files** → déposez les fichiers modifiés (versions 1.2 à 1.17 : `index.html`, et `README.md` si vous voulez le guide à jour ; versions 1.18 à 1.22 : `index.html`, `manifest.webmanifest`, `sw.js` et `README.md` ; version 1.1 : `index.html`, `sw.js` et `README.md`) → **Commit changes**. GitHub remplace les anciens fichiers du même nom.
 2. Attendez une minute, puis dans l'appli : **Réglages** → **Recharger l'appli**. La version affichée en bas des Réglages doit changer.
 3. Si vous changez aussi les icônes ou le manifeste, augmentez le numéro `CACHE` en haut de `sw.js` (`finances-v3`, etc.).
 
@@ -403,6 +410,7 @@ Vos données ne sont pas touchées par une mise à jour.
 
 ## Historique des versions
 
+- **1.22** : charges annuelles (mois et jour, comptées dans le cycle de leur date) ; ligne Compte courant de l'Accueil allégée.
 - **1.21.2** : remboursement déduit d'une enveloppe depuis + › Entrée ; solde d'un compte à la date du jour ; colonne Cycle de l'onglet Budget lue ; barre de Personnalisation visible sur téléphone.
 - **1.21.1** : montant à mettre de côté par cycle pour chaque projet (Budget › Provisions, Accueil).
 - **1.21** : montant prévu **ce cycle seulement** (et colonne Cycle dans le tableau) ; **projet compté dans l'épargne** ; projet à partir du **prochain cycle** ; date de l'acte facultative ; **Reste libre** par compte ; plus de couleurs.
